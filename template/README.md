@@ -23,7 +23,7 @@
 
 ```bash
 # 1. 复制模板目录到新项目位置并改名
-cp -r /path/to/non-ui-kit/template /path/to/my-app
+cp -r /path/to/non-ui-kit-react/template /path/to/my-app
 cd /path/to/my-app
 
 # 2. 改名：package.json 的 "name" 字段，以及 index.html 的 <title>
@@ -40,7 +40,7 @@ pnpm build    # tsc --noEmit && vite build
 
 ```bash
 # 改 package.json 里依赖的 tag 号
-"@non/ui": "github:Nondirectional/non-ui-kit#vX.Y.Z"
+"@non/ui": "github:Nondirectional/non-ui-kit-react#vX.Y.Z"
 pnpm install
 # 或 tag 范围内直接更新
 pnpm update @non/ui

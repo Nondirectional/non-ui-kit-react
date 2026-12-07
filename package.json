@@ -3,6 +3,14 @@
   "version": "0.8.0",
   "description": "通用 React UI 基础件：语义令牌 + 薄封装组件（源码直出，消费方为 Vite）",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Nondirectional/non-ui-kit-react.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nondirectional/non-ui-kit-react/issues"
+  },
+  "homepage": "https://github.com/Nondirectional/non-ui-kit-react#readme",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

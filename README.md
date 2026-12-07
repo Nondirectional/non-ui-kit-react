@@ -10,12 +10,12 @@ work-dispatcher 前端沉淀。**源码直出**（ship TS 源码，不做 dist �
 ## 安装
 
 ```bash
-pnpm add @non/ui@github:Nondirectional/non-ui-kit#v0.1.0
+pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.1.0
 ```
 
-> `github:Nondirectional/non-ui-kit#v0.1.0` 为提交形态的占位写法：包通过 git tag 分发，
+> `github:Nondirectional/non-ui-kit-react#v0.1.0` 为提交形态的占位写法：包通过 git tag 分发，
 > 不发 npm registry。远端仓库建成并打上 `v0.1.0` tag 后即可安装；本地联调可临时用
-> `file:../non-ui-kit`。依赖 React 19（peerDependencies），消费方需自备
+> `file:../non-ui-kit-react`。依赖 React 19（peerDependencies），消费方需自备
 > `react` / `react-dom`。
 >
 > 注意：pnpm 对 `file:` 目录依赖做的是安装时快照（硬链接副本），且不感知源目录内容
@@ -134,7 +134,7 @@ exports 暴露，消费方 agent 可直接在 node_modules 内发现。
 
 ```bash
 # 方式一：改 package.json 里的 tag 号后重装
-pnpm add @non/ui@github:Nondirectional/non-ui-kit#v0.2.1
+pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.2.1
 
 # 方式二：tag 范围内升级
 pnpm update @non/ui
