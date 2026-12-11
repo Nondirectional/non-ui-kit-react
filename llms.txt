@@ -51,6 +51,7 @@
 [SplitPane](src/components/ui/SplitPane.tsx): 可拖拽左右分栏：pointer capture + ←/→/Home/End 键盘调整、ratio 钳制、role=separator
 [JsonView](src/components/ui/JsonView.tsx): 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级
 [DiffView](src/components/ui/DiffView.tsx): 行级 diff 渲染（红删/绿增/上下文），默认最多 300 行；diff 计算见 utils/diff.ts
+[SegmentedControl](src/components/ui/SegmentedControl.tsx): 分段单选器（Radix RadioGroup 薄封装）：受控 value/onValueChange（可传 defaultValue 非受控），role=radiogroup/radio、←/→ 漫游即选、orientation 固定 horizontal；容器 bg-sidebar 内凹底 + 边框，选中凸起 bg-surface + border-border-strong 药丸，**不用 accent 染色**（与 Tabs 的 accent 实心刻意区分：切内容用 Tabs、选一个取值用本件）；`SegmentedControlItem` 支持 图标+文案 / 纯文案 / 纯图标（纯图标须 aria-label，缺则 dev warn）
 
 ### 聊天 UI（0.6.0 起，自 zhiyu 反哺）
 

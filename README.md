@@ -90,6 +90,7 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 | `NavItem` | 导航行：active 态 `bg-accent-soft text-accent` + `aria-current="page"`、图标槽 |
 | `Disclosure` | 原生 details/summary 折叠面板：`summary` + `actions` 槽、plain/card 变体、受控/非受控 |
 | `ThemeToggle` | 主题三态切换按钮（浅色→深色→跟随系统循环），`labels` 可覆盖 |
+| `SegmentedControl` / `SegmentedControlItem` | 分段单选器（Radix RadioGroup 薄封装，受控 `value`/`onValueChange`，←/→ 漫游即选）：容器 sidebar 内凹底 + 选中 surface 凸起描边药丸；段支持图标+文案 / 纯文案 / 纯图标（纯图标须 `aria-label`）。**切内容用 `Tabs`，选一个取值用本件** |
 | `SplitPane` | 可拖拽左右分栏：pointer capture + 键盘调整、ratio 钳制、`role="separator"` |
 | `JsonView` | 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级 |
 | `DiffView` | 行级 diff 渲染（红删/绿增），默认最多 300 行；算法见 `diffLines` |

@@ -60,6 +60,11 @@ export { Disclosure } from './components/ui/Disclosure'
 export type { DisclosureProps } from './components/ui/Disclosure'
 export { ThemeToggle } from './components/ui/ThemeToggle'
 export type { ThemeToggleLabels } from './components/ui/ThemeToggle'
+export { SegmentedControl, SegmentedControlItem } from './components/ui/SegmentedControl'
+export type {
+  SegmentedControlProps,
+  SegmentedControlItemProps,
+} from './components/ui/SegmentedControl'
 export { SplitPane } from './components/ui/SplitPane'
 export type { SplitPaneProps } from './components/ui/SplitPane'
 export { JsonView } from './components/ui/JsonView'

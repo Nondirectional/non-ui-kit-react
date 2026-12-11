@@ -2,6 +2,17 @@
 
 本包遵循语义化版本；通过 git tag（`vX.Y.Z`）分发，不发 npm registry。
 
+## 0.9.0（2026-12-11）
+
+新增 `SegmentedControl` / `SegmentedControlItem` 分段单选器（通用件，不绑定主题）。
+
+- 语义：Radix `RadioGroup` 薄封装，`role=radiogroup` / `role=radio` + `aria-checked`；←/→ 漫游即选由 Radix roving focus 承担，库内不自建 keydown
+- 受控优先：`value` + `onValueChange`；不传 `value` 时 Radix 原生 `defaultValue` 非受控（Android 侧只做受控，属既有纪律）
+- 段内容：`icon` + `children` = 图标+文案；仅 `children` = 纯文案；仅 `icon` = 纯图标，此时必须给 `aria-label` / `aria-labelledby`，缺失时 `import.meta.env.DEV` 下 `console.warn`（生产静默）
+- 视觉（照参考截图）：容器 `bg-sidebar` 内凹底 + `border-border` + `p-0.5`；未选段 `text-fg-muted` 透明边框；选中段凸起 `bg-surface` + `border-border-strong` + `text-fg`。**不使用 accent 染色**——与 `Tabs` 的「accent 实心胶囊」刻意区分：切内容面板用 `Tabs`，选一个取值用本组件
+- 边框常驻且未选为透明（避免选中时多出 1px 抖动）；无 `fullWidth` 等宽铺满（Android 侧 M3 `SegmentedButton` 无法取行内 weight，双端会分叉，需要时由外层布局解决）
+- 兼容性：纯新增，不改任何既有组件；`orientation` 固定 horizontal 不对外开放
+
 ## 0.8.0（2026-12-04）
 
 ChatComposer 布局改版：发送/停止按钮从框外文字按钮嵌入输入框内部右下角，输入框 2 行起步自适应到 5 行。
