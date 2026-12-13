@@ -158,4 +158,46 @@ describe('ChatComposer 聊天输入件', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'next' } })
     expect(onValueChange).toHaveBeenCalledWith('next')
   })
+
+  it('不传 accessory：textarea 仍为 pr-12，relative 容器只有 textarea 与按钮两个子元素', () => {
+    renderComposer()
+    const textarea = screen.getByRole('textbox')
+    expect(textarea).toHaveClass('pr-12')
+    expect(textarea).not.toHaveClass('pr-20')
+
+    // relative 容器的子元素固定为 [textarea, 按钮]：不传 accessory 时不插入任何容器（0.8.0 等价）
+    const relative = textarea.parentElement as HTMLElement
+    expect(relative).toHaveClass('relative')
+    expect(Array.from(relative.children)).toEqual([
+      textarea,
+      screen.getByRole('button', { name: '发送' }),
+    ])
+  })
+
+  it('传 accessory：内容渲染在 absolute bottom-2 right-12 容器内，textarea 切到 pr-20', () => {
+    renderComposer({ accessory: <span data-testid="accessory">72%</span> })
+    const accessory = screen.getByTestId('accessory')
+    expect(accessory).toBeInTheDocument()
+
+    const slot = accessory.parentElement as HTMLElement
+    expect(slot).toHaveClass('absolute', 'bottom-2', 'right-12', 'flex', 'items-center')
+
+    const textarea = screen.getByRole('textbox')
+    expect(textarea).toHaveClass('pr-20')
+    expect(textarea).not.toHaveClass('pr-12')
+  })
+
+  it('accessory 容器在发送按钮之前（DOM 顺序保证遮挡，不靠 z-index）', () => {
+    renderComposer({ accessory: <span data-testid="accessory">72%</span> })
+    const textarea = screen.getByRole('textbox')
+    const relative = textarea.parentElement as HTMLElement
+    const slot = screen.getByTestId('accessory').parentElement as HTMLElement
+    const button = screen.getByRole('button', { name: '发送' })
+
+    const children = Array.from(relative.children)
+    expect(children.indexOf(slot)).toBeGreaterThan(-1)
+    expect(children.indexOf(slot)).toBeLessThan(children.indexOf(button))
+    // DOCUMENT_POSITION_FOLLOWING(4)：button 在 slot 之后
+    expect(slot.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

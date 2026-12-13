@@ -2,6 +2,23 @@
 
 本包遵循语义化版本；通过 git tag（`vX.Y.Z`）分发，不发 npm registry。
 
+## 0.9.0（2026-12-13）
+
+ChatComposer 新增框内附属插槽 `accessory`：纯新增、向后兼容，不传时类串与 DOM 与 0.8.0 一致。
+
+- 新增可选的 `accessory?: ReactNode`：渲染在输入框内右下角、发送/停止按钮的左侧（如上下文使用率圆环）；
+  定位容器为 `absolute bottom-2 right-12 flex items-center`（`right-12` = 48px，正好是按钮
+  `right-2 + size-8` 的左边缘，两者之间不留空隙）；不使用 z-index，插槽在 DOM 中位于按钮之前，
+  按钮靠后自然覆盖其上；`accessory` 为 falsy 时不渲染该容器
+- textarea 右侧内距改为按有无 accessory 查表：无 accessory → `pr-12`（与 0.8.0 相同）；
+  有 accessory → `pr-20`（80px = 插槽右起 48px + 32px 插槽宽），文本不会被插槽压住
+- `pb-10` 保持不变：高度公式 `CHROME_PX = 50` 已把 pt 8 + pb 40 + border 2 写死进 min/max 高度查表，
+  改 pb 会导致 `min-h-*` / `max-h-*` 与真实高度错位
+- 兼容性：仅新增可选 prop；`minRows` / `maxRows` / `hint` / `labels` / `textareaProps` 的行为与顺序不变；
+  不传 `accessory` 时渲染出的类名与 DOM 结构与 0.8.0 完全相同，现有消费方升级无感知
+- 约束：插槽按 32px 宽预留内距，消费方须自行把 accessory 宽度限制在 `size-8`（32px）以内，
+  超出部分会压到输入文本，由消费方负责
+
 ## 0.8.0（2026-12-04）
 
 ChatComposer 布局改版：发送/停止按钮从框外文字按钮嵌入输入框内部右下角，输入框 2 行起步自适应到 5 行。

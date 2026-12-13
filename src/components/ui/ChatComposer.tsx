@@ -31,6 +31,12 @@ export interface ChatComposerProps {
   hint?: ReactNode
   /** 透传给原生 textarea（aria-label / id / autoFocus 等）；value / onChange / onKeyDown 由组件接管 */
   textareaProps?: TextareaHTMLAttributes<HTMLTextAreaElement>
+  /**
+   * 框内附属内容，渲染在输入框右下角、发送/停止按钮的左侧（如上下文使用率圆环）。
+   * 建议尺寸不超过 `size-8`（32px）——插槽已按此宽度预留右内距（`pr-20`），
+   * 超出宽度会压到输入文本，由消费方自行负责。传 falsy 时不渲染插槽，DOM 与 0.8.0 一致。
+   */
+  accessory?: ReactNode
   /** 文案覆盖，默认简体中文（同 Pagination / FilterBar 模式） */
   labels?: Partial<ChatComposerLabels>
 }
@@ -76,9 +82,30 @@ const MAX_H: Record<number, string> = {
   12: 'max-h-[290px]',
 }
 
-/** 布局类：自适应高度 + 占满整行 + 底/右内边距给按钮留位（按钮 32px + bottom 8px = pb-10）。 */
-const TEXTAREA_LAYOUT =
-  'field-sizing-content w-full resize-none pb-10 pr-12'
+/**
+ * 布局类：自适应高度 + 占满整行 + 底部内边距给按钮留位。
+ * `pb-10` 不能动：高度公式 CHROME_PX = 50 已把 pt 8 + pb 40 + border 2 写死进
+ * ROW_PX/CHROME_PX 查表，改 pb 会让 min-h / max-h 与真实高度错位。
+ * 右侧内距随 accessory 有无切换，见 TEXTAREA_PR。
+ */
+const TEXTAREA_LAYOUT = 'field-sizing-content w-full resize-none pb-10'
+
+/**
+ * 右侧内距查表（类名必须是字面量，Tailwind 靠扫源码发现类名，不能动态拼接）。
+ * - 无 accessory：`pr-12`（48px = 按钮 right-2 的 8px + size-8 的 32px + 8px 间隙），0.8.0 原样
+ * - 有 accessory：`pr-20`（80px = 插槽 right-12 的 48px + 32px 插槽宽），文本不会压到插槽
+ */
+const TEXTAREA_PR: Record<'withAccessory' | 'withoutAccessory', string> = {
+  withAccessory: 'pr-20',
+  withoutAccessory: 'pr-12',
+}
+
+/**
+ * accessory 插槽容器：绝对定位在框内右下角、发送按钮左侧。
+ * right-12 = 48px，正好是按钮（right-2 + size-8）的左边缘，两者之间无空隙；
+ * 不用 z-index——插槽在 DOM 中先于按钮，按钮靠后自然盖在其上方。
+ */
+const ACCESSORY_SLOT_CLASS = 'absolute bottom-2 right-12 flex items-center'
 
 /** 框内右下角圆形图标按钮，类串一次写全（kit 无 tailwind-merge，不与外部类叠加）。 */
 const ACTION_BUTTON_CLASS =
@@ -116,6 +143,7 @@ function ComposerActionButton({
 /**
  * 聊天输入件：自适应高度 textarea（`field-sizing: content`，minRows 起步、maxRows 后内部滚动）
  * + 框内右下角圆形发送/停止按钮（↑ 发送 / ■ 停止，aria-label 为 labels 文案）+ 可选提示行。
+ * 0.9.0 起支持 `accessory`：放在右下角、按钮左侧的附属插槽（如上下文使用率圆环）。
  * Enter 提交、Shift+Enter 换行、IME 合成中不提交；disabled 时 Enter 不触发；busy 只换按钮
  * 不拦截 Enter（排队发送还是执行命令由消费方在 onSubmit 里决定）。
  * 组件不持有文本，value / onValueChange 全由消费方控制。
@@ -132,6 +160,7 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
   maxRows = 5,
   hint,
   textareaProps,
+  accessory,
   labels,
 }) {
   const l = { ...DEFAULT_LABELS, ...labels }
@@ -160,6 +189,7 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
           rows={minRows}
           className={cn(
             TEXTAREA_LAYOUT,
+            accessory ? TEXTAREA_PR.withAccessory : TEXTAREA_PR.withoutAccessory,
             MIN_H[minRows] ?? '',
             MAX_H[maxRows] ?? '',
             textareaProps?.className,
@@ -175,6 +205,8 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
           placeholder={placeholder}
           disabled={disabled}
         />
+        {/* accessory 为 falsy 时不渲染容器，保证不传时 DOM 与 0.8.0 逐字一致 */}
+        {accessory ? <div className={ACCESSORY_SLOT_CLASS}>{accessory}</div> : null}
         <ComposerActionButton
           busy={busy}
           sendLabel={l.send}
