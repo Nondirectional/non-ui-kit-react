@@ -42,3 +42,39 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 2: 配置 GitHub Actions 自动部署组件展示站
+<!-- nonllis:session 2 -->
+
+**Date**: 2026-12-22
+**Task**: 12-22-pages-auto-deploy
+**Branch**: `master`
+
+### Summary
+
+远端 master 推送自动构建和部署组件展示站，首轮 Pages 上线和六页浏览器验收通过。
+
+### Decisions
+
+- 远端发布以 e3e547c 为基线，快进推送 f0d3ef4。源代码与工作流随远端发布提交集成。
+- GitHub Pages 使用 workflow 发布源，github-pages 环境允许 master 和 gh-pages。
+- 并发组使用 queue: max。独立初审发现默认队列会替换待运行推送，修正后复审通过。
+- dispatch: worker=2(~4m) reviewer=2(~3m)，分别复用同一实现和同一独立评审线程。
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `62f6ec5` | ci(pages): automate component docs deployment |
+
+### Testing
+
+- [OK] 两份冻结 lockfile、文档生产构建、库类型检查和 391 项测试通过。
+- [OK] 仅忽略 v1.7.12 对 GitHub 已支持的 queue 键的 schema 诊断，actionlint 其余检查及结构断言通过。
+- [OK] GitHub Actions 51085330187 由 f0d3ef4 的 push 触发并完成构建和部署。
+- [OK] 线上 HTML、JS、CSS 字节与本地同提交构建一致，Chromium 通过六页直达刷新、复制、交互、主题和窄屏验证。
+
+### Status
+
+[OK] **Completed**
