@@ -9,7 +9,7 @@
 
 写代码前按需阅读（当前还没有沉淀任何规范文件）：
 
-- `docs/**` → [组件文档站](component-docs.md)。记录本地组件接入、样式扫描和示例页面登记。
+- `docs/**`、`.github/workflows/pages.yml` → [组件文档站](component-docs.md)。记录本地组件接入、示例页面登记及 GitHub Pages 发布。
 
 ---
 

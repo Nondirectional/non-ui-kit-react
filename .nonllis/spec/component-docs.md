@@ -1,6 +1,7 @@
 ---
 applies-to:
   - 'docs/**'
+  - '.github/workflows/pages.yml'
 ---
 
 # 组件文档站
@@ -30,3 +31,13 @@ applies-to:
 TSX 保持一致。页面地址使用 `#/components/<slug>`。
 
 运行 `pnpm -C docs build`，在浏览器中核对新增页面的直达、交互、复制和窄屏布局。
+
+## GitHub Pages 自动发布
+
+`.github/workflows/pages.yml` 在推送到远端 `master` 时安装两份锁定依赖，
+构建并上传 `docs/dist/`。构建成功后，部署任务通过 `github-pages` 环境发布。
+仓库 Pages 发布源须设置为 GitHub Actions，环境的分支规则须包含 `master`。
+
+并发组设置 `queue: max`，使等待中的推送可以排队构建和部署。
+`actionlint` v1.7.12 的解析器会对这个 GitHub 已支持的字段报告
+`unexpected key "queue"`。发布验收以 GitHub 的推送运行、部署结果和线上页面为准。
