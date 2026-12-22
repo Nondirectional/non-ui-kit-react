@@ -116,7 +116,7 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 | `Switch` | Radix Switch 薄封装（受控 `checked` + `onCheckedChange`，设置项开关） |
 | `useTheme(key?)` / `setTheme` | 主题三态（light/dark/system）读写 `localStorage[key]` + 切 `<html>.dark`；key 默认 `'theme'`，多应用同域时传独立 key |
 | `applyStoredTheme(key?)` | 零依赖首屏防白闪函数；从 `@non/ui/theme/preload` 子路径引入，供 index.html 早期脚本调用（不拉 React） |
-| `Icon*`（35 个） | 线性描边图标（stroke 1.4 / currentColor，16px 默认） |
+| `Icon*`（37 个） | 线性描边图标（stroke 1.4 / currentColor，16px 默认） |
 | `cn` | 零依赖类名拼接（无 tailwind-merge：同名工具类胜者由样式表顺序决定，消费者只许追加布局类） |
 | 日期工具 | `parseDateInput` / `buildMonthMatrix` / `todayInput` / `addDaysInput` / `presetRange` 等（本地时区纯函数） |
 

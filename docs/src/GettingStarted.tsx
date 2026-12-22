@@ -1,6 +1,6 @@
 import { CodeBlock } from './CodeBlock'
 
-const install = `pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.8.0
+const install = `pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#master
 pnpm add -D tailwindcss@^4 @tailwindcss/vite@^4`
 const viteConfig = `import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -53,10 +53,7 @@ export function GettingStarted() {
         <section>
           <h2 className="text-xl font-semibold">安装依赖</h2>
           <p className="mt-2 mb-4 text-sm text-fg-muted">
-            通过 Git tag 安装组件库。也可以从配套的{' '}
-            <a className="docs-text-link" href="https://github.com/Nondirectional/non-ui-kit-react/tree/master/template">
-              Vite 模板
-            </a>开始。
+            安装与本站示例对应的主分支版本。
           </p>
           <CodeBlock language="Shell" code={install} />
         </section>

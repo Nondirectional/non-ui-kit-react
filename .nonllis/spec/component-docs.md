@@ -21,14 +21,19 @@ applies-to:
 ```
 
 路径相对于 `docs/src/index.css`。组件样式的生成依赖根目录的源码扫描路径
-`../../src`。快速开始面向从 Git tag 安装依赖的项目，使用页面提供的 Vite
+`../../src`。快速开始从 Git 的 `master` 安装与展示站对应的组件源码，使用页面提供的 Vite
 配置预打包组件库的 Markdown 相关依赖。
 
 ## 新增组件页
 
-将可复制的独立示例放进 `docs/src/examples/`，在 `docs/src/components.ts`
-登记默认导出的示例组件和同文件的 `?raw` 导入。共用文件可使预览和复制出的
-TSX 保持一致。页面地址使用 `#/components/<slug>`。
+将可复制的独立示例放进 `docs/src/examples/`，以页面标题命名，例如
+`CheckboxExample.tsx`，并默认导出预览组件。在 `docs/src/components.ts`
+登记页面的 slug、标题和说明。Vite 按需加载示例组件和同文件的 `?raw`
+内容，预览和复制出的 TSX 使用同一个文件。页面地址使用 `#/components/<slug>`。
+
+示例应在文件内提供运行所需的 Provider。Markdown 示例引入
+`@non/ui/markdown.css` 和代码高亮主题。ThemeToggle 示例与站点外壳共用
+`non-ui-docs-theme` 存储键，使两处控件和页面主题同步。
 
 运行 `pnpm -C docs build`，在浏览器中核对新增页面的直达、交互、复制和窄屏布局。
 

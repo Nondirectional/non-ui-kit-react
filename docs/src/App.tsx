@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Button, ThemeToggle } from '@non/ui'
-import { CodeBlock } from './CodeBlock'
 import { componentHref, componentPages, groups } from './components'
 import { GettingStarted } from './GettingStarted'
 
@@ -75,7 +74,7 @@ export default function App() {
         <nav
           id="docs-navigation"
           aria-label="文档目录"
-          className={`${navOpen ? 'block' : 'hidden'} docs-nav border-b border-border px-5 py-5 md:sticky md:top-15 md:block md:max-h-[calc(100dvh-3.75rem)] md:self-start md:overflow-y-auto md:border-b-0 md:px-5 md:pt-10`}
+          className={`${navOpen ? 'block' : 'hidden'} docs-nav sticky top-15 z-10 max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-b border-border bg-bg px-5 py-5 md:block md:self-start md:border-b-0 md:pt-10`}
         >
           <a href={gettingStartedHref} aria-current={isStart ? 'page' : undefined} onClick={closeNavigation}>
             快速开始
@@ -103,20 +102,12 @@ export default function App() {
         <main id="docs-main" tabIndex={-1} className="min-w-0 px-5 pt-8 pb-18 outline-none sm:px-8 md:min-h-[calc(100dvh-3.75rem)] md:border-l md:border-border md:pt-12">
           {page ? (
             <article key={page.slug}>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{page.title}</h1>
+              <h1 className="wrap-anywhere text-4xl font-semibold tracking-tight sm:text-5xl">{page.title}</h1>
               <p className="mt-3 text-base leading-7 text-fg-muted">{page.description}</p>
 
-              <section className="mt-8" aria-labelledby="preview-heading">
-                <h2 id="preview-heading" className="mb-3 text-lg font-semibold">交互预览</h2>
-                <div className="docs-preview">
-                  <page.Demo />
-                </div>
-              </section>
-
-              <section className="mt-8" aria-labelledby="source-heading">
-                <h2 id="source-heading" className="mb-3 text-lg font-semibold">示例代码</h2>
-                <CodeBlock language="TSX" code={page.source} />
-              </section>
+              <Suspense fallback={<p role="status" className="mt-8 text-sm text-fg-muted">正在加载示例…</p>}>
+                <page.Example />
+              </Suspense>
             </article>
           ) : isStart ? (
             <GettingStarted />
