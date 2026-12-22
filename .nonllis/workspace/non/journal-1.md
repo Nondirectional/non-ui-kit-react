@@ -112,3 +112,38 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 4: 补齐组件展示站的公开组件
+<!-- nonllis:session 4 -->
+
+**Date**: 2026-12-22
+**Task**: 12-22-complete-component-docs
+**Branch**: `master`
+
+### Summary
+
+新增 35 个示例页并补充 CalendarPanel，41 页展示站已在 GitHub Pages 验证上线。
+
+### Decisions
+
+- 41 个页面覆盖 58 个具名公开 UI 导出及 37 个图标。组合 API 随所属页面演示，预览和可复制源码按需加载同一文件。
+- 快速开始通过 master 安装涵盖最新版示例的源码，Markdown 单独加载高亮主题。
+- 独立评审和复审通过，精确回显金额及数量，恢复确认和空状态示例的键盘焦点。
+- dispatch: worker=9（5 个线程，首轮并行约 4 分钟，另有补修） reviewer=3（2 个独立线程，首轮并行约 2 分钟，随后一次复审）
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `66e683c` | feat(docs): showcase all public components |
+
+### Testing
+
+- [OK] 根库类型检查和 407 项测试通过。文档依赖冻结安装、类型检查、生产构建通过。
+- [OK] 本地 41 页直达、刷新、源码复制及 320px 导航通过。核心交互、键盘、主题、独立 Provider 复制验证通过。
+- [OK] 线上 Actions 51094692446 部署成功，入口和静态资源与构建一致，Chromium 核对 41 页及实际交互。
+
+### Status
+
+[OK] **Completed**
