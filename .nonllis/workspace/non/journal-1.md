@@ -78,3 +78,37 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 3: 合并远端 master 到本地并处理版本冲突
+<!-- nonllis:session 3 -->
+
+**Date**: 2026-12-22
+**Task**: 12-22-sync-local-master
+**Branch**: `master`
+
+### Summary
+
+本地合并远端 master 并保留双方组件修改和已有展示站。
+
+### Decisions
+
+- 采用远端发布版本 0.10.0，保留两条 ChatComposer 发布记录，本地 SegmentedControl 条目完整移入 Unreleased。
+- 独立评审通过。合并提交的父提交为原本地 25c0786 和远端 f0d3ef4。
+- dispatch: worker=0 reviewer=1(~1m)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `c7f5a8d` | Merge origin/master into local master |
+
+### Testing
+
+- [OK] 两份 lockfile 冻结安装通过。
+- [OK] pnpm typecheck、pnpm test（407 项）与 pnpm -C docs build 通过。
+- [OK] Git 检查确认双方父提交都可从本地 master 到达，领先 6、落后 0（合并提交时点），两个原有未跟踪文件内容与合并前一致。
+
+### Status
+
+[OK] **Completed**
