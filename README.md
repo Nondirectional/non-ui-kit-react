@@ -125,8 +125,8 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 ## LLM 友好索引（llms.txt）
 
 仓库根的 [llms.txt](llms.txt) 是给 AI 助手的组件索引（reka-ui llms.txt 形态的本地变体）：
-每个导出一条「源文件链接 + 一句话 API 摘要」，指向源码 JSDoc 按需精读——本库源码注释
-即 API 文档，不做二次搬运的独立文档站。配套 `src/test/llms.test.ts` 双向锁：索引死链、
+每个导出一条「源文件链接 + 一句话 API 摘要」，指向源码 JSDoc 按需精读。本库的 API
+文档以源码注释为准。配套 `src/test/llms.test.ts` 双向锁：索引死链、
 或 `src/index.ts` 新增导出未登记，`pnpm test` 直接红。包入口 `@non/ui/llms.txt` 已在
 exports 暴露，消费方 agent 可直接在 node_modules 内发现。
 
@@ -154,3 +154,5 @@ pnpm typecheck   # tsc --noEmit
 
 `template/` 是配套启动模板（copy 出去用的最小应用，非 workspace 子包），见
 `template/README.md`。
+
+[组件文档站](docs/README.md) 提供快速开始、交互预览和可复制的组件示例。
