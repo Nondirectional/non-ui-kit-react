@@ -95,7 +95,7 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 | `JsonView` | 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级 |
 | `DiffView` | 行级 diff 渲染（红删/绿增），默认最多 300 行；算法见 `diffLines` |
 | `Markdown` | Markdown 渲染（GFM + 代码高亮 + `streaming` 光标）；样式需 `@import '@non/ui/markdown.css'` |
-| `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮） |
+| `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮；0.9.0 起框内 accessory 插槽；0.10.0 起 attachments 附件区、onPaste/onDrop 透传、accessoryWidth） |
 | `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，`stick()` 强制贴底） |
 | `createChatStreamReducer` | 聊天流式状态机纯 reducer（delta 进 pending，50ms flush 调度由消费方持有） |
 | `Input` / `Textarea` | 原生 input / textarea 薄封装（forwardRef，className 只追加布局类） |

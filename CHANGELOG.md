@@ -2,7 +2,7 @@
 
 本包遵循语义化版本；通过 git tag（`vX.Y.Z`）分发，不发 npm registry。
 
-## 0.9.0（2026-12-11）
+## Unreleased
 
 新增 `SegmentedControl` / `SegmentedControlItem` 分段单选器（通用件，不绑定主题）。
 
@@ -12,6 +12,57 @@
 - 视觉（照参考截图）：容器 `bg-sidebar` 内凹底 + `border-border` + `p-0.5`；未选段 `text-fg-muted` 透明边框；选中段凸起 `bg-surface` + `border-border-strong` + `text-fg`。**不使用 accent 染色**——与 `Tabs` 的「accent 实心胶囊」刻意区分：切内容面板用 `Tabs`，选一个取值用本组件
 - 边框常驻且未选为透明（避免选中时多出 1px 抖动）；无 `fullWidth` 等宽铺满（Android 侧 M3 `SegmentedButton` 无法取行内 weight，双端会分叉，需要时由外层布局解决）
 - 兼容性：纯新增，不改任何既有组件；`orientation` 固定 horizontal 不对外开放
+
+## 0.10.0（2026-12-13）
+
+ChatComposer 新增框内附件插槽 `attachments`、粘贴/拖放透传回调 `onPaste` / `onDrop`、accessory 宽度
+`accessoryWidth`：纯新增，向后兼容，一个都不传时类串与 DOM 与 0.9.0 逐字一致。
+
+- 新增可选的 `attachments?: ReactNode`：渲染在 relative 容器的**第一个子节点**、textarea 之前，
+  容器固定为 `<div data-slot="attachments" class="flex flex-wrap gap-1 px-3 pt-2">`（`px-3` / `pt-2` 与
+  textarea 内边距对齐），消费方往里放附件 chip 条；容器处在正常流中，靠内容把外层容器撑高，
+  因此 textarea 自身的高度数学（`ROW_PX` / `CHROME_PX`、`pb-10`、min-h / max-h 查表）完全不变；
+  falsy 时不渲染容器，relative 的子节点数与 0.9.0 相同
+- 新增可选的 `onPaste?: (event: ClipboardEvent<HTMLTextAreaElement>) => void`：透传给原生 textarea
+  （`Textarea` 的 `...rest`），消费方在回调里 `preventDefault()` 即可阻止原生粘贴、改由自己处理
+  剪贴板里的图片/文件；不传时不挂监听（0.9.0 行为）
+- 新增可选的 `onDrop?: (event: DragEvent<HTMLTextAreaElement>) => void`：语义同 `onPaste`，用于接管拖入的文件
+- 与 `textareaProps` 同名属性的调用顺序已定义：`onPaste` / `onDrop` prop 与 `textareaProps.onPaste` /
+  `textareaProps.onDrop` 同时存在时**两者都调用，显式 prop 先**（先给新 API 一次 `preventDefault()` 的机会，
+  旧写法继续生效，升级不用改写）；只有 `textareaProps` 一侧时原样透传单个函数、只调一次
+- 新增可选的 `accessoryWidth?: number`（默认 32）：`accessory` 存在时 textarea 的 `paddingRight`
+  = 48 + `accessoryWidth` px（48px 是插槽 `right-12` 占用的固定部分）。Tailwind 类名必须是字面量
+  （kit 无 tailwind-merge，靠扫源码发现类名），因此只登记三个档位，其他值走内联 `style.paddingRight`
+  （与 `minRows` / `maxRows` 越界走内联 `minHeight` 同一模式）：
+
+  | `accessoryWidth` | 类名 | 实际 `paddingRight` |
+  |---|---|---|
+  | 32（默认） | `pr-20` | 80px —— 与 0.9.0 逐字一致 |
+  | 64 | `pr-28` | 112px |
+  | 96 | `pr-36` | 144px |
+  | 其他（如 50） | 无 `pr-*` 档位类 | 48 + 50 = 98px（内联） |
+
+- `accessory` 为 falsy 时 `accessoryWidth` 被忽略，仍 `pr-12`；`ACCESSORY_SLOT_CLASS`
+  （`absolute bottom-2 right-12 flex items-center`）不变——插槽自身宽度由内容决定，kit 只负责给文本留内距
+- 兼容性：props 全部可选且默认值即 0.9.0 行为；现有消费方（zhiyu / nontica 等）升级无感知，
+  唯一可见差异是新 prop 被使用时新增的 DOM 节点与内距
+
+## 0.9.0（2026-12-13）
+
+ChatComposer 新增框内附属插槽 `accessory`：纯新增、向后兼容，不传时类串与 DOM 与 0.8.0 一致。
+
+- 新增可选的 `accessory?: ReactNode`：渲染在输入框内右下角、发送/停止按钮的左侧（如上下文使用率圆环）；
+  定位容器为 `absolute bottom-2 right-12 flex items-center`（`right-12` = 48px，正好是按钮
+  `right-2 + size-8` 的左边缘，两者之间不留空隙）；不使用 z-index，插槽在 DOM 中位于按钮之前，
+  按钮靠后自然覆盖其上；`accessory` 为 falsy 时不渲染该容器
+- textarea 右侧内距改为按有无 accessory 查表：无 accessory → `pr-12`（与 0.8.0 相同）；
+  有 accessory → `pr-20`（80px = 插槽右起 48px + 32px 插槽宽），文本不会被插槽压住
+- `pb-10` 保持不变：高度公式 `CHROME_PX = 50` 已把 pt 8 + pb 40 + border 2 写死进 min/max 高度查表，
+  改 pb 会导致 `min-h-*` / `max-h-*` 与真实高度错位
+- 兼容性：仅新增可选 prop；`minRows` / `maxRows` / `hint` / `labels` / `textareaProps` 的行为与顺序不变；
+  不传 `accessory` 时渲染出的类名与 DOM 结构与 0.8.0 完全相同，现有消费方升级无感知
+- 约束：插槽按 32px 宽预留内距，消费方须自行把 accessory 宽度限制在 `size-8`（32px）以内，
+  超出部分会压到输入文本，由消费方负责
 
 ## 0.8.0（2026-12-04）
 
