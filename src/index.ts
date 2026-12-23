@@ -109,6 +109,9 @@ export {
   type ThemeSetting,
 } from './theme/useTheme'
 export { applyStoredTheme } from './theme/applyStoredTheme'
+export { THEME_PALETTES } from './theme/palettes'
+export type { ThemePalette } from './theme/palettes'
+export { useThemePalette } from './theme/useThemePalette'
 
 // 日期纯函数工具（本地时区，形状 'yyyy-MM-dd' / 'yyyy-MM-ddTHH:mm'）
 export {

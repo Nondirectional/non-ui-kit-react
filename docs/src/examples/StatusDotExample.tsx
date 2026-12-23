@@ -35,7 +35,7 @@ export default function StatusDotExample() {
                 <Tooltip label={service.label}>
                   <span
                     tabIndex={0}
-                    className="inline-flex items-center gap-1.5 rounded-sm text-xs text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                    className="inline-flex items-center gap-1.5 rounded-sm text-xs text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     <StatusDot state={service.state} label={service.label} />
                     {service.status}

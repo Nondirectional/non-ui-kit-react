@@ -19,7 +19,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * 设计令牌：明暗两套取值。
+ * 设计令牌：默认明暗两套取值，以及按根元素 data-palette-* 属性覆盖的主题配色。
  * 组件只允许消费语义令牌（bg-surface / text-fg-muted …），
  * 颜色字面量只允许出现在本文件。
  */
@@ -75,6 +75,102 @@
   --overlay: rgba(0, 0, 0, 0.6);
 }
 
+:root:not(.dark)[data-palette-light='ocean'] {
+  --bg: #f2f7fc;
+  --sidebar: #e8f1f9;
+  --surface: #fbfdff;
+  --surface-hover: #e1edf8;
+  --border: #cadceb;
+  --border-strong: #a9c4dc;
+  --fg: #0e2238;
+  --fg-muted: #405a74;
+  --fg-subtle: #4e6883;
+  --accent: #0f5cad;
+  --accent-fg: #ffffff;
+  --accent-soft: #d8eafa;
+  --focus: var(--accent);
+}
+
+:root.dark[data-palette-dark='ocean'] {
+  --bg: #07111b;
+  --sidebar: #0a1623;
+  --surface: #0c1a29;
+  --surface-hover: #13283d;
+  --border: #20364c;
+  --border-strong: #31516e;
+  --fg: #eaf3fb;
+  --fg-muted: #a5b8cb;
+  --fg-subtle: #879cb1;
+  --accent: #5cb8ff;
+  --accent-fg: #061725;
+  --accent-soft: #12314d;
+  --focus: var(--accent);
+}
+
+:root:not(.dark)[data-palette-light='pine'] {
+  --bg: #f1f7f3;
+  --sidebar: #e7f1eb;
+  --surface: #fbfdfb;
+  --surface-hover: #dfeee5;
+  --border: #c9dfd2;
+  --border-strong: #a5c6b3;
+  --fg: #0e241b;
+  --fg-muted: #3d5d50;
+  --fg-subtle: #4f6c5f;
+  --accent: #0e6b52;
+  --accent-fg: #ffffff;
+  --accent-soft: #d5eee2;
+  --focus: var(--accent);
+}
+
+:root.dark[data-palette-dark='pine'] {
+  --bg: #071310;
+  --sidebar: #0a1915;
+  --surface: #0c1e19;
+  --surface-hover: #132e26;
+  --border: #203c32;
+  --border-strong: #315a4a;
+  --fg: #e6f4ed;
+  --fg-muted: #a1baad;
+  --fg-subtle: #88a195;
+  --accent: #5fd7a3;
+  --accent-fg: #051d14;
+  --accent-soft: #10372c;
+  --focus: var(--accent);
+}
+
+:root:not(.dark)[data-palette-light='amber'] {
+  --bg: #fbf5ed;
+  --sidebar: #f6ebdc;
+  --surface: #fffdf9;
+  --surface-hover: #f5e8d8;
+  --border: #e6d2ba;
+  --border-strong: #cfb28f;
+  --fg: #2d1f12;
+  --fg-muted: #674d37;
+  --fg-subtle: #7a6048;
+  --accent: #ad4408;
+  --accent-fg: #ffffff;
+  --accent-soft: #f8e3cc;
+  --focus: var(--accent);
+}
+
+:root.dark[data-palette-dark='amber'] {
+  --bg: #160f08;
+  --sidebar: #1c130a;
+  --surface: #21170d;
+  --surface-hover: #302213;
+  --border: #48341f;
+  --border-strong: #6b4b29;
+  --fg: #faf3e3;
+  --fg-muted: #c8b29b;
+  --fg-subtle: #ab947e;
+  --accent: #ffb55c;
+  --accent-fg: #2b1603;
+  --accent-soft: #3d2a16;
+  --focus: var(--accent);
+}
+
 /*
  * inline 是必须的：让生成的工具类直接引用 var(--*)，
  * .dark 里的覆盖才能透传到 bg-bg / text-fg 等类。
@@ -92,6 +188,7 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
+  --color-focus: var(--focus, var(--accent-soft));
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
   --color-danger: var(--danger);

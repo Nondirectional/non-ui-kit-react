@@ -37,6 +37,12 @@ applies-to:
 
 运行 `pnpm -C docs build`，在浏览器中核对新增页面的直达、交互、复制和窄屏布局。
 
+## 明暗与配色
+
+页头配色入口根据实际明暗编辑 `non-ui-docs-palettes` 对应的一项。`docs/index.html` 的经典内联脚本用相同键恢复两项配色和明暗类名。修改预设时同步检查 README 和快速开始的首屏脚本，并核对页头色样与 `tokens.css` 中对应明暗的 `--accent` 一致。[主题配色规范](theme-palettes.md)
+
+配色的选中态随保存值，键盘高亮随焦点。检查方向键只移动高亮，确认选择才保存，关闭后焦点回到入口。用生产构建直达组件页，在应用脚本延迟时检查首屏颜色，并在 320px 视口检查页头和配色弹层。
+
 ## GitHub Pages 自动发布
 
 `.github/workflows/pages.yml` 在推送到远端 `master` 时安装两份锁定依赖，

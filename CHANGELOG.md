@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+新增主题配色。`tokens.css` 提供默认紫、海蓝、松绿、暖橙的浅色与深色预设。
+`useThemePalette` 独立保存两套选择，`applyStoredPalettes` 在应用加载前恢复配色，组件展示站可从页头切换。
+
 新增 `SegmentedControl` / `SegmentedControlItem` 分段单选器（通用件，不绑定主题）。
 
 - 语义：Radix `RadioGroup` 薄封装，`role=radiogroup` / `role=radio` + `aria-checked`；←/→ 漫游即选由 Radix roving focus 承担，库内不自建 keydown

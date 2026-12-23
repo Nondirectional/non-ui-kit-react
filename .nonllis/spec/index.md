@@ -7,14 +7,13 @@
 
 ## Pre-Development Checklist
 
-写代码前按需阅读（当前还没有沉淀任何规范文件）：
+写代码前按改动路径阅读。
 
 - `docs/**`、`.github/workflows/pages.yml` → [组件文档站](component-docs.md)。记录本地组件接入、示例页面登记及 GitHub Pages 发布。
+- `src/theme/**`、`src/tokens.css`、`src/index.ts` → [主题配色](theme-palettes.md)。记录明暗模式、配色持久化、首屏恢复和焦点令牌。
 
 ---
 
 ## Quality Check
 
-提交前检查（当前还没有项目特有规则）：
-
-- （暂无。修过本可由规范预防的 bug、或定了新约定时，用 nonllis-update-spec 写进来。）
+- 改动配色、预加载或换肤入口时，按 [主题配色](theme-palettes.md) 验证首屏恢复、弹层继承、键盘焦点和对比度。

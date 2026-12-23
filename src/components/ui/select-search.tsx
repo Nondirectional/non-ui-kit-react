@@ -45,7 +45,7 @@ export const SEARCH_LISTBOX_CLASS =
  * data-state=checked / data-disabled 属性即可复用（类串只认属性存在性）。
  */
 export const SELECT_ITEM_CLASS =
-  'relative flex cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 text-sm text-fg data-[highlighted]:bg-surface-hover data-[highlighted]:outline-none data-[state=checked]:font-medium data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
+  'relative flex cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 text-sm text-fg data-[highlighted]:bg-surface-hover data-[highlighted]:outline-2 data-[highlighted]:-outline-offset-2 data-[highlighted]:outline-[var(--focus,transparent)] data-[state=checked]:font-medium data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
 
 /** 空态行视觉：对齐 option 行的留白（pl-8 与选项文本对齐），但不可点、无 role */
 const NO_MATCH_CLASS =

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Button, ThemeToggle } from '@non/ui'
 import { componentHref, componentPages, groups } from './components'
 import { GettingStarted } from './GettingStarted'
+import { ThemePaletteSelect } from './ThemePaletteSelect'
 
 const gettingStartedHref = '#/'
 
@@ -43,10 +44,10 @@ export default function App() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-surface">
-        <div className="mx-auto flex h-15 max-w-288 items-center justify-between gap-3 px-5 sm:px-8">
-          <a className="inline-flex items-center gap-2.5 font-mono text-sm font-semibold" href={gettingStartedHref} onClick={closeNavigation}>
+        <div className="mx-auto flex h-15 max-w-288 items-center justify-between gap-3 px-3 sm:px-8">
+          <a aria-label="@non/ui" className="inline-flex shrink-0 items-center gap-2.5 font-mono text-sm font-semibold" href={gettingStartedHref} onClick={closeNavigation}>
             <span className="grid size-7 place-items-center rounded-sm bg-accent font-sans text-sm font-bold text-accent-fg" aria-hidden="true">N</span>
-            @non/ui
+            <span className="hidden sm:inline">@non/ui</span>
           </a>
           <div className="flex items-center gap-2">
             <div className="md:hidden">
@@ -65,6 +66,7 @@ export default function App() {
             <a className="docs-text-link hidden text-sm sm:inline" href="https://github.com/Nondirectional/non-ui-kit-react">
               GitHub
             </a>
+            <ThemePaletteSelect />
             <ThemeToggle storageKey="non-ui-docs-theme" />
           </div>
         </div>

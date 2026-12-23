@@ -118,7 +118,7 @@ export default function ChatComposerExample() {
                   type="button"
                   aria-label={`移除附件 ${attachment.name}`}
                   onClick={() => removeAttachment(attachment.id)}
-                  className="shrink-0 rounded-full p-0.5 text-fg-subtle transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                  className="shrink-0 rounded-full p-0.5 text-fg-subtle transition-colors hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <IconX size={12} />
                 </button>
@@ -128,7 +128,7 @@ export default function ChatComposerExample() {
               <button
                 type="button"
                 onClick={addAttachment}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed border-border-strong px-2 py-0.5 text-xs text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="inline-flex items-center gap-1 rounded-full border border-dashed border-border-strong px-2 py-0.5 text-xs text-fg-muted transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <IconPlus size={12} />
                 添加示例附件

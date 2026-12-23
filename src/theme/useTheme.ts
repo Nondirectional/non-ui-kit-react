@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react'
+import {
+  DARK_QUERY,
+  DEFAULT_THEME_STORAGE_KEY,
+  readStoredThemeSetting,
+  resolveThemeSetting,
+  type ThemeSetting,
+} from './themeMode'
 
-export type ThemeSetting = 'light' | 'dark' | 'system'
+export type { ThemeSetting }
 
 /**
  * localStorage key 参数化（本包抽离自 work-dispatcher 时新增）：
@@ -8,33 +15,15 @@ export type ThemeSetting = 'light' | 'dark' | 'system'
  * 注意 <html>.dark 是全局唯一的主题载体——同页面挂多个不同 key 的消费方
  * 会互相顶替类名，参数化针对的是「一域多应用，各占一个页面」的场景。
  */
-export const DEFAULT_THEME_STORAGE_KEY = 'theme'
-const DARK_QUERY = '(prefers-color-scheme: dark)'
+export { DEFAULT_THEME_STORAGE_KEY }
 
 interface ThemeState {
   theme: ThemeSetting
   resolvedTheme: 'light' | 'dark'
 }
 
-function readSetting(key: string): ThemeSetting {
-  try {
-    const v = localStorage.getItem(key)
-    if (v === 'light' || v === 'dark' || v === 'system') return v
-  } catch {
-    // 隐私模式下 localStorage 抛异常，按 system 处理
-  }
-  return 'system'
-}
-
-function resolve(setting: ThemeSetting): 'light' | 'dark' {
-  if (setting === 'system') {
-    return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
-  }
-  return setting
-}
-
 function computeState(setting: ThemeSetting): ThemeState {
-  const resolvedTheme = resolve(setting)
+  const resolvedTheme = resolveThemeSetting(setting)
   document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
   return { theme: setting, resolvedTheme }
 }
@@ -50,7 +39,7 @@ const stores = new Map<string, ThemeStore>()
 function getStore(key: string): ThemeStore {
   let store = stores.get(key)
   if (!store) {
-    store = { state: computeState(readSetting(key)), listeners: new Set() }
+    store = { state: computeState(readStoredThemeSetting(key)), listeners: new Set() }
     stores.set(key, store)
   }
   return store

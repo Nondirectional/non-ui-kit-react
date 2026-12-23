@@ -15,7 +15,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchPrimitive.SwitchProps>
       <SwitchPrimitive.Root
         ref={ref}
         className={cn(
-          'inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-hover p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent',
+          'inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-hover p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent',
           className,
         )}
         {...rest}

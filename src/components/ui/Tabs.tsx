@@ -45,7 +45,7 @@ export const TabsTrigger = forwardRef<HTMLButtonElement, TabsPrimitive.TabsTrigg
       <TabsPrimitive.Trigger
         ref={ref}
         className={cn(
-          'inline-flex items-center rounded-sm px-3 py-1 text-xs font-medium text-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:hover:text-fg data-[state=active]:bg-accent data-[state=active]:text-accent-fg',
+          'inline-flex items-center rounded-sm px-3 py-1 text-xs font-medium text-fg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50 data-[state=inactive]:hover:text-fg data-[state=active]:bg-accent data-[state=active]:text-accent-fg',
           className,
         )}
         {...rest}

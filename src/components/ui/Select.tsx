@@ -323,14 +323,23 @@ interface SelectItemProps {
   children: ReactNode
   /** 只追加布局类 */
   className?: string
+  /** 可选覆盖 Radix 默认的 aria-selected，避免失焦时丢失选中语义 */
+  'aria-selected'?: boolean
 }
 
-/** 选项：键盘/指针高亮 bg-surface-hover，选中项 accent 勾标 + medium 字重 */
-export function SelectItem({ value, disabled, children, className }: SelectItemProps) {
+/** 选项：键盘/指针高亮 bg-surface-hover + --focus 内描边，选中项 accent 勾标 + medium 字重 */
+export function SelectItem({
+  value,
+  disabled,
+  children,
+  className,
+  'aria-selected': ariaSelected,
+}: SelectItemProps) {
   return (
     <SelectPrimitive.Item
       value={value}
       disabled={disabled}
+      {...(ariaSelected === undefined ? {} : { 'aria-selected': ariaSelected })}
       className={cn(SELECT_ITEM_CLASS, className)}
     >
       <span className="absolute left-2.5 flex size-4 items-center justify-center text-accent">

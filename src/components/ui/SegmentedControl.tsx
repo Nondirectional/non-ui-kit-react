@@ -21,7 +21,7 @@ const CONTAINER_CLASS =
  * 因多出 1px 边框而抖动（本库无 tailwind-merge，类串一条到底、不靠覆盖）。
  */
 const ITEM_CLASS =
-  'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent px-3.5 py-1 text-sm font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:pointer-events-none disabled:opacity-50 data-[state=checked]:border-border-strong data-[state=checked]:bg-surface data-[state=checked]:text-fg'
+  'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-transparent px-3.5 py-1 text-sm font-medium text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50 data-[state=checked]:border-border-strong data-[state=checked]:bg-surface data-[state=checked]:text-fg'
 
 /**
  * 分段单选器（Radix RadioGroup 薄封装）：受控 `value` + `onValueChange`；

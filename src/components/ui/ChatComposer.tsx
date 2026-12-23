@@ -155,7 +155,7 @@ const ATTACHMENTS_SLOT_CLASS = 'flex flex-wrap gap-1 px-3 pt-2'
 
 /** 框内右下角圆形图标按钮，类串一次写全（kit 无 tailwind-merge，不与外部类叠加）。 */
 const ACTION_BUTTON_CLASS =
-  'absolute bottom-2 right-2 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:pointer-events-none disabled:opacity-50'
+  'absolute bottom-2 right-2 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50'
 
 /**
  * 合并「kit 新增的透传回调」与「textareaProps 里的同名原生属性」：两者都存在时都调用，显式 prop 先。

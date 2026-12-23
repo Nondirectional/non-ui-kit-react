@@ -19,7 +19,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxPrimitive.Checkbox
         ref={ref}
         checked={checked}
         className={cn(
-          'flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent',
+          'flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent',
           className,
         )}
         {...rest}

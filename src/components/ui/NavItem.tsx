@@ -24,7 +24,7 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavI
       type={type}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft disabled:pointer-events-none disabled:opacity-50',
+        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50',
         active
           ? 'bg-accent-soft text-accent'
           : 'text-fg-muted hover:bg-surface-hover hover:text-fg',

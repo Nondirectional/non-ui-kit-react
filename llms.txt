@@ -87,7 +87,9 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 ## 主题
 
 [useTheme](src/theme/useTheme.ts): useTheme(key?) / setTheme 三态（light/dark/system）读写 localStorage[key]（默认 'theme'，多应用同域传独立 key）并切换 html 的 .dark 类
-[applyStoredTheme](src/theme/applyStoredTheme.ts): 零依赖首屏防白闪函数 applyStoredTheme(key?)：在 bundle 前按 localStorage 给 html 挂 .dark；从子路径 `@non/ui/theme/preload` 引入，避免拉起 React 运行时
+[useThemePalette](src/theme/useThemePalette.ts): useThemePalette(key?) 返回 palettes 和 setPalette(mode, palette)，分别记忆浅色与深色的配色。
+[THEME_PALETTES / ThemePalette](src/theme/palettes.ts): 默认紫、海蓝、松绿、暖橙四个预设 ID。默认存储键是 `theme-palettes`，根元素的 `data-palette-light` 与 `data-palette-dark` 对应两种明暗。
+[applyStoredTheme / applyStoredPalettes](src/theme/applyStoredTheme.ts): 从 `@non/ui/theme/preload` 导入，在应用挂载前从存储恢复 `.dark` 和两边的配色属性。该入口无需加载 React。
 
 ## 工具函数
 
@@ -97,6 +99,6 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 
 ## 规约与接线（改组件前必读）
 
-[tokens.css](src/tokens.css): 全部语义 token 与明暗两套取值；@custom-variant dark（类式暗色）+ @theme inline 注册 + 弹层动画/小屏 bottom sheet 配套全局 CSS；组件内禁止颜色字面量与 dark: 分支；代码块固定暗底 --code-bg / --code-fg（:root 与 .dark 同值）
+[tokens.css](src/tokens.css): 明暗语义 token 与配色预设，使用 @theme inline 注册。配色作用于根元素，组件消费语义类；代码块保留固定暗底。包含类式暗色、弹层动画和小屏 bottom sheet 样式。
 [README](README.md): 消费方两处必配（vite optimizeDeps.exclude 成对 include；index.css @import tokens.css + @source 扫描）+ Markdown 可选第三处（@import '@non/ui/markdown.css'）、file: 依赖刷新方式与实战踩坑记录
 [CHANGELOG](CHANGELOG.md): 版本记录；git tag 语义化分发，不发 npm registry

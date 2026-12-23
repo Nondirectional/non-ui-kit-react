@@ -1,20 +1,24 @@
+import {
+  DEFAULT_THEME_STORAGE_KEY,
+  readStoredThemeSetting,
+  resolveThemeSetting,
+} from './themeMode'
+
 /**
- * 首屏防白闪（FOUC）：在应用 bundle 之前，按 localStorage 的主题设置给
- * `<html>` 挂 `.dark` 类。零依赖、无 React——消费方可从独立子路径
- * `@non/ui/theme/preload` 引入到 index.html 的早期 module 脚本中，
- * 避免为一次主题判断拉起整个组件库运行时。
+ * 首屏防白闪（FOUC）：按 localStorage 的主题设置给 `<html>` 挂 `.dark` 类。
+ * 零依赖、无 React——消费方应通过独立的早期预加载入口使用
+ * `@non/ui/theme/preload`，避免与 React 应用入口合并后延迟首屏恢复。
  *
- * key 与 `useTheme` 的默认 key（'theme'）一致；逻辑与 template/index.html
- * 的内联脚本等价。localStorage 不可用（隐私模式）时保持默认亮色。
+ * key 与 `useTheme` 的默认 key（'theme'）一致。未配置、非法值或存储不可用时
+ * 按 system 跟随系统外观。
  */
-export function applyStoredTheme(key = 'theme'): void {
+export function applyStoredTheme(key = DEFAULT_THEME_STORAGE_KEY): void {
   try {
-    const value = localStorage.getItem(key)
-    const dark =
-      value === 'dark' ||
-      ((!value || value === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    const dark = resolveThemeSetting(readStoredThemeSetting(key)) === 'dark'
     document.documentElement.classList.toggle('dark', dark)
   } catch {
-    // localStorage 不可用等异常：保持默认亮色，不阻塞启动
+    // 文档或 matchMedia 不可用等异常：不阻塞启动
   }
 }
+
+export { applyStoredPalettes } from './palettes'

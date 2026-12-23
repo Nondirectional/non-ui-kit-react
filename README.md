@@ -1,6 +1,6 @@
 # @non/ui
 
-通用 React UI 基础件包：语义设计令牌（明暗双主题）+ 薄封装组件套件，抽离自
+通用 React UI 基础件包：语义设计令牌（浅色、深色与配色预设）+ 薄封装组件套件，抽离自
 work-dispatcher 前端沉淀。**源码直出**（ship TS 源码，不做 dist 构建）——所有消费方
 均为 Vite，编译发生在下游；Tailwind v4 通过 `@source` 直接扫描包内类名。
 
@@ -80,6 +80,92 @@ highlight.js 主题之前），并自引一个 highlight.js 主题：
 Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加入
 `optimizeDeps.include` 与 `resolve.dedupe`（`react-markdown` 的 peer 是 React，漏 dedupe
 会从 kit 的 pnpm store 解析并内联第二份 React → 白屏）。
+
+## 主题配色
+
+`tokens.css` 内置默认紫（`default`）、海蓝（`ocean`）、松绿（`pine`）和暖橙（`amber`）。
+每套有浅色和深色色值，随页面背景、表面、文字、边框和强调色一起应用。使用原有样式入口即可。
+固定配色可直接设置在 `<html>`，例如 `<html data-palette-light="ocean" data-palette-dark="pine">`。
+`.dark` 决定当前使用深色配色。把属性放在 `<html>` 上，挂到 `body` 的组件弹层也会继承。
+
+交互式设置可以用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 选择对应的配色。
+
+```tsx
+import { THEME_PALETTES, ThemeToggle, useTheme, useThemePalette } from '@non/ui'
+
+const modeKey = 'my-app-mode'
+const paletteKey = 'my-app-palettes'
+const labels = { default: '默认紫', ocean: '海蓝', pine: '松绿', amber: '暖橙' }
+
+export function AppearanceSettings() {
+  const { resolvedTheme } = useTheme(modeKey)
+  const { palettes, setPalette } = useThemePalette(paletteKey)
+
+  return (
+    <>
+      <ThemeToggle storageKey={modeKey} />
+      <label>
+        {resolvedTheme === 'light' ? '浅色配色' : '深色配色'}
+        <select
+          value={palettes[resolvedTheme]}
+          onChange={(event) => {
+            const palette = THEME_PALETTES.find((id) => id === event.currentTarget.value)
+            if (palette) setPalette(resolvedTheme, palette)
+          }}
+        >
+          {THEME_PALETTES.map((id) => <option key={id} value={id}>{labels[id]}</option>)}
+        </select>
+      </label>
+    </>
+  )
+}
+```
+
+明暗和配色的默认存储键分别为 `theme` 和 `theme-palettes`。用自定义键时，恢复脚本也使用相同的键。
+把下面的内联脚本放在 `index.html` 的 `<head>` 中，让浏览器在等待应用 JavaScript 时就应用配色。
+在应用样式中用 `body { background: var(--bg); color: var(--fg); }` 让页面底色和文字继承令牌。
+
+```html
+<script>
+  (() => {
+    const root = document.documentElement
+
+    let theme = 'system'
+    try {
+      const storedTheme = localStorage.getItem('my-app-mode')
+      if (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system') {
+        theme = storedTheme
+      }
+    } catch {}
+
+    const dark =
+      theme === 'dark' ||
+      (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+    root.classList.toggle('dark', dark)
+
+    let storedPalettes
+    try {
+      storedPalettes = JSON.parse(localStorage.getItem('my-app-palettes') || 'null')
+    } catch {}
+
+    function readPalette(mode) {
+      const value =
+        storedPalettes && typeof storedPalettes === 'object' && !Array.isArray(storedPalettes)
+          ? storedPalettes[mode]
+          : undefined
+      return value === 'default' || value === 'ocean' || value === 'pine' || value === 'amber'
+        ? value
+        : 'default'
+    }
+
+    root.dataset.paletteLight = readPalette('light')
+    root.dataset.paletteDark = readPalette('dark')
+  })()
+</script>
+```
+
+如果应用已有独立的早期启动脚本，也可从 `@non/ui/theme/preload` 调用
+`applyStoredTheme(modeKey)` 和 `applyStoredPalettes(paletteKey)`。这两个函数不依赖 React。
 
 ## 组件清单
 

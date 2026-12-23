@@ -133,7 +133,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(functi
           type="button"
           onClick={handleClick}
           className={cn(
-            'inline-flex items-center gap-1 rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft',
+            'inline-flex items-center gap-1 rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
             active ? 'text-fg' : 'text-fg-muted hover:text-fg',
           )}
         >
