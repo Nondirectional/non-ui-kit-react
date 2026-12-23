@@ -5,42 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="@non/ui 的 React 组件文档、可交互示例与用法代码。" />
     <title>@non/ui</title>
-    <script>
-      (() => {
-        const root = document.documentElement
-
-        let theme = 'system'
-        try {
-          const storedTheme = localStorage.getItem('non-ui-docs-theme')
-          if (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system') {
-            theme = storedTheme
-          }
-        } catch {}
-
-        const dark =
-          theme === 'dark' ||
-          (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        root.classList.toggle('dark', dark)
-
-        let storedPalettes
-        try {
-          storedPalettes = JSON.parse(localStorage.getItem('non-ui-docs-palettes') || 'null')
-        } catch {}
-
-        function readPalette(mode) {
-          const value =
-            storedPalettes && typeof storedPalettes === 'object' && !Array.isArray(storedPalettes)
-              ? storedPalettes[mode]
-              : undefined
-          return value === 'default' || value === 'ocean' || value === 'pine' || value === 'amber'
-            ? value
-            : 'default'
-        }
-
-        root.dataset.paletteLight = readPalette('light')
-        root.dataset.paletteDark = readPalette('dark')
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>

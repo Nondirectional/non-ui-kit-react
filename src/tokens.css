@@ -171,6 +171,38 @@
   --focus: var(--accent);
 }
 
+:root:not(.dark)[data-palette-light='custom'] {
+  --bg: var(--custom-light-bg);
+  --sidebar: var(--custom-light-sidebar);
+  --surface: var(--custom-light-surface);
+  --surface-hover: var(--custom-light-surface-hover);
+  --border: var(--custom-light-border);
+  --border-strong: var(--custom-light-border-strong);
+  --fg: var(--custom-light-fg);
+  --fg-muted: var(--custom-light-fg-muted);
+  --fg-subtle: var(--custom-light-fg-subtle);
+  --accent: var(--custom-light-accent);
+  --accent-fg: var(--custom-light-accent-fg);
+  --accent-soft: var(--custom-light-accent-soft);
+  --focus: var(--custom-light-focus);
+}
+
+:root.dark[data-palette-dark='custom'] {
+  --bg: var(--custom-dark-bg);
+  --sidebar: var(--custom-dark-sidebar);
+  --surface: var(--custom-dark-surface);
+  --surface-hover: var(--custom-dark-surface-hover);
+  --border: var(--custom-dark-border);
+  --border-strong: var(--custom-dark-border-strong);
+  --fg: var(--custom-dark-fg);
+  --fg-muted: var(--custom-dark-fg-muted);
+  --fg-subtle: var(--custom-dark-fg-subtle);
+  --accent: var(--custom-dark-accent);
+  --accent-fg: var(--custom-dark-accent-fg);
+  --accent-soft: var(--custom-dark-accent-soft);
+  --focus: var(--custom-dark-focus);
+}
+
 /*
  * inline 是必须的：让生成的工具类直接引用 var(--*)，
  * .dark 里的覆盖才能透传到 bg-bg / text-fg 等类。

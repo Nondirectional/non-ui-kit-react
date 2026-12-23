@@ -10,16 +10,19 @@ work-dispatcher 前端沉淀。**源码直出**（ship TS 源码，不做 dist �
 ## 安装
 
 ```bash
-pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.1.0
+# 默认跟随主分支（组件文档站从 master 发布）
+pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#master
+
+# 本地联调：指向包含自定义配色接口的 checkout
+pnpm add @non/ui@link:../non-ui-kit-react
 ```
 
-> `github:Nondirectional/non-ui-kit-react#v0.1.0` 为提交形态的占位写法：包通过 git tag 分发，
-> 不发 npm registry。远端仓库建成并打上 `v0.1.0` tag 后即可安装；本地联调可临时用
-> `file:../non-ui-kit-react`。依赖 React 19（peerDependencies），消费方需自备
+> 自定义配色接口（`saveCustomPalette`、`activePalettes` 等）需要包含该功能的提交或 tag。
+> 包通过 git tag 分发，不发 npm registry；依赖 React 19（peerDependencies），消费方需自备
 > `react` / `react-dom`。
 >
-> 注意：pnpm 对 `file:` 目录依赖做的是安装时快照（硬链接副本），且不感知源目录内容
-> 变化——改包后消费方需 `rm -rf node_modules && pnpm install` 强制刷新。
+> `link:` 直接读取源目录；若改用 `file:`，pnpm 做的是安装时快照（硬链接副本），
+> 且不感知源目录内容变化——改包后消费方需 `rm -rf node_modules && pnpm install` 强制刷新。
 
 ## 消费方两处必配（缺一组件即裸奔/无样式）
 
@@ -30,8 +33,6 @@ pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.1.0
      // ...
      optimizeDeps: {
        exclude: ['@non/ui'],
-       // 与 exclude 成对出现（缺省时若应用直接 import 了其中某个包，会双实例加载，
-       // Radix DismissableLayer 层栈协调断裂 → dialog 内弹层不可点）
        include: [
          '@radix-ui/react-dialog',
          '@radix-ui/react-dropdown-menu',
@@ -44,8 +45,14 @@ pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.1.0
          'react-remove-scroll',
        ],
      },
+     resolve: { dedupe: ['react', 'react-dom'] },
    })
    ```
+
+   `optimizeDeps.exclude` 与 `include` 成对出现；应用若直接 import 了其中某个 Radix 包，
+   缺少 `include` 会双实例加载，导致 Radix DismissableLayer 层栈协调断裂、dialog 内弹层不可点。
+   这套配置只负责组件样式与依赖单例。需要首屏提前恢复明暗和配色时，再按下方「主题配色」
+   加入 `themePreloadPlugin`；它不影响组件样式是否生效。
 
 2. **index.css** —— 引入令牌 + 让 Tailwind v4 扫描包内类名：
 
@@ -61,8 +68,8 @@ pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.1.0
 `body` 字号/背景/前景）——tokens.css 刻意不含这部分，见模板 `template/src/index.css`
 的现成示例。
 
-主题防白闪（FOUC）脚本见 `template/index.html`：在 bundle 加载前按
-`localStorage['theme']` 给 `<html>` 挂 `.dark` 类。
+主题与配色的首屏恢复属于可选增强，只在需要避免白闪时接入，见下方「主题配色」；
+它不影响组件样式是否生效。
 
 ### 可选第三处（使用 `Markdown` 时）
 
@@ -88,84 +95,183 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 固定配色可直接设置在 `<html>`，例如 `<html data-palette-light="ocean" data-palette-dark="pine">`。
 `.dark` 决定当前使用深色配色。把属性放在 `<html>` 上，挂到 `body` 的组件弹层也会继承。
 
-交互式设置可以用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 选择对应的配色。
+交互式设置可以用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 为浅色和深色分别选择
+内置预设或保存自定义配色。
 
 ```tsx
-import { THEME_PALETTES, ThemeToggle, useTheme, useThemePalette } from '@non/ui'
+import {
+  THEME_PALETTES,
+  ThemeToggle,
+  useTheme,
+  useThemePalette,
+  type CustomPaletteColors,
+  type ThemePaletteMode,
+} from '@non/ui'
 
 const modeKey = 'my-app-mode'
 const paletteKey = 'my-app-palettes'
 const labels = { default: '默认紫', ocean: '海蓝', pine: '松绿', amber: '暖橙' }
+const customColors: Record<ThemePaletteMode, CustomPaletteColors> = {
+  light: { accent: '#6B21A8', background: '#F8F1FE', surface: '#FFFFFF' },
+  dark: { accent: '#C084FC', background: '#1E1B2E', surface: '#2A2438' },
+}
 
 export function AppearanceSettings() {
   const { resolvedTheme } = useTheme(modeKey)
-  const { palettes, setPalette } = useThemePalette(paletteKey)
+  const {
+    activePalettes,
+    customPalettes,
+    saveCustomPalette,
+    setPalette,
+    activateCustomPalette,
+  } = useThemePalette(paletteKey)
+
+  function selectPalette(value: string) {
+    if (value === 'custom') {
+      activateCustomPalette(resolvedTheme)
+      return
+    }
+    const palette = THEME_PALETTES.find((candidate) => candidate === value)
+    if (palette) setPalette(resolvedTheme, palette)
+  }
+
+  function saveCustom() {
+    const result = saveCustomPalette(resolvedTheme, customColors[resolvedTheme])
+    if (!result.ok) {
+      console.error(result.issues)
+    }
+  }
 
   return (
-    <>
+    <div>
       <ThemeToggle storageKey={modeKey} />
       <label>
         {resolvedTheme === 'light' ? '浅色配色' : '深色配色'}
         <select
-          value={palettes[resolvedTheme]}
-          onChange={(event) => {
-            const palette = THEME_PALETTES.find((id) => id === event.currentTarget.value)
-            if (palette) setPalette(resolvedTheme, palette)
-          }}
+          value={activePalettes[resolvedTheme]}
+          onChange={(event) => selectPalette(event.currentTarget.value)}
         >
-          {THEME_PALETTES.map((id) => <option key={id} value={id}>{labels[id]}</option>)}
+          {THEME_PALETTES.map((id) => (
+            <option key={id} value={id}>{labels[id]}</option>
+          ))}
+          {customPalettes[resolvedTheme] && <option value="custom">自定义</option>}
         </select>
       </label>
-    </>
+      <button type="button" onClick={saveCustom}>保存自定义配色</button>
+    </div>
   )
 }
 ```
 
-明暗和配色的默认存储键分别为 `theme` 和 `theme-palettes`。用自定义键时，恢复脚本也使用相同的键。
-把下面的内联脚本放在 `index.html` 的 `<head>` 中，让浏览器在等待应用 JavaScript 时就应用配色。
-在应用样式中用 `body { background: var(--bg); color: var(--fg); }` 让页面底色和文字继承令牌。
+`palettes` 和 `setPalette` 继续管理浅色、深色各自记住的内置预设；`activePalettes` 给出实际生效项
+（内置预设 ID 或 `'custom'`），`customPalettes` 保存每个模式已经提交的自定义颜色。
+`saveCustomPalette(mode, { accent, background, surface })` 一次完成校验、保存并启用当前模式的
+自定义配色；`result.ok` 为 `false` 时，`result.issues` 列出涉及的字段和原因；`result.persisted`
+为 `false` 时表示浏览器存储不可写，仅当前页面生效。`activateCustomPalette(mode)` 可重新启用已经
+保存的自定义配色；选择内置预设会停用该组自定义，但保留已保存色值。
 
-```html
-<script>
-  (() => {
-    const root = document.documentElement
+明暗和配色的默认存储键分别为 `theme` 和 `theme-palettes`。上面的示例使用独立键
+`my-app-mode` 和 `my-app-palettes`；若改用默认键，可省略 `useTheme` / `useThemePalette` 的参数，
+并把 Vite 配置中 `preloadDriver` 的两个键改为 `theme` 和 `theme-palettes`。`theme-palettes`
+保留 `light` / `dark` 两个预设 ID，并可选保存每组自定义颜色和启用状态，旧版只含预设 ID 的数据直接兼容。
 
-    let theme = 'system'
-    try {
-      const storedTheme = localStorage.getItem('my-app-mode')
-      if (storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system') {
-        theme = storedTheme
-      }
-    } catch {}
+### 首屏恢复（可选，避免白闪）
 
-    const dark =
-      theme === 'dark' ||
-      (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-    root.classList.toggle('dark', dark)
+仅使用组件样式时不需要这一步。若希望浏览器在应用 JavaScript 加载前就恢复明暗、内置预设和已启用的
+自定义配色，把下面的 `themePreloadPlugin` 加入 `vite.config.ts`。它只负责首屏恢复，不参与组件样式生成；
+完整配置针对 Vite 8，使用 `rolldownOptions`：
 
-    let storedPalettes
-    try {
-      storedPalettes = JSON.parse(localStorage.getItem('my-app-palettes') || 'null')
-    } catch {}
+```ts
+import { fileURLToPath } from 'node:url'
+import { build, defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
-    function readPalette(mode) {
-      const value =
-        storedPalettes && typeof storedPalettes === 'object' && !Array.isArray(storedPalettes)
-          ? storedPalettes[mode]
-          : undefined
-      return value === 'default' || value === 'ocean' || value === 'pine' || value === 'amber'
-        ? value
-        : 'default'
-    }
+const projectRoot = fileURLToPath(new URL('.', import.meta.url))
+const preloadId = 'virtual:non-ui-theme-preload'
+const preloadDriver = [
+  "import { applyStoredPalettes, applyStoredTheme } from '@non/ui/theme/preload'",
+  "applyStoredTheme('my-app-mode')",
+  "applyStoredPalettes('my-app-palettes')",
+].join('\n')
 
-    root.dataset.paletteLight = readPalette('light')
-    root.dataset.paletteDark = readPalette('dark')
-  })()
-</script>
+async function bundlePreload(mode: 'development' | 'production') {
+  const result = await build({
+    configFile: false,
+    root: projectRoot,
+    mode,
+    logLevel: 'silent',
+    plugins: [{
+      name: 'non-ui-theme-preload-driver',
+      resolveId(id) {
+        return id === preloadId ? preloadId : null
+      },
+      load(id) {
+        return id === preloadId ? preloadDriver : null
+      },
+    }],
+    build: {
+      write: false,
+      copyPublicDir: false,
+      rolldownOptions: {
+        input: preloadId,
+        output: { format: 'iife', entryFileNames: 'theme-preload.js' },
+      },
+    },
+  })
+  const outputs = Array.isArray(result) ? result : [result]
+  const files = outputs.flatMap((output) => ('output' in output ? output.output : []))
+  const [file] = files
+  if (
+    files.length !== 1 ||
+    file?.type !== 'chunk' ||
+    file.imports.length > 0 ||
+    file.dynamicImports.length > 0
+  ) {
+    throw new Error('@non/ui/theme/preload 必须打包为单个经典脚本')
+  }
+  return file.code.replace(/<\/script/gi, '<\\/script')
+}
+
+function themePreloadPlugin(): Plugin {
+  let command: 'build' | 'serve' | undefined
+  let buildPreload: Promise<string> | undefined
+  return {
+    name: 'non-ui-theme-preload-html',
+    configResolved(config) {
+      command = config.command
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      async handler() {
+        const code = command === 'build'
+          ? await (buildPreload ??= bundlePreload('production'))
+          : await bundlePreload('development')
+        return [{ tag: 'script', children: code, injectTo: 'head' }]
+      },
+    },
+  }
+}
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), themePreloadPlugin()],
+  optimizeDeps: {
+    exclude: ['@non/ui'],
+    include: [
+      '@non/ui > react-markdown',
+      '@non/ui > rehype-highlight',
+      '@non/ui > remark-gfm',
+    ],
+  },
+  resolve: { dedupe: ['react', 'react-dom'] },
+})
 ```
 
-如果应用已有独立的早期启动脚本，也可从 `@non/ui/theme/preload` 调用
-`applyStoredTheme(modeKey)` 和 `applyStoredPalettes(paletteKey)`。这两个函数不依赖 React。
+插件在开发时每次 HTML 请求重新打包，编辑链接的组件库源码后刷新即可生效；生产构建只打包一次。
+它把 `@non/ui/theme/preload` 的 `applyStoredTheme` 与 `applyStoredPalettes` 打成单个 IIFE 经典脚本，
+由 Vite 的 `transformIndexHtml` 放到 `<head>` 中应用模块之前。存储不可用或数据损坏时，脚本回退到与
+运行时一致的内置预设；挂到 `body` 的弹层继承根元素上的配色变量。在应用样式中用
+`body { background: var(--bg); color: var(--fg); }` 让页面底色和文字继承令牌。
 
 ## 组件清单
 
@@ -221,15 +327,15 @@ exports 暴露，消费方 agent 可直接在 node_modules 内发现。
 
 ```bash
 # 方式一：改 package.json 里的 tag 号后重装
-pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#v0.2.1
+pnpm add @non/ui@github:Nondirectional/non-ui-kit-react#<tag>
 
 # 方式二：tag 范围内升级
 pnpm update @non/ui
 ```
 
 版本约定：git tag 语义化版本（`vX.Y.Z`），包内 `CHANGELOG.md` 记录变更。改包 →
-更新 CHANGELOG → 打 tag → 消费方改 tag 升级。未发远端前（本地 `file:` 联调），升级
-即拉取本地最新代码。
+更新 CHANGELOG → 打 tag → 消费方改 tag 升级。本地联调可用 `link:` 指向 checkout；
+若用 `file:` 快照，改包后需重装依赖。
 
 ## 仓库内开发
 

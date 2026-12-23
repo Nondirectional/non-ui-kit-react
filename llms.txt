@@ -87,9 +87,10 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 ## 主题
 
 [useTheme](src/theme/useTheme.ts): useTheme(key?) / setTheme 三态（light/dark/system）读写 localStorage[key]（默认 'theme'，多应用同域传独立 key）并切换 html 的 .dark 类
-[useThemePalette](src/theme/useThemePalette.ts): useThemePalette(key?) 返回 palettes 和 setPalette(mode, palette)，分别记忆浅色与深色的配色。
+[useThemePalette](src/theme/useThemePalette.ts): 分别记忆浅色与深色的配色。`palettes` 和 `setPalette` 处理内置预设，`activePalettes` 标识当前实际选用的配色。用 `customPalettes`、`saveCustomPalette` 和 `activateCustomPalette` 读取、保存或重新启用每组自定义颜色。`lastWrite` 报告最近一次选择是否持久化。
 [THEME_PALETTES / ThemePalette](src/theme/palettes.ts): 默认紫、海蓝、松绿、暖橙四个预设 ID。默认存储键是 `theme-palettes`，根元素的 `data-palette-light` 与 `data-palette-dark` 对应两种明暗。
-[applyStoredTheme / applyStoredPalettes](src/theme/applyStoredTheme.ts): 从 `@non/ui/theme/preload` 导入，在应用挂载前从存储恢复 `.dark` 和两边的配色属性。该入口无需加载 React。
+[resolveCustomPalette](src/theme/customPalette.ts): 从主色、页面背景和卡片背景生成通过对比度校验的语义变量。`DEFAULT_CUSTOM_PALETTES` 提供各模式的初始颜色。
+[applyStoredTheme / applyStoredPalettes](src/theme/applyStoredTheme.ts): 从 `@non/ui/theme/preload` 导入，在应用挂载前从存储恢复 `.dark`、两边的配色选择和自定义颜色。该入口无需加载 React。
 
 ## 工具函数
 
