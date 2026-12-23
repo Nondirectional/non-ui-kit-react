@@ -147,3 +147,38 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 5: 主题配色换肤与浅深色独立记忆
+<!-- nonllis:session 5 -->
+
+**Date**: 2026-12-23
+**Task**: 12-23-theme-color-palettes
+**Branch**: `master`
+
+### Summary
+
+组件库和展示站新增四套明暗配色，分别记忆浅色与深色的选择，已完成本地验证和提交。
+
+### Decisions
+
+- 使用根元素的两个配色属性与已有 .dark 类。默认紫和成功、警告、错误等语义状态继续使用原有令牌。
+- 独立复审通过。修复同步首屏脚本、非法明暗回退、跨标签页顺序合并、Select 高亮对比度及配色选中语义；README 和快速开始的生产消费端已复验。
+- dispatch: worker=6（3 个实现线程，首轮并行约 5 分钟，补修约 4 分钟） reviewer=3（首轮 2 个独立线程并行约 3 分钟，复审约 3 分钟）
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `b6a1cec24a1d18ac369447a6660f2a5acba0bde1` | feat(theme): add independent light and dark palettes |
+
+### Testing
+
+- [OK] 根库类型检查、50 个文件的 432 项单测、展示站类型检查和生产构建通过。
+- [OK] Chromium 验证八种配色与明暗组合、Dialog 与两类 Select、焦点和文字对比度、手动与系统切换、刷新和存储异常。两标签页顺序修改两种明暗的配色后均保留。
+- [OK] 生产展示站以及分别采用 README、快速开始片段的独立 Vite 消费端，在延迟应用脚本时验证首屏类名、配色属性和背景计算样式。
+- [OK] 41 个组件页的桌面导航、刷新、源码和复制回归通过。41 页 320px 窄屏无横向溢出，配色入口的键盘选择、选中态和焦点回归通过。
+
+### Status
+
+[OK] **Completed**
