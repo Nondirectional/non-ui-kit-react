@@ -250,3 +250,20 @@
 - 复核　independent review (/root/review_final): 独立复审通过，核对受控兼容、同引用列追加修复、回归测试、依赖和体积证据。
 - 记录　两次独立只读评审。首评提示列缓存风险，新增测试复现，移除列缓存后全量复验并通过新线程复审。
 - 待办　P0-2 待批准后实施本地排序与分页
+
+
+## Session 9: 增强 DatePicker：键盘/ARIA 与范围/多选能力
+<!-- nonllis:session 9 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datepicker-p0-p1 · **Branch**: `master`
+- 摘要　DatePicker/CalendarPanel 补齐 P0（grid ARIA、roving tabindex 键盘导航、data 属性、today/受控月份/边界/下拉跳转/autoFocus）与 P1（single/range/multiple 判别联合、DateMatcher、renderDay/footer/showOutsideDays/weekStartsOn），并同步纯函数导出、文档与规范。
+
+| Hash | Message |
+|------|---------|
+| `29f14663c7ea06bdb5969378f3a4a842b5a524c4` | fix(date-picker): 移除 index.ts 中误带的无关导出 |
+| `24ec6c95358c348c1010dea2bcbcfd99912fb790` | feat(date-picker): 增强键盘/ARIA 与范围/多选能力 |
+
+- 验证　pnpm test：53 files / 568 tests passed（含本任务 130 个日期相关用例）
+- 验证　pnpm typecheck：通过
+- 验证　pnpm -C docs build：通过
+- 复核　independent review (acp_delegate reviewer del_2kbi7z_kj6b（最终复审通过）+ del_2khqpr_ul7c（追加提交 29f1466 单行还原复审通过）): P0（grid ARIA、roving tabindex 键盘导航、data 属性、today/受控月份/边界/下拉跳转/autoFocus）与 P1（single/range/multiple 判别联合、DateMatcher disabledDates/hiddenDates/modifiers、renderDay/footer/showOutsideDays/weekStartsOn）全部实现并通过独立只读评审；前两轮提出的 P2/P3 均已修复复验。追加提交 29f1466 仅还原误带的无关 ToastPosition 导出行，评审确认本任务导出完整且 HEAD 自洽。
