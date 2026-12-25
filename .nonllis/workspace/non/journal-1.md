@@ -234,3 +234,19 @@
 - 复核　independent review (/root/toast_recheck): 独立复审通过，已核对 Toast 堆叠与计时、异步、可访问性、公开类型兼容、测试和文档。
 - 记录　保留单参数重载，修复首次评审发现的 forEach 类型回归并全量复验。补验滚动边界通过。
 - 记录　dispatch: worker=0 reviewer=2（约 2 分钟）
+
+
+## Session 8: P0 · 接入 v9 与受控兼容
+<!-- nonllis:session 8 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p0-core · **Branch**: `master`
+- 摘要　DataTable 接入 TanStack Table 9.3.8，保留受控排序和分页，基础 Table 不引入引擎。
+- 提交　`f70129230bd3262189d2ef0eda489a844e6ea0e9` feat(data-table): 接入 TanStack Table v9 并保留受控排序与分页
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 552 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　Chromium 360px 当前页、横滚、翻页、排序通过
+- 验证　Vite 独立入口体积检查通过，DataTable gzip 增加 14797 字节
+- 复核　independent review (/root/review_final): 独立复审通过，核对受控兼容、同引用列追加修复、回归测试、依赖和体积证据。
+- 记录　两次独立只读评审。首评提示列缓存风险，新增测试复现，移除列缓存后全量复验并通过新线程复审。
+- 待办　P0-2 待批准后实施本地排序与分页
