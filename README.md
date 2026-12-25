@@ -299,7 +299,7 @@ export default defineConfig({
 | `DateTimePicker` | 月历 + 时/分输入行，value `'yyyy-MM-ddTHH:mm'`，缺省时刻 09:00 |
 | `Tooltip` / `TooltipProvider` | Radix Tooltip 封装（反色气泡 `bg-fg text-bg`，z-[70]） |
 | `ConfirmProvider` / `useConfirm` | 全局确认弹窗，`await confirm({ title, danger? }) → boolean` |
-| `ToastProvider` / `useToast` | 轻量 toast（`error`/`success`，3.5s 自动消失，z-[60]） |
+| `ToastProvider` / `useToast` | 顶部消息堆叠，支持操作按钮和异步结果反馈（z-[60]） |
 | `Dot` | 8px 状态圆点徽标（`inline-block`，带 sr-only 标签） |
 | `Card` / `CardHeader` … | 面板容器套件：KPI 卡与面板统一皮肤，`variant="highlight"` accent 左边框强调 |
 | `Tabs` / `TabsList` … | Radix Tabs 薄封装（受控 `value`，分段控件形态，图表粒度切换） |
@@ -314,6 +314,32 @@ export default defineConfig({
 
 `ConfirmProvider`、`ToastProvider`、`TooltipProvider` 挂在应用根部；`TooltipProvider`
 缺失时 Tooltip 直接抛错（Radix 要求）。
+
+### Toast 消息
+
+在 `ToastProvider` 内调用 `const toast = useToast()`。`success`、`info`、`warning` 和
+`error` 都接受消息文本及可选的 `ToastOptions`。默认显示 3500 毫秒，`duration: Infinity`
+保持显示直到手动关闭。点击卡片或关闭按钮可关闭消息，操作按钮执行回调并关闭本条。
+
+```tsx
+toast.success('已移除菜单', {
+  description: '菜单将在回收站保留 30 天。',
+  duration: 8000,
+  action: { label: '撤销', onClick: restoreMenu },
+})
+
+const result = await toast.promise(publishMenu(), {
+  loading: '正在发布…',
+  success: '发布成功',
+  error: '发布失败',
+})
+```
+
+`promise` 返回原 Promise，调用方仍需处理拒绝。等待期间消息常驻，完成后原位更新并开始计时。
+提前关闭不会取消请求，完成后也不会重新弹出。手写的 `ToastApi` 测试替身需补充 `promise` 方法。
+
+最新消息在前，折叠时最多显示三层。悬停、聚焦卡片或使用数量按钮可展开全部。
+展开、控件聚焦或页面隐藏时暂停计时，恢复后按各条剩余时长继续。
 
 ## LLM 友好索引（llms.txt）
 

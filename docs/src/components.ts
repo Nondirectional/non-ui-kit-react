@@ -55,7 +55,7 @@ export const groups = [
       page('status-dot', 'StatusDot', '用圆点和无障碍标签标识状态。'),
       page('banner', 'Banner', '在页面中持续显示信息、警告或错误通知。'),
       page('confirm-provider', 'ConfirmProvider', '通过 useConfirm 打开确认弹窗，并处理确认或取消。'),
-      page('toast-provider', 'ToastProvider', '通过 useToast 显示短暂的成功、信息、警告或错误提示。'),
+      page('toast-provider', 'ToastProvider', '通过 useToast 显示可展开的消息堆叠，支持撤销操作和异步结果反馈。'),
       page('empty-state', 'EmptyState', '提示列表暂无内容，并给出后续操作入口。'),
     ],
   },

@@ -1,0 +1,12 @@
+{
+  "name": "12-25-toast-interactions",
+  "title": "优化 Toast 堆叠、交互与异步反馈",
+  "status": "in_progress",
+  "created_at": "2026-12-25",
+  "completed_at": null,
+  "branch": "master",
+  "parent": null,
+  "notes": "",
+  "tier": "large",
+  "tier_base": "large"
+}

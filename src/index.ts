@@ -96,7 +96,7 @@ export { QuantityInput } from './components/ui/QuantityInput'
 export { ConfirmProvider, useConfirm } from './components/ui/ConfirmProvider'
 export type { ConfirmOptions } from './components/ui/ConfirmProvider'
 export { ToastProvider, useToast } from './components/ui/ToastProvider'
-export type { ToastApi } from './components/ui/ToastProvider'
+export type { ToastApi, ToastOptions } from './components/ui/ToastProvider'
 
 // 图标（35 个线性描边图标，stroke 1.4 / currentColor）
 export * from './icons'
