@@ -368,3 +368,164 @@ describe('DataTable 行选择', () => {
     expect(screen.queryByRole('checkbox')).toBeNull()
   })
 })
+
+describe('DataTable 搜索、列筛选和列显隐', () => {
+  const data = [
+    { id: 1, name: '苹果', amount: 2 },
+    { id: 2, name: '苹果汁', amount: 10 },
+    { id: 3, name: '苹果茶', amount: 12 },
+    { id: 4, name: '梨汁', amount: 12 },
+    { id: 5, name: '青苹果', amount: 4 },
+  ]
+  const props = {
+    mode: 'client' as const,
+    columns: [
+      { ...columns[1], filterable: true },
+      { key: 'double', title: '两倍', sortable: true, filterable: true,
+        accessor: (row: Row) => row.amount * 2, render: (row: Row) => '金额' + row.amount },
+    ],
+    data,
+    rowKey: (row: Row) => row.id,
+    searchable: true,
+    columnVisibility: true,
+  }
+  const search = (value: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value } })
+  const filter = (name: string, value: string) =>
+    fireEvent.change(screen.getByLabelText('筛选' + name), { target: { value } })
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  const open = () => fireEvent.pointerDown(screen.getByRole('button', { name: '显示列' }), { button: 0 })
+  const item = (name: string) => screen.getByRole('menuitemcheckbox', { name })
+  const close = () => fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+
+  it('搜索和列条件取交集，先过滤再按计算值排序分页，清空回首页', () => {
+    render(<DataTable {...props} pagination={{ pageSize: 2 }} />)
+    click('两倍')
+    click('下一页')
+    search('苹果')
+    expect(screen.getByText('共 4 条')).toBeInTheDocument()
+    expect(screen.getAllByRole('cell')[0]).toHaveTextContent('苹果茶')
+    click('下一页')
+    filter('两倍', '2')
+    expect(screen.getByText('共 2 条')).toBeInTheDocument()
+    expect(screen.getByText('苹果汁')).toBeInTheDocument()
+    expect(screen.getByText('苹果茶')).toBeInTheDocument()
+    filter('名称', '茶')
+    expect(screen.getByText('共 1 条')).toBeInTheDocument()
+    click('清空筛选')
+    expect(screen.getByText('共 5 条')).toBeInTheDocument()
+    expect(screen.getByText('梨汁')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
+  it('全局搜索使用数值和首行为空的原始值，不搜索展示文案', () => {
+    render(<DataTable {...props} columns={[
+      { key: 'code', title: '编码', accessor: (row) => row.id === 1 ? null : 'AbC' + row.id },
+      props.columns[1],
+    ]} />)
+    search('abc2')
+    expect(screen.getByText('AbC2')).toBeInTheDocument()
+    search('24')
+    expect(screen.getAllByText('金额12')).toHaveLength(2)
+    search('金额')
+    expect(screen.getByText('无匹配数据')).toBeInTheDocument()
+  })
+
+  it('远程只上报完整条件，不重排、切片或触发分页', () => {
+    const onFiltersChange = vi.fn()
+    const onChange = vi.fn()
+    render(<DataTable {...props} mode="manual" onFiltersChange={onFiltersChange}
+      pagination={{ page: 2, pageSize: 5, total: 50, onChange }} />)
+    search('不存在')
+    expect(screen.getAllByRole('row').slice(1).map((row) => row.querySelector('td')?.textContent))
+      .toEqual(data.map((row) => row.name))
+    filter('两倍', '24')
+    expect(screen.getByText('共 50 条')).toBeInTheDocument()
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getAllByRole('cell')).toHaveLength(10)
+    filter('两倍', '')
+    click('清空筛选')
+    expect(onFiltersChange.mock.calls).toEqual([
+      [{ search: '不存在', columns: {} }],
+      [{ search: '不存在', columns: { double: '24' } }],
+      [{ search: '不存在', columns: {} }],
+      [{ search: '', columns: {} }],
+    ])
+    expect(screen.getByText('共 50 条')).toBeInTheDocument()
+    expect(screen.getAllByRole('cell')).toHaveLength(10)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('隐藏列保留筛选和选择，最后一列不可隐藏，空态和骨架按可见列对齐', () => {
+    const { rerender } = render(<DataTable {...props} rowSelection />)
+    fireEvent.click(screen.getByLabelText('选择行 2'))
+    filter('名称', '汁')
+    open()
+    fireEvent.click(item('名称'))
+    expect(item('两倍')).toHaveAttribute('aria-disabled', 'true')
+    close()
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2)
+    expect(screen.getAllByRole('cell')).toHaveLength(4)
+    expect(screen.getByLabelText('选择行 2')).toBeChecked()
+    search('苹果')
+    expect(screen.getAllByRole('cell')).toHaveLength(2)
+    search('无结果')
+    expect(screen.getByRole('cell')).toHaveAttribute('colspan', '2')
+    rerender(<DataTable {...props} rowSelection loading />)
+    expect(screen.getAllByRole('cell')).toHaveLength(10)
+    rerender(<DataTable {...props} columns={[props.columns[0]]} rowSelection />)
+    expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument()
+  })
+
+  it('受控条件等待外部回写，外部筛选后重置页码，结果缩减不出现越界空页', () => {
+    const onFiltersChange = vi.fn()
+    const view = (search: string, rows = data) => (
+      <DataTable
+        {...props}
+        data={rows}
+        filters={{ search, columns: {} }}
+        onFiltersChange={onFiltersChange}
+        pagination={{ pageSize: 1 }}
+      />
+    )
+    const { rerender } = render(view(''))
+    click('下一页')
+    search('苹果')
+    expect(onFiltersChange).toHaveBeenCalledWith({ search: '苹果', columns: {} })
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(screen.getByText('苹果汁')).toBeInTheDocument()
+    rerender(view('苹果'))
+    expect(screen.getByText('苹果')).toBeInTheDocument()
+    click('4')
+    expect(screen.getByText('青苹果')).toBeInTheDocument()
+    rerender(view('苹果', data.slice(0, 3)))
+    expect(screen.getByText('苹果茶')).toBeInTheDocument()
+  })
+
+  it('清空筛选保留其他页选择，恢复隐藏列不清除条件', () => {
+    render(<DataTable {...props} rowSelection />)
+    fireEvent.click(screen.getByLabelText('选择行 4'))
+    filter('名称', '苹果')
+    open()
+    fireEvent.click(item('名称'))
+    fireEvent.click(item('名称'))
+    close()
+    expect(screen.getByText('青苹果')).toBeInTheDocument()
+    expect(screen.queryByText('梨汁')).toBeNull()
+    click('清空筛选')
+    expect(screen.getByLabelText('选择行 4')).toBeChecked()
+  })
+
+  it('加载骨架不会把筛选后的当前页重置为首页', () => {
+    const view = (loading: boolean) => (
+      <DataTable {...props} loading={loading} pagination={{ pageSize: 2 }} />
+    )
+    const { rerender } = render(view(false))
+    search('苹果')
+    click('下一页')
+    expect(screen.getByText('青苹果')).toBeInTheDocument()
+    rerender(view(true))
+    rerender(view(false))
+    expect(screen.getByText('青苹果')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
+  })
+})

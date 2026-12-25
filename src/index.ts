@@ -50,6 +50,7 @@ export { Checkbox } from './components/ui/Checkbox'
 
 // 数据视图（列表页三件套 + 条件条/页面头，0.3.0 起）：建在 Table/Badge 之上的组装件
 export { DataTable } from './components/ui/DataTable'
+export type { DataTableFilters } from './components/ui/DataTableControls'
 export type {
   Column,
   DataTableClientProps,

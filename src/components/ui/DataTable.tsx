@@ -1,5 +1,9 @@
 import {
+  columnFilteringFeature,
   constructSortFn,
+  createFilteredRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
   createPaginatedRowModel,
   createSortedRowModel,
   rowPaginationFeature,
@@ -19,6 +23,7 @@ import {
 import { Pagination } from './Pagination'
 import { Button } from './Button'
 import { Checkbox } from './Checkbox'
+import { useFilters, useVisibleColumns, type FilterProps } from './DataTableControls'
 import { EmptyState } from './EmptyState'
 
 export interface Column<T> {
@@ -30,6 +35,8 @@ export interface Column<T> {
   align?: 'left' | 'center' | 'right'
   /** 该列可排序（默认模式需同时传 sort + onSortChange 才生效） */
   sortable?: boolean
+  /** 工具栏显示该列的文本筛选输入框。 */
+  filterable?: boolean
   /** 计算原始值，用于本地排序及默认展示；省略时按字面量读取 row[key]。 */
   accessor?: (row: T) => string | number | null | undefined
   /** 自定义展示，排序仍使用原始值。 */
@@ -64,8 +71,7 @@ export interface DataTableToolbarContext {
   clearSelection: () => void
 }
 
-interface SharedProps<T> {
-  columns: Column<T>[]
+interface SharedProps<T> extends FilterProps<T> {
   data: T[]
   /** 行唯一键 */
   rowKey: (row: T) => RowKey
@@ -112,6 +118,9 @@ const SKELETON_ROWS = 5
 // 引擎要求非空 ID，公开的 key 可以是任意字符串。
 const columnId = (key: string) => 'column:' + key
 const features = {
+  columnFilteringFeature,
+  globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
   rowSortingFeature,
   rowPaginationFeature,
   sortedRowModel: createSortedRowModel(),
@@ -130,10 +139,13 @@ const sortFn = constructSortFn({
   },
 })
 
-function useRows<T>(props: ResolvedProps<T>, client: boolean) {
+type FilterState = ReturnType<typeof useFilters>
+
+function useRows<T>(props: ResolvedProps<T>, client: boolean, filters: FilterState) {
   const { columns, data, rowKey, sort, pagination, loading } = props
   const definitions = columns.map(({ key, sortable, accessor }) => ({
     sortFn,
+    filterFn: filterFn_includesString,
     id: columnId(key),
     enableSorting: !!sortable,
     // 保留带点的字面量键，避免 accessorKey 将它解释成嵌套路径。
@@ -151,11 +163,16 @@ function useRows<T>(props: ResolvedProps<T>, client: boolean) {
     columns: definitions,
     data: rows,
     getRowId: (row) => row.id,
+    manualFiltering: !client,
+    globalFilterFn: filterFn_includesString,
+    getColumnCanGlobalFilter: () => true,
     manualSorting: !client,
     manualPagination: !client || !pagination,
     autoResetAll: false,
     rowCount: pagination?.total ?? data.length,
     state: {
+      globalFilter: filters.search,
+      columnFilters: filters.entries.map(([key, value]) => ({ id: columnId(key), value })),
       sorting: sort ? [{ id: columnId(sort.key), desc: sort.direction === 'desc' }] : [],
       pagination: {
         pageIndex: (pagination?.page ?? 1) - 1,
@@ -163,7 +180,10 @@ function useRows<T>(props: ResolvedProps<T>, client: boolean) {
       },
     },
   }, () => null)
-  return table.getRowModel().rows
+  return {
+    rows: table.getRowModel().rows,
+    total: client && filters.active ? table.getFilteredRowModel().rows.length : data.length,
+  }
 }
 
 function validSize(value: number) {
@@ -172,19 +192,44 @@ function validSize(value: number) {
 
 function ClientTable<T>(props: DataTableClientProps<T>) {
   const { pagination, data, columns } = props
+  const filters = useFilters(props, true)
+  const filterKey = JSON.stringify([filters.search, filters.entries])
   const [sort, setSort] = useState<TableSort | null>(null)
   const initialSize = pagination && validSize(pagination.pageSize) ? pagination.pageSize : 10
-  const [paging, setPaging] = useState({ initialSize, pageSize: initialSize, page: 1 })
+  const [paging, setPaging] = useState({ initialSize, filterKey, pageSize: initialSize, page: 1 })
   const sizes = pagination?.pageSizeOptions ?? [10, 20, 50, 100]
   const options = [...new Set([...sizes, initialSize])].filter(validSize)
   if (!pagination?.pageSizeOptions) options.sort((a, b) => a - b)
   const reset = !pagination || initialSize !== paging.initialSize || !options.includes(paging.pageSize)
   const pageSize = reset ? initialSize : paging.pageSize
-  const page = reset ? 1 : Math.min(paging.page, Math.max(1, Math.ceil(data.length / pageSize)))
-
-  // 在本次渲染内修正状态，数据恢复时不会跳回已失效的页码或排序列。
-  if (page !== paging.page || pageSize !== paging.pageSize || initialSize !== paging.initialSize) {
-    setPaging({ initialSize, pageSize, page })
+  const page = reset || filterKey !== paging.filterKey ? 1 : paging.page
+  const resolved: ResolvedProps<T> = {
+    ...props,
+    sort,
+    onSortChange: (next) => {
+      setSort(next)
+      setPaging({ initialSize, filterKey, pageSize, page: 1 })
+    },
+    pagination: pagination && {
+      page,
+      pageSize,
+      total: data.length,
+      pageSizeOptions: options,
+      onChange: (next, size) => setPaging({ initialSize, filterKey, pageSize: size, page: next }),
+    },
+  }
+  const { rows, total } = useRows(resolved, true, filters)
+  // 加载时行模型为空，暂不展示未知的筛选总数，也不据此重置页码。
+  const pendingTotal = props.loading && filters.active
+  const validPage = pendingTotal ? page : Math.min(page, Math.max(1, Math.ceil(total / pageSize)))
+  // 过滤后的总数决定有效末页。在本次渲染提交前修正，避免闪现空页。
+  if (
+    validPage !== paging.page ||
+    pageSize !== paging.pageSize ||
+    initialSize !== paging.initialSize ||
+    filterKey !== paging.filterKey
+  ) {
+    setPaging({ initialSize, filterKey, pageSize, page: validPage })
   }
   if (sort && !columns.some((column) => column.key === sort.key && column.sortable)) {
     setSort(null)
@@ -192,33 +237,29 @@ function ClientTable<T>(props: DataTableClientProps<T>) {
 
   return (
     <TableView
-      {...props}
-      client
-      sort={sort}
-      onSortChange={(next) => {
-        setSort(next)
-        setPaging({ initialSize, pageSize, page: 1 })
-      }}
-      pagination={pagination && {
-        page,
-        pageSize,
-        total: data.length,
-        pageSizeOptions: options,
-        onChange: (next, size) => setPaging({ initialSize, pageSize: size, page: next }),
-      }}
+      {...resolved}
+      pagination={pendingTotal ? undefined : resolved.pagination && { ...resolved.pagination, total }}
+      rows={rows}
+      conditions={filters}
     />
   )
 }
 
-/** 默认按原序展示传入行。mode="client" 接收完整数据，先排序再分页。 */
+function ManualTable<T>(props: DataTableProps<T>) {
+  const filters = useFilters(props, false)
+  const { rows } = useRows(props, false, filters)
+  return <TableView {...props} rows={rows} conditions={filters} />
+}
+
+/** 默认按原序展示传入行。mode="client" 接收完整数据，先过滤，再排序和分页。 */
 export function DataTable<T>(props: DataTableProps<T> | DataTableClientProps<T>) {
-  return props.mode === 'client' ? <ClientTable {...props} /> : <TableView {...props} client={false} />
+  return props.mode === 'client' ? <ClientTable {...props} /> : <ManualTable {...props} />
 }
 
 // 使用原始键保存完整选择。当前页模型只决定本页可切换的范围。
 function useRowSelection<T>(
   config: SharedProps<T>['rowSelection'],
-  rows: ReturnType<typeof useRows<T>>,
+  rows: ReturnType<typeof useRows<T>>['rows'],
 ) {
   const options = typeof config === 'object' ? config : undefined
   const [internal, setInternal] = useState(() => new Set(options?.defaultSelectedKeys))
@@ -261,19 +302,22 @@ function useRowSelection<T>(
   }
 }
 
-function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
-  const rows = useRows(props, props.client)
+function TableView<T>(props: ResolvedProps<T> & {
+  rows: ReturnType<typeof useRows<T>>['rows']
+  conditions: FilterState
+}) {
+  const { rows, conditions } = props
+  const { visible: columns, menu } = useVisibleColumns(props)
   const selection = useRowSelection(props.rowSelection, rows)
   const { options, selected, pageKeys, pageChecked, toggle, clearSelection } = selection
   const actions = options?.actions ?? []
   const toolbar = props.toolbar?.({ selectedKeys: props.rowSelection ? [...selected] : [], clearSelection })
   const {
-    columns,
     loading = false,
     pagination,
     sort,
     onSortChange,
-    emptyTitle = '暂无数据',
+    emptyTitle = conditions.active ? '无匹配数据' : '暂无数据',
     emptyDescription,
     emptyAction,
     minWidth,
@@ -281,8 +325,10 @@ function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
   } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
-      {(toolbar != null || actions.length > 0) && (
+      {(conditions.controls || menu || toolbar != null || actions.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
+          {conditions.controls}
+          {menu}
           {toolbar}
           {actions.map((action) => (
             <Button

@@ -4,6 +4,7 @@ import {
   Button,
   DataTable,
   type Column,
+  type DataTableFilters,
   type DataTableToolbarContext,
   type TableSort,
 } from '@non/ui'
@@ -49,6 +50,7 @@ const COLUMNS: Column<MenuItem>[] = [
   {
     key: 'category',
     title: '分类',
+    filterable: true,
     sortable: true,
     width: 80,
   },
@@ -85,11 +87,16 @@ const COLUMNS: Column<MenuItem>[] = [
   },
 ]
 
-// 模拟服务端按销量返回的两页结果，每次仅向受控表格传入一页。
-const PAGES = [
-  [MENU_ITEMS[0], MENU_ITEMS[1], MENU_ITEMS[2]],
-  [MENU_ITEMS[3], MENU_ITEMS[4], MENU_ITEMS[5]],
-]
+// 在示例中模拟服务端按条件查询、排序和分页。真实项目可替换为接口请求。
+function querySales(filters: DataTableFilters, sort: TableSort, page: number) {
+  const query = filters.search.trim()
+  const matches = MENU_ITEMS.slice(0, 6).filter((row) =>
+    row.name.includes(query) || String(row.sold).includes(query),
+  )
+  if (sort.direction === 'asc') matches.reverse()
+  return { rows: matches.slice((page - 1) * 3, page * 3), total: matches.length }
+}
+
 const SALES_COLUMNS = COLUMNS.filter(({ key }) => key === 'name' || key === 'sold')
   .map((column) => ({ ...column, sortable: column.key === 'sold' }))
 
@@ -108,11 +115,18 @@ function ManualExample() {
   const [keys, setKeys] = useState<(string | number)[]>([])
   const [sort, setSort] = useState<TableSort>({ key: 'sold', direction: 'desc' })
   const [page, setPage] = useState(1)
-  const rows = sort.direction === 'desc' ? PAGES[page - 1] : [...PAGES[PAGES.length - page]].reverse()
+  const [filters, setFilters] = useState<DataTableFilters>({ search: '', columns: {} })
+  const { rows, total } = querySales(filters, sort, page)
 
   return (
     <DataTable
       columns={SALES_COLUMNS}
+      searchable
+      filters={filters}
+      onFiltersChange={(next) => {
+        setFilters(next)
+        setPage(1)
+      }}
       data={rows}
       rowKey={(row) => row.id}
       rowSelection={{
@@ -126,7 +140,7 @@ function ManualExample() {
         setSort(next)
         setPage(1)
       }}
-      pagination={{ page, pageSize: 3, pageSizeOptions: [3], total: 6, onChange: setPage }}
+      pagination={{ page, pageSize: 3, pageSizeOptions: [3], total, onChange: setPage }}
     />
   )
 }
@@ -138,10 +152,12 @@ export default function DataTableExample() {
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-fg">本地排序与分页</h3>
         <p className="text-xs text-fg-muted">
-          点击「本周销售额」按单价与销量的乘积排序。可跨页选择饮品生成清单，表头只全选本页未售罄的饮品。
+          搜索「拿铁」并筛选分类「咖啡」，再点击「本周销售额」排序。隐藏列仍参与筛选，可跨页选择未售罄饮品生成清单。
         </p>
         <DataTable
           mode="client"
+          searchable
+          columnVisibility
           columns={COLUMNS}
           data={MENU_ITEMS}
           rowKey={(row) => row.id}
@@ -165,7 +181,7 @@ export default function DataTableExample() {
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-fg">受控排序与分页</h3>
         <p className="text-xs text-fg-muted">
-          模拟服务端返回六款饮品的销量排行。页面只传入当前页的三条数据，用受控 ID 列表保留其他页的选择。
+          模拟服务端查询六款饮品的销量排行。搜索时页面更新查询条件并回到首页，每次只传入当前页的数据。
         </p>
         <ManualExample />
       </section>
