@@ -363,3 +363,19 @@
 - 复核　independent review (/root/columns_final): 独立只读复审通过，确认列设置、固定布局、存储回退、测试与规范一致。
 - 记录　重排限同一固定组内，开启 columnSettings 且指定 columnStorageKey 才持久化。
 - 待办　P2-2 待批准，Safari 和 Firefox 未验证。
+
+
+## Session 16: P2 · 多列排序、多级表头、树形与聚合
+<!-- nonllis:session 16 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p2-model · **Branch**: `master`
+- 摘要　DataTable 新增多列排序、多级表头、树形子行与过滤后分组汇总，保留单排序和基础 Table 契约。
+- 提交　`239cd966152078f4c3e2893ad4a4d1a918bf9b6a` feat(data-table): add multi-sort, grouped headers, tree rows and group summaries
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 598 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　git diff --check 通过
+- 验证　Chromium 320–1440px 多级表头对齐、显隐、重排、分组排序、汇总、树形详情及复制通过
+- 复核　independent review (/root/model_final): 最终独立只读复审通过，确认多排序、跨度、树形身份、过滤后汇总、分页与新增契约一致。
+- 记录　树形按顶层行分页，客户端分组按顶层组分页，聚合基于筛选后原始叶行。
+- 待办　P2-3 待批准，Safari 与 Firefox 未验证。
