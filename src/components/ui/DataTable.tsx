@@ -23,6 +23,8 @@ import {
 import { IconChevronRight } from '../../icons'
 import { ColumnSettings, minimumColumnWidth, useColumnPreferences } from './DataTableColumns'
 import { groupPage, useMultiSort, wrapRows, type ModelProps } from './DataTableModel'
+import { createDrafts, EditableValue, type DataTableEdit } from './DataTableEdit'
+import { VirtualRows, type DataTableVirtualOptions } from './DataTableVirtual'
 import { useTableLayout, type LayoutProps } from './DataTableLayout'
 import { Pagination } from './Pagination'
 import { Button } from './Button'
@@ -37,6 +39,8 @@ export interface Column<T> {
   title: string
   /** 从外到内的表头路径。 */
   headerPath?: readonly string[]
+  /** 编辑原始值，提交后由消费方回写。 */
+  edit?: DataTableEdit<T>
   /** 在分组汇总行展示过滤后的叶行统计。 */
   aggregate?: (leaves: readonly T[]) => ReactNode
   width?: number | string
@@ -84,6 +88,8 @@ export interface DataTableToolbarContext {
 }
 
 interface SharedProps<T> extends FilterProps<T>, LayoutProps<T>, ModelProps<T> {
+  /** 只挂载当前视口及其缓冲区内的行。默认限高 360px。 */
+  virtual?: boolean | DataTableVirtualOptions
   data: T[]
   /** 行唯一键 */
   rowKey: (row: T) => RowKey
@@ -336,6 +342,7 @@ function TableView<T>(props: ResolvedProps<T> & {
   conditions: FilterState
 }) {
   const { roots, conditions, multi, summaries } = props
+  const [drafts] = useState(createDrafts)
   const [branches, setBranches] = useState(() => new Set<string>())
   const rows: typeof roots = []
   function visit(row: typeof roots[number]) {
@@ -347,7 +354,7 @@ function TableView<T>(props: ResolvedProps<T> & {
   const { visible, menu } = useVisibleColumns(
     settings.columns, props.columnVisibility, settings.hidden, settings.setHidden,
   )
-  const layout = useTableLayout(visible, !!props.rowSelection, props, settings.widths)
+  const layout = useTableLayout(visible, !!props.rowSelection, props, settings.widths, !!props.virtual)
   const { columns, selector, span, prefix, cellStyle } = layout
   const sized = columns.some((column) => settings.widths.has(column.key))
   function columnWidth(column: Column<T>) {
@@ -388,6 +395,117 @@ function TableView<T>(props: ResolvedProps<T> & {
     minWidth,
     className,
   } = props
+  const virtual = !loading && rows.length > 0 && props.virtual
+
+  function renderValue(column: Column<T>, row: typeof rows[number]) {
+    const item = row.original.item
+    const value = () => String(row.getValue(columnId(column.key)) ?? '')
+    const content = column.render ? column.render(item) : value()
+    if (!column.edit) return content
+    return (
+      <EditableValue
+        drafts={drafts}
+        id={JSON.stringify([row.id, column.key])}
+        label={'行 ' + row.original.key + ' 的' + column.title}
+        value={value()}
+        row={item}
+        edit={column.edit}
+      >
+        {content}
+      </EditableValue>
+    )
+  }
+
+  function renderRow(row: typeof rows[number], rowIndex: number) {
+    const open = expanded.has(row.id)
+    const summary = summaries?.get(row.id)
+    const branchOpen = branches.has(row.id)
+    const detailId = tableId + '-detail-' + rowIndex
+    return (
+      <Fragment key={row.id}>
+        {summary && (
+          <TableRow className="bg-surface-hover font-medium">
+            <TableCell colSpan={span}>
+              {summary.label}（{summary.leaves.length} 条）
+              {columns.map((column) => column.aggregate && (
+                <span className="ml-3" key={column.key}>
+                  {column.title} {column.aggregate(summary.leaves)}
+                </span>
+              ))}
+            </TableCell>
+          </TableRow>
+        )}
+        <TableRow>
+          {props.rowSelection && (
+            <TableCell style={cellStyle(0)}>
+              <Checkbox
+                aria-label={options?.getRowLabel?.(row.original.item) ?? '选择行 ' + row.original.key}
+                checked={selected.has(row.original.key)}
+                disabled={!pageKeys.has(row.original.key)}
+                onCheckedChange={(checked) => toggle([row.original.key], checked === true)}
+              />
+            </TableCell>
+          )}
+          {props.renderExpandedRow && (
+            <TableCell style={cellStyle(expandIndex)}>
+              <button
+                type="button"
+                className="flex size-6 items-center justify-center rounded-sm text-fg-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                aria-label={'行 ' + row.original.key + ' 的详情'}
+                aria-expanded={open}
+                aria-controls={open ? detailId : undefined}
+                onClick={() => toggleDetail(row.id)}
+              >
+                <IconChevronRight className={open ? 'rotate-90' : undefined} />
+              </button>
+            </TableCell>
+          )}
+          {columns.map((column, index) => (
+            <TableCell
+              key={column.key}
+              style={{ ...cellStyle(prefix + index), textAlign: column.align ?? 'left' }}
+              className={column.align === 'right' ? 'tabular-nums' : undefined}
+            >
+              {index === 0 && props.getSubRows && (
+                <span style={{ paddingInlineStart: row.depth * 16 }}>
+                  {row.subRows.length > 0 && (
+                    <button
+                      type="button"
+                      className="mr-1 inline-flex rounded-sm align-middle focus-visible:ring-2 focus-visible:ring-focus"
+                      aria-label={'行 ' + row.original.key + ' 的子行'}
+                      aria-expanded={branchOpen}
+                      onClick={() => {
+                        const next = new Set(branches)
+                        if (branchOpen) next.delete(row.id)
+                        else next.add(row.id)
+                        setBranches(next)
+                      }}
+                    >
+                      <IconChevronRight className={branchOpen ? 'rotate-90' : undefined} />
+                    </button>
+                  )}
+                </span>
+              )}
+              {renderValue(column, row)}
+            </TableCell>
+          ))}
+        </TableRow>
+        {open && props.renderExpandedRow && (
+          <TableRow id={detailId}>
+            <TableCell colSpan={span} style={{ padding: 0 }}>
+              <div
+                className="sticky left-0 bg-surface-hover px-3 py-3"
+                style={{ width: layout.width || undefined }}
+              >
+                {props.renderExpandedRow(row.original.item)}
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
+      </Fragment>
+    )
+  }
+
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
       {(conditions.controls || multi?.controls || props.columnSettings || menu || selector || toolbar != null || actions.length > 0) && (
@@ -488,121 +606,42 @@ function TableView<T>(props: ResolvedProps<T> & {
             ))}
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {loading &&
-            Array.from({ length: SKELETON_ROWS }).map((_, index) => (
-              <TableRow key={`skeleton-${index}`}>
-                {props.rowSelection && <TableCell style={cellStyle(0)} />}
-                {props.renderExpandedRow && <TableCell style={cellStyle(expandIndex)} />}
-                {columns.map((column, index) => (
-                  <TableCell key={column.key} style={cellStyle(prefix + index)}>
-                    <span className="block h-4 w-full max-w-24 animate-pulse rounded-sm bg-surface-hover" />
-                  </TableCell>
-                ))}
+        {virtual ? (
+          <VirtualRows
+            table={layout.ref}
+            headerHeight={layout.height}
+            rows={rows}
+            span={span}
+            page={pagination?.page}
+            options={virtual}
+            renderRow={renderRow}
+          />
+        ) : (
+          <TableBody>
+            {loading &&
+              Array.from({ length: SKELETON_ROWS }).map((_, index) => (
+                <TableRow key={`skeleton-${index}`}>
+                  {props.rowSelection && <TableCell style={cellStyle(0)} />}
+                  {props.renderExpandedRow && <TableCell style={cellStyle(expandIndex)} />}
+                  {columns.map((column, index) => (
+                    <TableCell key={column.key} style={cellStyle(prefix + index)}>
+                      <span className="block h-4 w-full max-w-24 animate-pulse rounded-sm bg-surface-hover" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+
+            {!loading && rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={span}>
+                  <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+                </TableCell>
               </TableRow>
-            ))}
+            )}
 
-          {!loading && rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={span}>
-                <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
-              </TableCell>
-            </TableRow>
-          )}
-
-          {!loading &&
-            rows.map((row, rowIndex) => {
-              const open = expanded.has(row.id)
-              const summary = summaries?.get(row.id)
-              const branchOpen = branches.has(row.id)
-              const detailId = tableId + '-detail-' + rowIndex
-              return (
-                <Fragment key={row.id}>
-                  {summary && (
-                    <TableRow className="bg-surface-hover font-medium">
-                      <TableCell colSpan={span}>
-                        {summary.label}（{summary.leaves.length} 条）
-                        {columns.map((column) => column.aggregate && (
-                          <span className="ml-3" key={column.key}>
-                            {column.title} {column.aggregate(summary.leaves)}
-                          </span>
-                        ))}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                  <TableRow>
-                    {props.rowSelection && (
-                      <TableCell style={cellStyle(0)}>
-                        <Checkbox
-                          aria-label={options?.getRowLabel?.(row.original.item) ?? '选择行 ' + row.original.key}
-                          checked={selected.has(row.original.key)}
-                          disabled={!pageKeys.has(row.original.key)}
-                          onCheckedChange={(checked) => toggle([row.original.key], checked === true)}
-                        />
-                      </TableCell>
-                    )}
-                    {props.renderExpandedRow && (
-                      <TableCell style={cellStyle(expandIndex)}>
-                        <button
-                          type="button"
-                          className="flex size-6 items-center justify-center rounded-sm text-fg-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                          aria-label={'行 ' + row.original.key + ' 的详情'}
-                          aria-expanded={open}
-                          aria-controls={open ? detailId : undefined}
-                          onClick={() => toggleDetail(row.id)}
-                        >
-                          <IconChevronRight className={open ? 'rotate-90' : undefined} />
-                        </button>
-                      </TableCell>
-                    )}
-                    {columns.map((column, index) => (
-                      <TableCell
-                        key={column.key}
-                        style={{ ...cellStyle(prefix + index), textAlign: column.align ?? 'left' }}
-                        className={column.align === 'right' ? 'tabular-nums' : undefined}
-                      >
-                        {index === 0 && props.getSubRows && (
-                          <span style={{ paddingInlineStart: row.depth * 16 }}>
-                            {row.subRows.length > 0 && (
-                              <button
-                                type="button"
-                                className="mr-1 inline-flex rounded-sm align-middle focus-visible:ring-2 focus-visible:ring-focus"
-                                aria-label={'行 ' + row.original.key + ' 的子行'}
-                                aria-expanded={branchOpen}
-                                onClick={() => {
-                                  const next = new Set(branches)
-                                  if (branchOpen) next.delete(row.id)
-                                  else next.add(row.id)
-                                  setBranches(next)
-                                }}
-                              >
-                                <IconChevronRight className={branchOpen ? 'rotate-90' : undefined} />
-                              </button>
-                            )}
-                          </span>
-                        )}
-                        {column.render
-                          ? column.render(row.original.item)
-                          : String(row.getValue(columnId(column.key)) ?? '')}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                  {open && props.renderExpandedRow && (
-                    <TableRow id={detailId}>
-                      <TableCell colSpan={span} style={{ padding: 0 }}>
-                        <div
-                          className="sticky left-0 bg-surface-hover px-3 py-3"
-                          style={{ width: layout.width || undefined }}
-                        >
-                          {props.renderExpandedRow(row.original.item)}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </Fragment>
-              )
-            })}
-        </TableBody>
+            {!loading && rows.map(renderRow)}
+          </TableBody>
+        )}
       </TableFrame>
 
       {pagination && (

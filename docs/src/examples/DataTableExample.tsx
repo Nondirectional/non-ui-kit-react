@@ -177,6 +177,66 @@ const TREE: SalesNode[] = ['咖啡', '冷萃'].map((category) => {
   return { id: category, name: category, sold: children.reduce((sum, row) => sum + row.sold, 0), children }
 })
 
+function InventoryExample() {
+  const [items, setItems] = useState(() => Array.from({ length: 10_000 }, (_, index) => ({
+    id: index + 1,
+    name: MENU_ITEMS[index % MENU_ITEMS.length].name,
+    quantity: index % 100,
+  })))
+  const [fail, setFail] = useState(false)
+  const [virtual, setVirtual] = useState(true)
+
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-medium text-fg">一万行库存与单元格编辑</h3>
+      <p className="text-xs text-fg-muted">
+        编辑库存后滚出视口再返回，草稿会保留。Enter 保存，Escape 取消。可模拟一次保存失败后重试。
+        关闭虚拟滚动时仅展示前 30 行，避免同时挂载一万个编辑入口。
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" aria-pressed={virtual} onClick={() => setVirtual(!virtual)}>
+          {virtual ? '关闭虚拟滚动' : '开启虚拟滚动'}
+        </Button>
+        <Button type="button" size="sm" aria-pressed={fail} onClick={() => setFail(!fail)}>
+          {fail ? '取消模拟失败' : '模拟下次保存失败'}
+        </Button>
+      </div>
+      <DataTable
+        mode="client"
+        data={virtual ? items : items.slice(0, 30)}
+        rowKey={(row) => row.id}
+        stickyHeader
+        maxHeight={320}
+        minWidth={680}
+        virtual={virtual && { estimateSize: 45, overscan: 5 }}
+        columnSettings
+        columnVisibility
+        columns={[
+          { key: 'id', title: '批次', fixed: 'left', width: 96, sortable: true },
+          { key: 'name', title: '饮品', width: 210 },
+          {
+            key: 'quantity', title: '库存', sortable: true,
+            edit: {
+              validate: (value) => /^\d{1,6}$/.test(value) ? undefined : '请输入 0 到 999999 的整数',
+              onCommit: async (value, row) => {
+                if (fail) {
+                  setFail(false)
+                  throw new Error('保存失败，请重试')
+                }
+                setItems((current) => current.map((item) =>
+                  item.id === row.id ? { ...item, quantity: Number(value) } : item))
+              },
+            },
+          },
+        ]}
+        renderExpandedRow={(row) => (
+          <p>第 {row.id} 批 {row.name} 当前库存为 {row.quantity} 件。核对盘点结果后再保存库存变更。</p>
+        )}
+      />
+    </section>
+  )
+}
+
 export default function DataTableExample() {
   const [list, setList] = useState('')
   return (
@@ -266,6 +326,7 @@ export default function DataTableExample() {
           pagination={{ pageSize: 1, pageSizeOptions: [1, 2] }}
         />
       </section>
+      <InventoryExample />
     </div>
   )
 }

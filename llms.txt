@@ -41,6 +41,8 @@
 [DataTableDensity](src/components/ui/DataTableLayout.tsx): DataTable 配置 stickyHeader + maxHeight 限高固定表头，Column.fixed 取 left 或 right，按可见列实测宽度固定，窄屏保留滚动空间。densitySelector 开启紧凑、标准、宽松三档切换，可用 density（compact/normal/comfortable）与 onDensityChange 受控。renderExpandedRow(row) 按行 ID 展开详情。
 [DataTable 列设置](src/components/ui/DataTableColumns.tsx): columnSettings 开启滑块调宽（方向键微调，Column.minWidth 默认 64px、下限 40px）和同一固定分组内的左右移动按钮。可选 columnStorageKey 按表在 localStorage 保存列宽、顺序和 columnVisibility 显隐，重置恢复默认。
 [DataTable 行模型](src/components/ui/DataTableModel.tsx): multiSort 开启多列排序，按优先级维护 TableSort[]，sorting + onSortingChange 受控，手动模式只上报。Column.headerPath 从外到内定义多级表头。getSubRows(row) 返回子行，所有层级 rowKey 全局唯一，树形按顶层行分页，独立于 renderExpandedRow。客户端 groupBy 指定列 key，按排序后首次出现的顶层值分组并按组分页，Column.aggregate(leaves) 汇总筛选后组内叶行，折叠不影响汇总。
+[DataTableVirtualOptions](src/components/ui/DataTableVirtual.tsx): virtual 传 true 或 { estimateSize: 41, overscan: 5 } 开启动态测高的行虚拟化。maxHeight 默认 360px，先过滤、排序和分页，再截取可见窗口；全选仍作用于当前页。
+[DataTableEdit](src/components/ui/DataTableEdit.tsx): Column.edit 提供 validate(value, row) 返回错误文案或 undefined，以及 onCommit(value, row) 处理字符串并回写数据。Enter 保存、Escape 取消，提交失败保留草稿。编辑独立于虚拟化，rowKey 与列 key 须稳定。
 [Pagination](src/components/ui/Pagination.tsx): 分页条（受控 page/pageSize/total + onChange(page,pageSize)）：共 N 条 | 每页 Select | 上一页 [窗口页码] 下一页；切每页条数自动回第 1 页、首页/末页禁用、aria-current=page；文案默认中文可经 labels 覆盖
 [EmptyState](src/components/ui/EmptyState.tsx): 空态占位（图标 + 标题 + 描述 + 动作槽居中纵排）：默认 IconInbox，可注入 icon；列表/表格无数据时用
 [PageHeader](src/components/ui/PageHeader.tsx): 页面头版式（左标题+说明 / 右动作槽两端对齐、窄屏换行）：每个业务页顶部统一骨架

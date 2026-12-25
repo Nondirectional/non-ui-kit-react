@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { DataTable, type Column, type DataTableProps } from './DataTable'
 
@@ -853,5 +853,156 @@ describe('多排序、表头、树形和聚合', () => {
     click('行 1 的子行')
     expect(screen.getByText('甲')).toBeVisible()
     expect(screen.getByText('金额 5')).toBeVisible()
+  })
+})
+
+describe('虚拟窗口和单元格编辑', () => {
+  const data = Array.from({ length: 10_000 }, (_, index) =>
+    Object.freeze({ id: index + 1, name: '商品' + (index + 1), amount: index }))
+  const props = { data, columns, rowKey: (row: Row) => row.id }
+  const button = (name: string) => screen.getByRole('button', { name })
+  const input = () => screen.getByRole('textbox')
+  const key = (key: string) => fireEvent.keyDown(input(), { key })
+  const change = (value: string) => fireEvent.change(input(), { target: { value } })
+  const editable = (onCommit: (value: string, row: Row) => Promise<void>): Column<Row>[] => [
+    columns[0], columns[1], { ...columns[2], edit: {
+      validate: (value) => value.trim() ? undefined : '不能为空', onCommit,
+    } },
+  ]
+
+  it('一万行只挂载窗口和缓冲行，全选仍覆盖整页', () => {
+    const onChange = vi.fn()
+    const view = render(<DataTable {...props} virtual={{ overscan: 1 }} rowSelection={{ onChange }} />)
+    const count = () => view.container.querySelectorAll('tbody[data-index]').length
+    const small = count()
+    expect(small).toBeGreaterThan(0)
+    expect(small).toBeLessThan(30)
+    fireEvent.click(screen.getByLabelText('全选本页可选行'))
+    expect(onChange.mock.calls[0][0]).toHaveLength(10_000)
+    view.rerender(<DataTable {...props} virtual={{ overscan: 6 }} />)
+    expect(count()).toBe(small + 5)
+    view.rerender(<DataTable {...props} data={[]} virtual />)
+    expect(screen.getByText('暂无数据')).toBeVisible()
+  })
+
+  it('滚出再返回恢复原始键上的草稿及校验错误，其他行仍使用自己的值', async () => {
+    const commit = vi.fn()
+    render(<DataTable {...props} columns={editable(commit)} virtual stickyHeader />)
+    const viewport = screen.getByRole('table').parentElement!
+    fireEvent.click(button('编辑行 1 的金额'))
+    expect(input()).toHaveValue('0')
+    change(' ')
+    key('Enter')
+    expect(screen.getByRole('alert')).toHaveTextContent('不能为空')
+    fireEvent.scroll(viewport, { target: { scrollTop: 4100 } })
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+    fireEvent.click(button('编辑行 101 的金额'))
+    expect(input()).toHaveValue('100')
+    change('202')
+    fireEvent.scroll(viewport, { target: { scrollTop: 0 } })
+    await waitFor(() => expect(input()).toHaveValue(' '))
+    expect(screen.getByRole('alert')).toHaveTextContent('不能为空')
+    expect(commit).not.toHaveBeenCalled()
+  })
+
+  it('离屏期间的提交失败附着到原单元格，重新挂载不抢焦点', async () => {
+    let reject!: (reason: Error) => void
+    const commit = () => new Promise<void>((_, fail) => { reject = fail })
+    render(<DataTable {...props} columns={editable(commit)} virtual />)
+    const viewport = screen.getByRole('table').parentElement!
+    fireEvent.click(button('编辑行 1 的金额'))
+    change('33')
+    key('Enter')
+    expect(input()).toHaveAttribute('readonly')
+    fireEvent.scroll(viewport, { target: { scrollTop: 4100 } })
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+    reject(new Error('暂时不可用'))
+    await Promise.resolve()
+    fireEvent.scroll(viewport, { target: { scrollTop: 0 } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('暂时不可用')
+    expect(input()).not.toHaveFocus()
+    expect(input()).toHaveValue('33')
+    expect(input()).not.toHaveAttribute('readonly')
+  })
+
+  it.each([true, false])('提交中滚出再挂载，完成时仅恢复仍在编辑器中的焦点 %s', async (refocus) => {
+    let resolve!: () => void
+    const commit = () => new Promise<void>((done) => { resolve = done })
+    render(<DataTable {...props} columns={editable(commit)} virtual />)
+    const viewport = screen.getByRole('table').parentElement!
+    fireEvent.click(button('编辑行 1 的金额'))
+    key('Enter')
+    fireEvent.scroll(viewport, { target: { scrollTop: 4100 } })
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+    fireEvent.scroll(viewport, { target: { scrollTop: 0 } })
+    const pending = await screen.findByRole('textbox')
+    const other = button('编辑行 2 的金额')
+    if (refocus) pending.focus()
+    else other.focus()
+    resolve()
+    const trigger = await screen.findByRole('button', { name: '编辑行 1 的金额' })
+    expect(refocus ? trigger : other).toHaveFocus()
+  })
+
+  it('虚拟分组保留树形子行与汇总，展开详情不改变分页总数', () => {
+    const grouped: Column<Row>[] = [columns[1], { ...columns[2], fixed: 'right',
+      aggregate: (items) => items.reduce((sum, row) => sum + row.amount, 0),
+    }]
+    render(<DataTable {...props} mode="client" data={data.slice(0, 3)} columns={grouped}
+      groupBy="name" pagination={{ pageSize: 1 }} virtual
+      getSubRows={(row) => row.id === 1 ? data.slice(5, 7) : undefined}
+      renderExpandedRow={(row) => '详情' + row.id} />)
+    expect(screen.getByText('金额 11')).toBeVisible()
+    fireEvent.click(button('行 1 的子行'))
+    fireEvent.click(button('行 6 的详情'))
+    expect(screen.getByText('详情6')).toBeVisible()
+    expect(screen.getByText('共 3 条')).toBeVisible()
+    fireEvent.click(button('下一页'))
+    expect(screen.getByText('商品2')).toBeVisible()
+    expect(screen.queryByText('详情6')).toBeNull()
+  })
+
+  it('普通表格可校验、取消、失败后重试并恢复焦点，不修改入参', async () => {
+    const commit = vi.fn().mockRejectedValueOnce(new Error('服务忙')).mockResolvedValueOnce(undefined)
+    render(<DataTable {...props} data={data.slice(0, 2)} columns={editable(commit)} />)
+    const start = () => button('编辑行 1 的金额')
+    fireEvent.click(start())
+    expect(input()).toHaveFocus()
+    change('')
+    key('Enter')
+    expect(input()).toHaveAttribute('aria-invalid', 'true')
+    expect(commit).not.toHaveBeenCalled()
+    key('Escape')
+    expect(start()).toHaveFocus()
+    fireEvent.click(start())
+    change('45')
+    fireEvent.keyDown(input(), { key: 'Enter', isComposing: true })
+    expect(commit).not.toHaveBeenCalled()
+    key('Enter')
+    key('Enter')
+    expect(await screen.findByRole('alert')).toHaveTextContent('服务忙')
+    expect(input()).toHaveValue('45')
+    expect(input()).toHaveFocus()
+    key('Enter')
+    await waitFor(() => expect(start()).toHaveFocus())
+    expect(commit).toHaveBeenCalledTimes(2)
+    expect(commit).toHaveBeenLastCalledWith('45', data[0])
+    expect(data[0].amount).toBe(0)
+  })
+
+  it('排序后草稿跟随行，隐藏再恢复列时不丢失', async () => {
+    render(<DataTable {...props} mode="client" data={data.slice(0, 3)} columnVisibility
+      columns={[{ ...columns[0], sortable: true }, ...editable(vi.fn()).slice(1)]} />)
+    fireEvent.click(button('编辑行 1 的金额'))
+    change('222')
+    fireEvent.click(button('ID'))
+    expect(input().closest('tr')).toHaveTextContent('商品1')
+    fireEvent.pointerDown(button('显示列'), { button: 0 })
+    const toggle = await screen.findByRole('menuitemcheckbox', { name: '金额' })
+    fireEvent.click(toggle)
+    expect(screen.queryByRole('textbox', { hidden: true })).toBeNull()
+    fireEvent.click(toggle)
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+    expect(input()).toHaveValue('222')
   })
 })

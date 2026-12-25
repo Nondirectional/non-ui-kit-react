@@ -45,6 +45,7 @@ function useMeasurements(signature: string) {
     }
     const observer = new ResizeObserver(measure)
     observer.observe(viewport)
+    observer.observe(header)
     for (const cell of cells) observer.observe(cell, { box: 'border-box' })
     return () => observer.disconnect()
   }, [signature])
@@ -57,6 +58,7 @@ export function useTableLayout<T>(
   selection: boolean,
   props: LayoutProps<T>,
   widths: Map<string, number>,
+  virtual: boolean,
 ) {
   const { stickyHeader, renderExpandedRow, densitySelector, onDensityChange } = props
   const [local, setLocal] = useState<DataTableDensity>('normal')
@@ -85,9 +87,9 @@ export function useTableLayout<T>(
   const columns = [...left, ...visible.filter((column) => !column.fixed), ...right]
   const prefix = Number(selection) + Number(!!renderExpandedRow)
   const span = prefix + columns.length
-  const enabled = !!(props.columnSettings || left.length || right.length || stickyHeader || renderExpandedRow)
+  const enabled = !!(virtual || props.columnSettings || left.length || right.length || stickyHeader || renderExpandedRow)
   const signature = enabled ? JSON.stringify([
-    selection, !!renderExpandedRow, columns.map((c) => [c.key, c.width, c.minWidth, c.headerPath, widths.get(c.key)]),
+    virtual, selection, !!renderExpandedRow, columns.map((c) => [c.key, c.width, c.minWidth, c.headerPath, widths.get(c.key)]),
   ]) : ''
   const { ref, width, height, cells } = useMeasurements(signature)
 
@@ -157,14 +159,15 @@ export function useTableLayout<T>(
   }
 
   const viewportStyle: CSSProperties = {
-    maxHeight: props.maxHeight ?? (stickyHeader ? 360 : undefined),
+    maxHeight: props.maxHeight ?? (stickyHeader || virtual ? 360 : undefined),
+    overflowAnchor: virtual ? 'none' : undefined,
     isolation: enabled ? 'isolate' : undefined,
     scrollPaddingTop: stickyHeader ? height : undefined,
     scrollPaddingLeft: start || undefined,
     scrollPaddingRight: end || undefined,
   }
   return {
-    bands, columns, selector, ref, viewportStyle, span, prefix, cellStyle, width, cells,
+    bands, columns, selector, ref, height, viewportStyle, span, prefix, cellStyle, width, cells,
     revealFocus: stickyHeader || offsets.size ? revealFocus : undefined,
   }
 }
