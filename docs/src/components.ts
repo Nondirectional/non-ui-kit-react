@@ -62,7 +62,7 @@ export const groups = [
   {
     title: '数据展示',
     pages: [
-      page('data-table', 'DataTable', '支持搜索筛选、排序分页、跨页选择、固定表头与列、密度切换和详情展开。'),
+      page('data-table', 'DataTable', '支持搜索筛选、排序分页、跨页选择、固定表头与列、密度切换、详情展开和列偏好保存。'),
       page('table', 'Table', '使用语义化表格子组件构建自定义表格和排序表头。'),
       page('badge', 'Badge', '用文字和语义颜色标识类别、阶段或状态。'),
       page('pagination', 'Pagination', '切换列表页码和每页条数。'),

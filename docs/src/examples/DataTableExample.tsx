@@ -46,6 +46,7 @@ const COLUMNS: Column<MenuItem>[] = [
     sortable: true,
     fixed: 'left',
     width: '17%',
+    minWidth: 120,
     render: (row) => <span className="font-medium text-fg">{row.name}</span>,
   },
   {
@@ -156,11 +157,14 @@ export default function DataTableExample() {
         <h3 className="text-sm font-medium text-fg">本地排序与分页</h3>
         <p className="text-xs text-fg-muted">
           横向滚动查看固定列，纵向滚动时表头保留在顶部。切换密度或展开饮品查看销售明细。窄屏会减少固定列。
+          打开列设置，拖动滑块或用方向键调宽，在同一固定分组内左右移动列。刷新后保留列宽、顺序与显隐，可一键重置。
         </p>
         <DataTable
           mode="client"
           searchable
           columnVisibility
+          columnSettings
+          columnStorageKey="docs-drinks"
           columns={COLUMNS}
           data={MENU_ITEMS}
           rowKey={(row) => row.id}

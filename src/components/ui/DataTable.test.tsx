@@ -631,3 +631,94 @@ describe('DataTable 固定布局和详情', () => {
     expect(screen.getByRole('cell')).toHaveAttribute('colspan', '5')
   })
 })
+
+describe('列设置', () => {
+  const props = {
+    columns, data: [{ id: 1, name: '苹果', amount: 5 }], rowKey: (row: Row) => row.id,
+    columnSettings: true, columnVisibility: true,
+  }
+  const button = (name: string) => screen.getByRole('button', { name })
+  const click = (name: string) => fireEvent.click(button(name))
+  const widths = () => screen.getAllByRole('columnheader').map((cell) => cell.style.width)
+  const headers = () => screen.getAllByRole('columnheader').map((cell) => cell.textContent)
+
+  it('调宽遵守最小值，重排保留表头和数据对应关系，固定分组不能跨越', () => {
+    const custom: Column<Row>[] = [{ ...columns[0], fixed: 'left' }, { ...columns[1], minWidth: 110 }, columns[2]]
+    render(<DataTable {...props} columns={custom} />)
+    click('列设置')
+    const slider = screen.getByRole('slider', { name: '名称列宽' })
+    fireEvent.change(slider, { target: { value: '50' } })
+    expect(widths()[1]).toBe('110px')
+    expect(button('右移ID')).toBeDisabled()
+    expect(button('左移名称')).toBeDisabled()
+    click('右移名称')
+    expect(headers()).toEqual(['ID', '金额', '名称'])
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['1', '5.00', '苹果'])
+    expect(widths()[2]).toBe('110px')
+    click('重置列设置')
+    expect(widths()).toEqual(['60px', '', ''])
+  })
+
+  it('超宽列能够恢复滑块允许的宽度', () => {
+    const wide = [{ ...columns[0], minWidth: 4000 }, columns[1]]
+    const table = <DataTable {...props} columns={wide} columnStorageKey="wide" />
+    const view = render(table)
+    click('列设置')
+    fireEvent.change(screen.getByRole('slider', { name: 'ID列宽' }), { target: { value: '4200' } })
+    view.unmount()
+    render(table)
+    expect(widths()[0]).toBe('4200px')
+    click('列设置')
+    click('重置列设置')
+  })
+
+  it('切换表标识分别恢复顺序、显隐与宽度，重置后重新挂载使用默认值', async () => {
+    const table = (id: string) => <DataTable {...props} columnStorageKey={id} />
+    const view = render(table('a'))
+    click('列设置')
+    click('左移金额')
+    fireEvent.change(screen.getByRole('slider', { name: '金额列宽' }), { target: { value: '205' } })
+    fireEvent.pointerDown(button('显示列'), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: '名称' }))
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+    view.rerender(table('b'))
+    expect(headers()).toEqual(['ID', '名称', '金额'])
+    view.rerender(table('a'))
+    expect(headers()).toEqual(['ID', '金额'])
+    expect(widths()[1]).toBe('205px')
+    click('重置列设置')
+    view.unmount()
+    render(table('a'))
+    expect(headers()).toEqual(['ID', '名称', '金额'])
+    expect(widths()).toEqual(['60px', '', ''])
+  })
+
+  it('丢弃失效和重复列，补入新列，忽略错误宽度及损坏的 JSON', () => {
+    const key = 'non-ui:columns:v1:old'
+    localStorage.setItem(key, JSON.stringify({
+      order: ['gone', 'amount', 'amount', 'id'], hidden: ['gone'], widths: { name: -20, gone: 170 },
+    }))
+    const view = render(<DataTable {...props} columnStorageKey="old" />)
+    expect(headers()).toEqual(['金额', 'ID', '名称'])
+    expect(widths()).toEqual(['', '60px', ''])
+    view.unmount()
+    localStorage.setItem(key, '{')
+    render(<DataTable {...props} columnStorageKey="old" />)
+    expect(headers()).toEqual(['ID', '名称', '金额'])
+    localStorage.removeItem(key)
+  })
+
+  it('存储不可用时仍能调整和重置', () => {
+    vi.stubGlobal('localStorage', undefined)
+    try {
+      render(<DataTable {...props} columnStorageKey="blocked" />)
+      click('列设置')
+      click('右移ID')
+      expect(headers()).toEqual(['名称', 'ID', '金额'])
+      click('重置列设置')
+      expect(headers()).toEqual(['ID', '名称', '金额'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})

@@ -21,6 +21,7 @@ import {
   type TableSort,
 } from './Table'
 import { IconChevronRight } from '../../icons'
+import { ColumnSettings, minimumColumnWidth, useColumnPreferences } from './DataTableColumns'
 import { useTableLayout, type LayoutProps } from './DataTableLayout'
 import { Pagination } from './Pagination'
 import { Button } from './Button'
@@ -34,6 +35,8 @@ export interface Column<T> {
   /** 表头文案 */
   title: string
   width?: number | string
+  /** 列设置中的最小像素宽度，默认 64，至少 40。 */
+  minWidth?: number
   /** 在可见列中按侧分组，按实测宽度固定。 */
   fixed?: 'left' | 'right'
   align?: 'left' | 'center' | 'right'
@@ -311,9 +314,25 @@ function TableView<T>(props: ResolvedProps<T> & {
   conditions: FilterState
 }) {
   const { rows, conditions } = props
-  const { visible, menu } = useVisibleColumns(props)
-  const layout = useTableLayout(visible, !!props.rowSelection, props)
+  const settings = useColumnPreferences(props.columns, props.columnSettings, props.columnStorageKey)
+  const { visible, menu } = useVisibleColumns(
+    settings.columns, props.columnVisibility, settings.hidden, settings.setHidden,
+  )
+  const layout = useTableLayout(visible, !!props.rowSelection, props, settings.widths)
   const { columns, selector, span, prefix, cellStyle } = layout
+  const sized = columns.some((column) => settings.widths.has(column.key))
+  function columnWidth(column: Column<T>) {
+    if (!sized) return column.width
+    return settings.widths.get(column.key) ??
+      Math.max(minimumColumnWidth(column), typeof column.width === 'number' ? column.width : 150)
+  }
+  const tableWidth = sized ? Number(!!props.rowSelection) * 40 + Number(!!props.renderExpandedRow) * 48 +
+    columns.reduce((sum, column) => sum + Number(columnWidth(column)), 0) : undefined
+  // 表格最小宽度超过各列总和时，由另一列吸收剩余空间。
+  const flexible = sized && props.minWidth
+    ? columns.find((c) => !c.fixed && c.key !== settings.adjusted) ??
+      columns.find((c) => c.key !== settings.adjusted)
+    : undefined
   const [expanded, setExpanded] = useState(() => new Set<string>())
   const tableId = useId()
   const expandIndex = Number(!!props.rowSelection)
@@ -342,11 +361,14 @@ function TableView<T>(props: ResolvedProps<T> & {
   } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
-      {(conditions.controls || menu || selector || toolbar != null || actions.length > 0) && (
+      {(conditions.controls || props.columnSettings || menu || selector || toolbar != null || actions.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           {conditions.controls}
           {menu}
           {selector}
+          {props.columnSettings && (
+            <ColumnSettings columns={columns} settings={settings} sizes={layout.cells.slice(prefix)} />
+          )}
           {toolbar}
           {actions.map((action) => (
             <Button
@@ -367,7 +389,12 @@ function TableView<T>(props: ResolvedProps<T> & {
         viewportStyle={layout.viewportStyle}
         sort={sort}
         onSortChange={onSortChange}
-        style={{ minWidth }}
+        style={{
+          minWidth,
+          width: tableWidth,
+          tableLayout: sized ? 'fixed' : undefined,
+          overflowWrap: sized ? 'anywhere' : undefined,
+        }}
       >
         <TableHeader>
           <TableRow>
@@ -392,7 +419,8 @@ function TableView<T>(props: ResolvedProps<T> & {
                 sortKey={column.sortable ? column.key : undefined}
                 style={{
                   ...cellStyle(prefix + index, true),
-                  width: column.width,
+                  width: column === flexible ? undefined : columnWidth(column),
+                  minWidth: props.columnSettings ? minimumColumnWidth(column) : column.minWidth,
                   textAlign: column.align ?? 'left',
                 }}
               >

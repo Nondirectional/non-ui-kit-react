@@ -5,6 +5,9 @@ import { Select, SelectItem } from './Select'
 export type DataTableDensity = 'compact' | 'normal' | 'comfortable'
 
 export interface LayoutProps<T> {
+  columnSettings?: boolean
+  /** 开启列设置后按此标识保存列宽、顺序和显隐。 */
+  columnStorageKey?: string
   /** 限制滚动区高度，固定表头时默认 360px。 */
   maxHeight?: number | string
   stickyHeader?: boolean
@@ -53,6 +56,7 @@ export function useTableLayout<T>(
   visible: Column<T>[],
   selection: boolean,
   props: LayoutProps<T>,
+  widths: Map<string, number>,
 ) {
   const { stickyHeader, renderExpandedRow, densitySelector, onDensityChange } = props
   const [local, setLocal] = useState<DataTableDensity>('normal')
@@ -81,8 +85,10 @@ export function useTableLayout<T>(
   const columns = [...left, ...visible.filter((column) => !column.fixed), ...right]
   const prefix = Number(selection) + Number(!!renderExpandedRow)
   const span = prefix + columns.length
-  const enabled = !!(left.length || right.length || stickyHeader || renderExpandedRow)
-  const signature = enabled ? JSON.stringify([selection, !!renderExpandedRow, columns.map((c) => c.key)]) : ''
+  const enabled = !!(props.columnSettings || left.length || right.length || stickyHeader || renderExpandedRow)
+  const signature = enabled ? JSON.stringify([
+    selection, !!renderExpandedRow, columns.map((c) => [c.key, c.width, c.minWidth, widths.get(c.key)]),
+  ]) : ''
   const { ref, width, height, cells } = useMeasurements(signature)
 
   // 窄屏预留中间滚动空间。左侧选择/展开与首个固定列一起固定，右侧从最外列起算。
@@ -143,7 +149,7 @@ export function useTableLayout<T>(
     scrollPaddingRight: end || undefined,
   }
   return {
-    columns, selector, ref, viewportStyle, span, prefix, cellStyle, width,
+    columns, selector, ref, viewportStyle, span, prefix, cellStyle, width, cells,
     revealFocus: stickyHeader || offsets.size ? revealFocus : undefined,
   }
 }

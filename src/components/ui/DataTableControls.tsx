@@ -88,8 +88,9 @@ export function useFilters<T>(props: FilterProps<T>, client: boolean) {
   }
 }
 
-export function useVisibleColumns<T>({ columns, columnVisibility }: FilterProps<T>) {
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set())
+export function useVisibleColumns<T>(columns: Column<T>[], columnVisibility: boolean | undefined,
+  hidden: Set<string>, setHidden: (keys: Set<string>) => void,
+) {
   if (!columnVisibility || !columns.length) return { visible: columns, menu: null }
 
   const visible = columns.filter(({ key }) => !hidden.has(key))
