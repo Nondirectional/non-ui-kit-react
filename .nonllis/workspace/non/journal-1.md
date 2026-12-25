@@ -218,3 +218,19 @@
 ### Status
 
 [OK] **Completed**
+
+
+## Session 7: 优化 Toast 堆叠、交互与异步反馈
+<!-- nonllis:session 7 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-toast-interactions · **Branch**: `master`
+- 摘要　升级 Toast 消息堆叠、暂停计时、操作按钮和 Promise 原位反馈，更新文档和示例。
+- 提交　`2201ea331f084ad748ffbef2041cf01d398a056b` feat(toast): 支持可展开消息堆叠、操作与异步反馈
+- 验证　git diff --check 通过
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 51 文件 474 项通过
+- 验证　pnpm -C docs build 通过
+- 验证　node /tmp/nt.cjs 和 node /tmp/nt-extra.cjs Chromium 明暗、键盘、320px 触屏、动画偏好、复制、计时及滚动边界通过
+- 复核　independent review (/root/toast_recheck): 独立复审通过，已核对 Toast 堆叠与计时、异步、可访问性、公开类型兼容、测试和文档。
+- 记录　保留单参数重载，修复首次评审发现的 forEach 类型回归并全量复验。补验滚动边界通过。
+- 记录　dispatch: worker=0 reviewer=2（约 2 分钟）
