@@ -3,7 +3,11 @@ import {
   addDaysInput,
   addMinutes,
   buildMonthMatrix,
+  addMonthsInput,
+  addYearsInput,
+  dayOfWeekInput,
   daysInMonth,
+  endOfWeekInput,
   parseDateInput,
   parseDateTimeInput,
   presetRange,
@@ -109,6 +113,17 @@ describe('日期工具', () => {
         expect(c.m).toBe(12)
       })
     })
+
+    it('weekStartsOn=0（周日起始）：2026-08 首行首列为 7 月 26 日周日', () => {
+      const weeks = buildMonthMatrix(2026, 8, 0)
+      expect(weeks[0][0]).toEqual({ y: 2026, m: 7, d: 26, inMonth: false })
+      expect(weeks[0][6]).toEqual({ y: 2026, m: 8, d: 1, inMonth: true })
+    })
+
+    it('weekStartsOn=6（周六起始）：2026-08 首列即 8 月 1 日', () => {
+      const weeks = buildMonthMatrix(2026, 8, 6)
+      expect(weeks[0][0]).toEqual({ y: 2026, m: 8, d: 1, inMonth: true })
+    })
   })
 
   describe('parseDateTimeInput', () => {
@@ -186,6 +201,70 @@ describe('日期工具', () => {
 
     it('非法输入原样返回', () => {
       expect(startOfWeekInput('2026-8-20')).toBe('2026-8-20')
+    })
+
+    it('weekStartsOn=0（周日起始）：2026-08-20 周四回退到 8 月 16 日周日', () => {
+      expect(startOfWeekInput('2026-08-20', 0)).toBe('2026-08-16')
+    })
+  })
+
+  describe('endOfWeekInput', () => {
+    it('默认周一起始：周四的周末为周日', () => {
+      expect(endOfWeekInput('2026-08-20')).toBe('2026-08-23')
+    })
+
+    it('周日起始：周四的周末为周六', () => {
+      expect(endOfWeekInput('2026-08-20', 0)).toBe('2026-08-22')
+    })
+
+    it('非法输入原样返回', () => {
+      expect(endOfWeekInput('abc')).toBe('abc')
+    })
+  })
+
+  describe('dayOfWeekInput', () => {
+    it('按 JS getDay 编号：周日=0、周一=1、周六=6', () => {
+      expect(dayOfWeekInput('2026-08-16')).toBe(0)
+      expect(dayOfWeekInput('2026-08-17')).toBe(1)
+      expect(dayOfWeekInput('2026-08-22')).toBe(6)
+    })
+
+    it('非法输入返回 -1', () => {
+      expect(dayOfWeekInput('abc')).toBe(-1)
+    })
+  })
+
+  describe('addMonthsInput', () => {
+    it('普通跨月与跨年', () => {
+      expect(addMonthsInput('2026-08-19', 1)).toBe('2026-09-19')
+      expect(addMonthsInput('2026-12-15', 1)).toBe('2027-01-15')
+      expect(addMonthsInput('2026-01-15', -1)).toBe('2025-12-15')
+    })
+
+    it('目标月天数不足时钳制到月末', () => {
+      expect(addMonthsInput('2026-01-31', 1)).toBe('2026-02-28')
+      expect(addMonthsInput('2024-01-31', 1)).toBe('2024-02-29')
+      expect(addMonthsInput('2026-03-31', -1)).toBe('2026-02-28')
+    })
+
+    it('非法输入原样返回', () => {
+      expect(addMonthsInput('abc', 1)).toBe('abc')
+    })
+  })
+
+  describe('addYearsInput', () => {
+    it('普通年份加减', () => {
+      expect(addYearsInput('2026-08-19', 1)).toBe('2027-08-19')
+      expect(addYearsInput('2026-08-19', -2)).toBe('2024-08-19')
+    })
+
+    it('2 月 29 日落到平年钳制为 2 月 28 日', () => {
+      expect(addYearsInput('2024-02-29', 1)).toBe('2025-02-28')
+      expect(addYearsInput('2024-02-29', 4)).toBe('2028-02-29')
+    })
+
+    it('非法输入原样返回', () => {
+      expect(addYearsInput('2026-8-19', 1)).toBe('2026-8-19')
     })
   })
 

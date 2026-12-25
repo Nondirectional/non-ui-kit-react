@@ -24,6 +24,12 @@ export type { MultiSelectOption } from './components/ui/MultiSelect'
 export { RadioGroup, RadioGroupItem } from './components/ui/RadioGroup'
 export { AppDialog } from './components/ui/Dialog'
 export { DatePicker, CalendarPanel, WEEKDAY_LABELS } from './components/ui/DatePicker'
+export type {
+  DatePickerProps,
+  CalendarPanelProps,
+  CalendarDayInfo,
+  YearMonth,
+} from './components/ui/DatePicker'
 export { DateTimePicker } from './components/ui/DateTimePicker'
 export { Tooltip, TooltipProvider } from './components/ui/Tooltip'
 export { Dot } from './components/ui/Dot'
@@ -96,7 +102,7 @@ export { QuantityInput } from './components/ui/QuantityInput'
 export { ConfirmProvider, useConfirm } from './components/ui/ConfirmProvider'
 export type { ConfirmOptions } from './components/ui/ConfirmProvider'
 export { ToastProvider, useToast } from './components/ui/ToastProvider'
-export type { ToastApi, ToastOptions } from './components/ui/ToastProvider'
+export type { ToastApi, ToastOptions, ToastPosition } from './components/ui/ToastProvider'
 
 // 图标（35 个线性描边图标，stroke 1.4 / currentColor）
 export * from './icons'
@@ -132,11 +138,27 @@ export {
   parseDateTimeInput,
   toMinutePrecision,
   addDaysInput,
+  addMonthsInput,
+  addYearsInput,
+  dayOfWeekInput,
   startOfWeekInput,
+  endOfWeekInput,
   addMinutes,
   presetRange,
 } from './utils/date'
 export type { YearMonthDay, MonthCell, DateTimeParts } from './utils/date'
+
+// 日期选择状态机与 Matcher（range / multiple / disabledDates / modifiers）
+export {
+  EMPTY_RANGE,
+  addToRange,
+  isInRange,
+  getRangePosition,
+  toggleDate,
+} from './utils/dateSelection'
+export type { DateRange, RangePosition } from './utils/dateSelection'
+export { matchesDate } from './utils/dateMatcher'
+export type { DateMatcher, DateMatcherObject } from './utils/dateMatcher'
 
 // 行级 diff 纯函数（零依赖 LCS）
 export { diffLines } from './utils/diff'

@@ -295,7 +295,7 @@ export default defineConfig({
 | `Select` / `SelectItem` | Radix Select 封装（受控 value、`''`=未选、`width` full/auto、`searchable` 可过滤弹层） |
 | `MultiSelect` | Radix DropdownMenu 多选封装（`options` + `value: string[]`、预览截断、`searchable`） |
 | `AppDialog` | 统一对话框壳（overlay + 面板 + 标题行 + 关闭钮 + footer 槽位）；`width` 档 `sm`/`md`/`lg`（封顶 384/448/512px）、`xl`（0.7.0 起，≈80vw、上限 1440px，适合宽表 / 多列明细） |
-| `DatePicker` / `CalendarPanel` | 自建周一起始月历（Radix Popover 弹层），value `'yyyy-MM-dd'`，`clearable` / `max` |
+| `DatePicker` / `CalendarPanel` | 自建周一起始月历（Radix Popover 弹层），`mode` single / range / multiple，`value` `'yyyy-MM-dd'`（range `{from,to}`、multiple `string[]`），`clearable` / `min` / `max` / `disabledDates` / `hiddenDates` / `modifiers` / `renderDay` / `footer` / `captionLayout`；标准 grid ARIA + 方向键/PageUp/PageDown/Home/End 键盘导航 |
 | `DateTimePicker` | 月历 + 时/分输入行，value `'yyyy-MM-ddTHH:mm'`，缺省时刻 09:00 |
 | `Tooltip` / `TooltipProvider` | Radix Tooltip 封装（反色气泡 `bg-fg text-bg`，z-[70]） |
 | `ConfirmProvider` / `useConfirm` | 全局确认弹窗，`await confirm({ title, danger? }) → boolean` |
@@ -310,7 +310,7 @@ export default defineConfig({
 | `applyStoredTheme(key?)` | 零依赖首屏防白闪函数；从 `@non/ui/theme/preload` 子路径引入，供 index.html 早期脚本调用（不拉 React） |
 | `Icon*`（37 个） | 线性描边图标（stroke 1.4 / currentColor，16px 默认） |
 | `cn` | 零依赖类名拼接（无 tailwind-merge：同名工具类胜者由样式表顺序决定，消费者只许追加布局类） |
-| 日期工具 | `parseDateInput` / `buildMonthMatrix` / `todayInput` / `addDaysInput` / `presetRange` 等（本地时区纯函数） |
+| 日期工具 | `parseDateInput` / `buildMonthMatrix` / `todayInput` / `addDaysInput` / `addMonthsInput` / `addYearsInput` / `startOfWeekInput` / `endOfWeekInput` / `presetRange` / `addToRange` / `toggleDate` / `matchesDate` 等（本地时区纯函数） |
 
 `ConfirmProvider`、`ToastProvider`、`TooltipProvider` 挂在应用根部；`TooltipProvider`
 缺失时 Tooltip 直接抛错（Radix 要求）。

@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+增强 `DatePicker` / `CalendarPanel` 的无障碍、键盘与选择能力（借鉴 react-day-picker 设计，零新增日期库依赖，向后兼容）。
+
+- P0 无障碍：月历改为 `table[role=grid]` / `td[role=gridcell][aria-selected]` / `th[scope=col]`，月份标题为 live region；日期按钮保留 `aria-label="yyyy年m月d日"` 与原生 `disabled`，新增 `data-day` / `data-selected` / `data-today` / `data-disabled` / `data-outside` / `data-range-*` / `data-modifiers`
+- P0 键盘：roving tabindex + 打开聚焦（选中日 > 今天 > 首个可选日）；←/→ 天、↑/↓ 周、Shift+←/→ 月、Shift+↑/↓ 年、PageUp/PageDown 月、Shift+PageUp/PageDown 年、Home/End 周首尾；跳过禁用/隐藏日，跨月自动翻页
+- P0 新增可选 props：`today`、`month` / `defaultMonth`（`initialMonth` 兼容保留）、`onMonthChange`、`startMonth` / `endMonth`、`captionLayout: 'label' | 'dropdown'`、`autoFocus`（弹层默认聚焦日期格）；非受控面板外部 `value` 变化时跟随到对应月份
+- P1 选择模式：`DatePicker` / `CalendarPanel` 支持判别联合 `mode: 'single' | 'range' | 'multiple'`；range 用 `DateRange = { from: string; to: string }`（`''` 未选，`addToRange` 状态机，区间完成时弹层收起），multiple 用升序 `string[]`（弹层保持打开）；原单日 `value/onChange` 契约不变
+- P1 日期匹配：`disabledDates` / `hiddenDates` / `modifiers` 共用 `DateMatcher`（boolean / 单日串 / 日期串数组 / `{ before, after, from, to, dayOfWeek }` / 函数），与 `min` / `max` 叠加；`renderDay`、`footer`、`showOutsideDays`、`weekStartsOn` 可选
+- 新增纯函数导出：`addMonthsInput` / `addYearsInput` / `endOfWeekInput` / `dayOfWeekInput`；`src/utils/dateSelection.ts`（`EMPTY_RANGE` / `addToRange` / `isInRange` / `getRangePosition` / `toggleDate`）与 `src/utils/dateMatcher.ts`（`matchesDate`）
+- 文档：`docs` DatePicker 示例新增范围、多选、禁用周末与已占用标记、下拉跳转演示
+
 新增自定义配色。浅色和深色可各自编辑主色、页面背景及卡片背景，预览后独立保存。
 组件库生成并校验文字、边框、选中态和焦点色，展示站在首屏恢复保存的自定义选择。
 

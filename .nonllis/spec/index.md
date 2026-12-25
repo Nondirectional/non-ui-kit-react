@@ -11,6 +11,7 @@
 
 - `docs/**`、`.github/workflows/pages.yml` → [组件文档站](component-docs.md)。记录本地组件接入、示例页面登记及 GitHub Pages 发布。
 - `src/theme/**`、`src/tokens.css`、`src/index.ts` → [主题配色](theme-palettes.md)。记录明暗模式、配色持久化、首屏恢复和焦点令牌。
+- `src/components/ui/DatePicker.tsx`、`src/components/ui/DateTimePicker.tsx`、`src/utils/date*.ts` → [DatePicker 契约](date-picker.md)。记录单日兼容边界、ARIA/键盘不变量、range/multiple 状态机与 Matcher 语义。
 
 ---
 

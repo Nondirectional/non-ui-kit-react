@@ -36,7 +36,7 @@ export const groups = [
       page('select', 'Select', '从选项中选择一个值。选项较多时，可以开启搜索。'),
       page('multi-select', 'MultiSelect', '从可搜索的选项中选择多个值。'),
       page('radio-group', 'RadioGroup', '从一组始终可见的选项中选择一个值。'),
-      page('date-picker', 'DatePicker', '从弹层选择日期，也可用 CalendarPanel 将日历嵌入页面。'),
+      page('date-picker', 'DatePicker', '从弹层选择单个日期、范围或多个日期，也可用 CalendarPanel 将日历嵌入页面。'),
       page('date-time-picker', 'DateTimePicker', '在一个弹层里选择日期和时刻。'),
       page('switch', 'Switch', '用开关即时启用或停用一项设置。'),
       page('checkbox', 'Checkbox', '用复选框表示已选、未选和部分选中。'),

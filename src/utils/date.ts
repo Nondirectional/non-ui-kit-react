@@ -58,12 +58,13 @@ export interface MonthCell extends YearMonthDay {
 }
 
 /**
- * 周一起始的月历矩阵：返回 5~6 行、每行 7 格。补位格带前后月的真实
- * y/m/d（inMonth=false），由渲染层决定是否显示（本项目选择渲染空位）。
- * 月首格列号 = (new Date(y, m-1, 1).getDay() + 6) % 7（周一=0）。
+ * 月历矩阵：返回 5~6 行、每行 7 格。补位格带前后月的真实
+ * y/m/d（inMonth=false），由渲染层决定是否显示。
+ * weekStartsOn 为每周首日（JS getDay 编号 0=周日…6=周六），默认 1（周一）；
+ * 月首格列号 = (getDay - weekStartsOn + 7) % 7。
  */
-export function buildMonthMatrix(y: number, m: number): MonthCell[][] {
-  const firstCol = (new Date(y, m - 1, 1).getDay() + 6) % 7
+export function buildMonthMatrix(y: number, m: number, weekStartsOn = 1): MonthCell[][] {
+  const firstCol = (new Date(y, m - 1, 1).getDay() - weekStartsOn + 7) % 7
   const dim = daysInMonth(y, m)
   const total = firstCol + dim
   const rows: MonthCell[][] = []
@@ -124,12 +125,44 @@ export function addDaysInput(date: string, days: number): string {
   return toDateInput(d.getFullYear(), d.getMonth() + 1, d.getDate())
 }
 
-/** 某日所在周的周一 'yyyy-MM-dd'（周一起始，与月历矩阵/周视图列序一致） */
-export function startOfWeekInput(date: string): string {
+/** 某日所在周的首日 'yyyy-MM-dd'（weekStartsOn 默认 1=周一，与月历矩阵/周视图列序一致） */
+export function startOfWeekInput(date: string, weekStartsOn = 1): string {
   const parsed = parseDateInput(date.slice(0, 10))
   if (!parsed) return date
-  const dow = (new Date(parsed.y, parsed.m - 1, parsed.d).getDay() + 6) % 7 // 周一=0
+  const dow = (new Date(parsed.y, parsed.m - 1, parsed.d).getDay() - weekStartsOn + 7) % 7
   return addDaysInput(toDateInput(parsed.y, parsed.m, parsed.d), -dow)
+}
+
+/** 某日所在周的末日 'yyyy-MM-dd'（与 startOfWeekInput 同一 weekStartsOn 约定） */
+export function endOfWeekInput(date: string, weekStartsOn = 1): string {
+  return addDaysInput(startOfWeekInput(date, weekStartsOn), 6)
+}
+
+/** 某日星期几（JS getDay 编号 0=周日…6=周六）；非法输入返回 -1 */
+export function dayOfWeekInput(date: string): number {
+  const parsed = parseDateInput(date.slice(0, 10))
+  if (!parsed) return -1
+  return new Date(parsed.y, parsed.m - 1, parsed.d).getDay()
+}
+
+/** 日期加 N 个月（目标月日钳制到当月天数：1-31 +1 月 → 2-28/29）；非法输入原样返回 */
+export function addMonthsInput(date: string, months: number): string {
+  const parsed = parseDateInput(date.slice(0, 10))
+  if (!parsed) return date
+  const total = parsed.y * 12 + (parsed.m - 1) + months
+  const y = Math.floor(total / 12)
+  const m = (total % 12 + 12) % 12 + 1
+  const d = Math.min(parsed.d, daysInMonth(y, m))
+  return toDateInput(y, m, d)
+}
+
+/** 日期加 N 年（2 月 29 日 → 平年 2 月 28 日）；非法输入原样返回 */
+export function addYearsInput(date: string, years: number): string {
+  const parsed = parseDateInput(date.slice(0, 10))
+  if (!parsed) return date
+  const y = parsed.y + years
+  const d = Math.min(parsed.d, daysInMonth(y, parsed.m))
+  return toDateInput(y, parsed.m, d)
 }
 
 /** 'yyyy-MM-ddTHH:mm' 加 N 分钟（跨天/跨月自动进位；负数回退） */

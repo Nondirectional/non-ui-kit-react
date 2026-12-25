@@ -18,6 +18,8 @@ interface DateTimePickerProps {
   className?: string
   /** 无可见 label 场景的触发器可访问名 */
   'aria-label'?: string
+  /** 打开弹层时聚焦日期格（默认 true） */
+  autoFocus?: boolean
 }
 
 /** 只选了日期（时间行未触碰）时的缺省时段 */
@@ -93,6 +95,7 @@ export function DateTimePicker({
   id,
   className,
   'aria-label': ariaLabel,
+  autoFocus = true,
 }: DateTimePickerProps) {
   const [open, setOpen] = useState(false)
   /** 时间行已被用户提交的 'HH:mm'；null = 未触碰（回显 value 的时段或 09:00 占位） */
@@ -136,10 +139,18 @@ export function DateTimePicker({
           aria-label="选择日期时间"
           sideOffset={4}
           align="start"
+          onOpenAutoFocus={
+            autoFocus
+              ? (e) => {
+                  e.preventDefault()
+                }
+              : undefined
+          }
           className="z-50 rounded-md border border-border bg-surface p-3 shadow-lg outline-none data-[state=open]:animate-[select-in_120ms_ease-out]"
         >
           <CalendarPanel
             value={datePart}
+            autoFocus={autoFocus}
             onPick={(d) => onChange(`${d}T${shownTime}`)}
           />
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">

@@ -22,7 +22,7 @@
 [MultiSelect](src/components/ui/MultiSelect.tsx): Radix DropdownMenu 多选：options + value: string[]、预览截断、searchable
 [RadioGroup](src/components/ui/RadioGroup.tsx) / RadioGroupItem: Radix RadioGroup 封装：受控 value + onValueChange（点击已选项不触发）、16px 圆圈选中 accent 圆点、默认纵向堆叠
 [Checkbox](src/components/ui/Checkbox.tsx): Radix Checkbox 薄封装：受控 checked/onCheckedChange（含 indeterminate）；16px 方块选中 accent 实心 + accent-fg 勾；表单单选布尔字段
-[DatePicker](src/components/ui/DatePicker.tsx): 自建周一起始月历（Radix Popover 弹层），value 'yyyy-MM-dd'；同文件导出独立 CalendarPanel 与 WEEKDAY_LABELS；clearable / min / max
+[DatePicker](src/components/ui/DatePicker.tsx): 自建月历（Radix Popover 弹层），mode single/range/multiple（string / DateRange / string[]），同文件导出独立 CalendarPanel 与 WEEKDAY_LABELS；grid ARIA + roving tabindex 键盘导航；today/month/defaultMonth/onMonthChange/startMonth/endMonth、captionLayout dropdown、disabledDates/hiddenDates/modifiers、renderDay/footer、showOutsideDays/weekStartsOn；clearable / min / max
 [DateTimePicker](src/components/ui/DateTimePicker.tsx): 月历 + 时/分输入行，value 'yyyy-MM-ddTHH:mm'，缺省时刻 09:00
 [FormField](src/components/ui/FormField.tsx): 表单字段包裹件：label[htmlFor] + 可选必填星号 + 控件 + 错误/提示；error 存在时取代 hint 展示（role=alert）；把「label 由消费方组合」固化为成品
 
@@ -94,7 +94,8 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 
 ## 工具函数
 
-[日期工具](src/utils/date.ts): 本地时区纯函数——parseDateInput / buildMonthMatrix / todayInput / addDaysInput / presetRange 等；日期形状 'yyyy-MM-dd' / 'yyyy-MM-ddTHH:mm'
+[日期工具](src/utils/date.ts): 本地时区纯函数——parseDateInput / buildMonthMatrix / todayInput / addDaysInput / addMonthsInput / addYearsInput / startOfWeekInput / endOfWeekInput / dayOfWeekInput / presetRange 等；日期形状 'yyyy-MM-dd' / 'yyyy-MM-ddTHH:mm'
+[日期选择](src/utils/dateSelection.ts) / [Matcher](src/utils/dateMatcher.ts): addToRange / isInRange / getRangePosition / toggleDate / EMPTY_RANGE；matchesDate 与 DateMatcher（boolean/string/string[]/{before,after,from,to,dayOfWeek}/函数）
 [cn](src/cn.ts): 零依赖类名拼接。关键约定：无 tailwind-merge，同名工具类胜者由样式表顺序决定——组件变体必须完整类串查表（一次只取一条），消费方只许追加布局类（w-* / mt-* / flex-1 等）
 [diff](src/utils/diff.ts): 零依赖行级 diff 纯函数 `diffLines(a, b) → { lines, added, removed }`：LCS + 公共前后缀裁剪，删除行排在新增行之前
 
