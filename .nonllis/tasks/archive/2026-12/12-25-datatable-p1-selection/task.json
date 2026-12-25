@@ -1,9 +1,9 @@
 {
   "name": "12-25-datatable-p1-selection",
   "title": "P1 · 行选择、工具栏与批量操作",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-12-25",
-  "completed_at": null,
+  "completed_at": "2026-12-25",
   "branch": "master",
   "parent": "12-25-datatable-tanstack",
   "notes": "",

@@ -299,3 +299,19 @@
 - 复核　independent review (/root/client_final): 最终独立评审通过，核对类型继承修复、模式互斥、本地排序分页、受控兼容、文档和规范。
 - 记录　三次独立评审。首评发现接口继承回归，恢复 DataTableProps 接口并单独导出 DataTableClientProps，补编译测试并全量复验通过。新增契约规范后重复全量验证与最终独立复审。
 - 待办　P1-1 行选择、工具栏和批量操作待批准。
+
+
+## Session 12: P1 · 行选择、工具栏与批量操作
+<!-- nonllis:session 12 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p1-selection · **Branch**: `master`
+- 摘要　DataTable 支持受控与非受控跨页选择、本页全选和半选、禁选行、工具栏及批量操作。
+- 提交　`81f84e7dafe33a79ffc1218a6b4a1a5ca8fbd8aa` feat(data-table): 支持跨页行选择、工具栏和批量操作
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 574 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　360px Chromium Tab/空格、半选、禁选、跨页、排序、批量操作和清空通过
+- 验证　git diff --cached --check 通过
+- 复核　independent review (/root/selection_final): 独立复审通过，已核对原始 ID、本页可选范围、受控更新、批量操作、可访问性、测试和文档规范。
+- 记录　本页切换只影响可选行，工具栏清空作用于全部页。两轮独立只读评审通过，补规范后重新全量验证。
+- 待办　P1-2 搜索、筛选和列显隐等待批准。
