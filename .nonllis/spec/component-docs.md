@@ -39,7 +39,7 @@ applies-to:
 
 ## 明暗与配色
 
-页头预设入口根据实际明暗更新 `non-ui-docs-palettes` 对应的一项。`docs/vite.config.ts` 把库的零 React 预加载入口打包成经典内联脚本，恢复两项配色和明暗类名。修改接口时同步检查 README 和快速开始的首屏接入示例；修改内置预设时核对页头色样与 `tokens.css` 中对应明暗的 `--accent` 一致。[主题配色规范](theme-palettes.md)
+页头的 `ThemeSwitcher` 将外观与配色入口合并，使用原有 `non-ui-docs-theme` 和 `non-ui-docs-palettes` 存储键，配色根据实际明暗只更新对应的一项。自定义编辑器保持独立入口。`docs/vite.config.ts` 把库的零 React 预加载入口打包成经典内联脚本，恢复两项配色和明暗类名。修改接口时同步检查 README 和快速开始的首屏接入示例；内置色板预览与 `tokens.css` 对应明暗的 `--bg`、`--surface`、`--accent` 共用一份声明。[主题配色规范](theme-palettes.md)
 
 自定义编辑器用局部预览容器展示草稿。当前组保存后，另一组有未保存草稿时保留弹层并报告已保存的组；取消或关闭丢弃未保存草稿。页头读取 `lastWrite` 显示预设和自定义共用的持久化状态。预览颜色、已保存模式及当前站点明暗分别验证。
 

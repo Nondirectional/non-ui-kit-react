@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Button, ThemeToggle } from '@non/ui'
+import { Button } from '@non/ui'
 import { componentHref, componentPages, groups } from './components'
 import { GettingStarted } from './GettingStarted'
 import { ThemePaletteSelect } from './ThemePaletteSelect'
@@ -67,7 +67,6 @@ export default function App() {
               GitHub
             </a>
             <ThemePaletteSelect />
-            <ThemeToggle storageKey="non-ui-docs-theme" />
           </div>
         </div>
       </header>

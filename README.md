@@ -95,6 +95,19 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 固定配色可直接设置在 `<html>`，例如 `<html data-palette-light="ocean" data-palette-dark="pine">`。
 `.dark` 决定当前使用深色配色。把属性放在 `<html>` 上，挂到 `body` 的组件弹层也会继承。
 
+希望一键切换外观及配色时，可直接使用 `ThemeSwitcher`（无需额外 Provider）：
+
+```tsx
+import { ThemeSwitcher } from '@non/ui'
+
+<ThemeSwitcher storageKey="my-app-mode" paletteStorageKey="my-app-palettes" />
+```
+
+菜单分别展示浅色、深色、跟随系统及当前实际明暗下的配色；每个预设展示背景、表面、强调色。
+`compact` 适合窄工具栏，`labels` 支持文案覆盖。存储键须与现有 Hook 及预加载一致。
+已保存的自定义配色也可在菜单中重新启用；编辑器继续通过现有 `saveCustomPalette` 实现。
+交互设计参考 [tweakcn-theme-picker](https://github.com/BankkRoll/tweakcn-theme-picker)，不引入其依赖或主题 Provider。
+
 交互式设置可以用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 为浅色和深色分别选择
 内置预设或保存自定义配色。
 
@@ -281,6 +294,7 @@ export default defineConfig({
 | `IconButton` | icon-only 按钮：`aria-label` 必填、ghost/active/danger 三变体、sm/md 两尺寸、可选 `tooltip` |
 | `NavItem` | 导航行：active 态 `bg-accent-soft text-accent` + `aria-current="page"`、图标槽 |
 | `Disclosure` | 原生 details/summary 折叠面板：`summary` + `actions` 槽、plain/card 变体、受控/非受控 |
+| `ThemeSwitcher` | 外观与配色一体化菜单，支持色板预览、紧凑形态与文案覆盖 |
 | `ThemeToggle` | 主题三态切换按钮（浅色→深色→跟随系统循环），`labels` 可覆盖 |
 | `SegmentedControl` / `SegmentedControlItem` | 分段单选器（Radix RadioGroup 薄封装，受控 `value`/`onValueChange`，←/→ 漫游即选）：容器 sidebar 内凹底 + 选中 surface 凸起描边药丸；段支持图标+文案 / 纯文案 / 纯图标（纯图标须 `aria-label`）。**切内容用 `Tabs`，选一个取值用本件** |
 | `SplitPane` | 可拖拽左右分栏：pointer capture + 键盘调整、ratio 钳制、`role="separator"` |

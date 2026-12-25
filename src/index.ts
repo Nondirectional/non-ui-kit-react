@@ -77,6 +77,8 @@ export { Disclosure } from './components/ui/Disclosure'
 export type { DisclosureProps } from './components/ui/Disclosure'
 export { ThemeToggle } from './components/ui/ThemeToggle'
 export type { ThemeToggleLabels } from './components/ui/ThemeToggle'
+export { ThemeSwitcher } from './components/ui/ThemeSwitcher'
+export type { ThemeSwitcherProps, ThemeSwitcherLabels } from './components/ui/ThemeSwitcher'
 export { SegmentedControl, SegmentedControlItem } from './components/ui/SegmentedControl'
 export type {
   SegmentedControlProps,

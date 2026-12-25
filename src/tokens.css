@@ -23,7 +23,9 @@
  * 组件只允许消费语义令牌（bg-surface / text-fg-muted …），
  * 颜色字面量只允许出现在本文件。
  */
-:root {
+/* 色板预览使用同一套令牌声明，仅作用于专用预览节点，不修改根主题。 */
+:root,
+[data-theme-preview='default'][data-preview-mode='light'] {
   --bg: #f9fafb;
   --sidebar: #f3f4f6;
   --surface: #ffffff;
@@ -50,7 +52,8 @@
   --overlay: rgba(0, 0, 0, 0.3);
 }
 
-.dark {
+.dark,
+[data-theme-preview='default'][data-preview-mode='dark'] {
   --bg: #0a0b0d;
   --sidebar: #0d0e11;
   --surface: #101114;
@@ -75,7 +78,8 @@
   --overlay: rgba(0, 0, 0, 0.6);
 }
 
-:root:not(.dark)[data-palette-light='ocean'] {
+:root:not(.dark)[data-palette-light='ocean'],
+[data-theme-preview='ocean'][data-preview-mode='light'] {
   --bg: #f2f7fc;
   --sidebar: #e8f1f9;
   --surface: #fbfdff;
@@ -91,7 +95,8 @@
   --focus: var(--accent);
 }
 
-:root.dark[data-palette-dark='ocean'] {
+:root.dark[data-palette-dark='ocean'],
+[data-theme-preview='ocean'][data-preview-mode='dark'] {
   --bg: #07111b;
   --sidebar: #0a1623;
   --surface: #0c1a29;
@@ -107,7 +112,8 @@
   --focus: var(--accent);
 }
 
-:root:not(.dark)[data-palette-light='pine'] {
+:root:not(.dark)[data-palette-light='pine'],
+[data-theme-preview='pine'][data-preview-mode='light'] {
   --bg: #f1f7f3;
   --sidebar: #e7f1eb;
   --surface: #fbfdfb;
@@ -123,7 +129,8 @@
   --focus: var(--accent);
 }
 
-:root.dark[data-palette-dark='pine'] {
+:root.dark[data-palette-dark='pine'],
+[data-theme-preview='pine'][data-preview-mode='dark'] {
   --bg: #071310;
   --sidebar: #0a1915;
   --surface: #0c1e19;
@@ -139,7 +146,8 @@
   --focus: var(--accent);
 }
 
-:root:not(.dark)[data-palette-light='amber'] {
+:root:not(.dark)[data-palette-light='amber'],
+[data-theme-preview='amber'][data-preview-mode='light'] {
   --bg: #fbf5ed;
   --sidebar: #f6ebdc;
   --surface: #fffdf9;
@@ -155,7 +163,8 @@
   --focus: var(--accent);
 }
 
-:root.dark[data-palette-dark='amber'] {
+:root.dark[data-palette-dark='amber'],
+[data-theme-preview='amber'][data-preview-mode='dark'] {
   --bg: #160f08;
   --sidebar: #1c130a;
   --surface: #21170d;

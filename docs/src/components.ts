@@ -78,6 +78,7 @@ export const groups = [
       page('page-header', 'PageHeader', '组织页面标题、说明和操作。'),
       page('nav-item', 'NavItem', '构建带图标和当前项状态的导航列表。'),
       page('disclosure', 'Disclosure', '按需展开详情，折叠时保留概要。'),
+      page('theme-switcher', 'ThemeSwitcher', '一个入口切换外观及独立配色，包含实时色板预览。'),
       page('theme-toggle', 'ThemeToggle', '在浅色、深色和跟随系统之间切换，预览与站点主题同步。'),
       page('segmented-control', 'SegmentedControl', '在短选项中选择一个值，可用方向键切换。'),
       page('split-pane', 'SplitPane', '拖动分隔线或用键盘调整左右分栏的宽度。'),

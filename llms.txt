@@ -53,6 +53,7 @@
 [IconButton](src/components/ui/IconButton.tsx): icon-only 按钮（Button 不承接的场景）：aria-label 必填、ghost/active/danger 三变体、sm/md 两尺寸、可选 tooltip 自动包 Tooltip、默认 type=button
 [NavItem](src/components/ui/NavItem.tsx): 导航行：active 态 accent soft + aria-current=page、图标槽、默认 type=button
 [Disclosure](src/components/ui/Disclosure.tsx): 原生 details/summary 折叠面板：summary + actions 槽、plain/card 变体、受控 open/onOpenChange 或 defaultOpen
+[ThemeSwitcher](src/components/ui/ThemeSwitcher.tsx): 外观和当前模式配色选择菜单，复用现有 useTheme 与 useThemePalette，支持色板预览、compact、labels
 [ThemeToggle](src/components/ui/ThemeToggle.tsx): 主题三态切换按钮（浅色→深色→跟随系统循环），基于 useTheme + IconButton，labels 可覆盖
 [SplitPane](src/components/ui/SplitPane.tsx): 可拖拽左右分栏：pointer capture + ←/→/Home/End 键盘调整、ratio 钳制、role=separator
 [JsonView](src/components/ui/JsonView.tsx): 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级
