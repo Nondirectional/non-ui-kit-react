@@ -25,6 +25,7 @@
 [DatePicker](src/components/ui/DatePicker.tsx): 自建月历（Radix Popover 弹层），mode single/range/multiple（string / DateRange / string[]），同文件导出独立 CalendarPanel 与 WEEKDAY_LABELS；grid ARIA + roving tabindex 键盘导航；today/month/defaultMonth/onMonthChange/startMonth/endMonth、captionLayout dropdown、disabledDates/hiddenDates/modifiers、renderDay/footer、showOutsideDays/weekStartsOn；clearable / min / max
 [DateTimePicker](src/components/ui/DateTimePicker.tsx): 月历 + 时/分输入行，value 'yyyy-MM-ddTHH:mm'，缺省时刻 09:00
 [FormField](src/components/ui/FormField.tsx): 表单字段包裹件：label[htmlFor] + 可选必填星号 + 控件 + 错误/提示；error 存在时取代 hint 展示（role=alert）；把「label 由消费方组合」固化为成品
+[FileUpload](src/components/ui/FileUpload.tsx): 文件选择与拖拽 UI（参考 react-dropzone，零新依赖与零 HTTP）：点击/键盘/拖拽、`accept`（MIME/通配符/后缀）/`maxSize`/`maxFiles`/`validator`、拒绝原因 `role=alert` + `getErrorMessage`/`labels`、已选列表与移除、受控 `value`/非受控 `defaultValue`/`onChange` + `onDrop(accepted, rejections)`；导出 FileUploadProps / FileUploadLabels / FileUploadRejection / FileUploadError / FileUploadErrorCode
 
 ### 看板（0.2.0 起，数据看板场景）
 

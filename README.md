@@ -291,6 +291,7 @@ export default defineConfig({
 | `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，`stick()` 强制贴底） |
 | `createChatStreamReducer` | 聊天流式状态机纯 reducer（delta 进 pending，50ms flush 调度由消费方持有） |
 | `Input` / `Textarea` | 原生 input / textarea 薄封装（forwardRef，className 只追加布局类） |
+| `FileUpload` | 文件选择/拖拽 UI 组件（参考 react-dropzone，零上传传输与零新依赖）：点击/键盘/拖拽、`accept` / `maxSize` / `maxFiles` / `validator`、拒绝原因与自定义提示、已选列表与移除、受控 `value` + 非受控 `defaultValue`、`onDrop(accepted, rejections)` |
 | `InlineCode` | 行内代码 chip（soft 底 + 等宽字体 + 紧凑圆角），用于提示文案中的命令/键名 |
 | `Select` / `SelectItem` | Radix Select 封装（受控 value、`''`=未选、`width` full/auto、`searchable` 可过滤弹层） |
 | `MultiSelect` | Radix DropdownMenu 多选封装（`options` + `value: string[]`、预览截断、`searchable`） |
@@ -351,6 +352,42 @@ const result = await toast.promise(publishMenu(), {
 
 最新消息在前，折叠时最多显示三层。悬停、聚焦卡片或使用数量按钮可展开全部。
 展开、控件聚焦或页面隐藏时暂停计时，恢复后按各条剩余时长继续。
+
+## 文件上传
+
+`FileUpload` 只负责选择、拖拽与校验，不发起任何网络请求；上传传输由调用方通过 `File[]` 自行处理。
+
+```tsx
+import { useState } from 'react'
+import { FileUpload } from '@non/ui'
+
+export function AttachmentPicker() {
+  const [files, setFiles] = useState<File[]>([])
+  return (
+    <FileUpload
+      value={files}
+      onChange={setFiles}
+      onDrop={(accepted, rejections) => {
+        // 由调用方上传到自己的服务
+        console.log(accepted, rejections)
+      }}
+      accept="image/*, .pdf"
+      maxSize={5 * 1024 * 1024}
+      maxFiles={3}
+    />
+  )
+}
+```
+
+`labels`、`getErrorMessage` 与 `validator` 可覆盖默认中文文案与校验规则；`disabled` 同时关闭按钮、选择与拖拽。
+
+每次选择后组件会重置原生 `<input type="file">` 的 `value`（以支持重复选择同一文件），因此不能依赖原生表单自动提交文件；请使用 `onChange` / `onDrop` 持有的 `File[]` 自行构造 `FormData` 上传：
+
+```tsx
+const body = new FormData()
+files.forEach((file) => body.append('files', file))
+await fetch('/api/upload', { method: 'POST', body })
+```
 
 ## LLM 友好索引（llms.txt）
 

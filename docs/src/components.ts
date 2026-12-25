@@ -44,6 +44,7 @@ export const groups = [
       page('filter-bar', 'FilterBar', '将筛选选项和重置操作组织在一条工具栏中。'),
       page('money-input', 'MoneyInput', '输入金额，并在失焦时归一化小数精度。'),
       page('quantity-input', 'QuantityInput', '输入带小数的数量，并在失焦时归一化精度。'),
+      page('file-upload', 'FileUpload', '选择或拖入文件，校验类型、大小与数量并展示拒绝原因；传输由调用方通过 File[] 自行完成。'),
     ],
   },
   {
