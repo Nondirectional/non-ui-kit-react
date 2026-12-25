@@ -347,3 +347,19 @@
 - 复核　independent review (/root/layout_final): 最终独立只读复审通过，核对双向滚动、固定偏移与窄屏退让、密度、详情行 ID、键盘行为、测试及文档规范。
 - 记录　窄屏预留 96px 中间滚动空间。修复 Tab 聚焦时固定列遮挡问题。两次独立只读评审通过，补规范后全量复验。
 - 待办　P2-1 列宽、列顺序与偏好持久化待批准。
+
+
+## Session 15: P2 · 列宽、列顺序与偏好持久化
+<!-- nonllis:session 15 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p2-columns · **Branch**: `master`
+- 摘要　DataTable 支持列宽调整、同组重排及可选的按表偏好保存和重置，联动显隐与固定偏移。
+- 提交　`5ab3f5e06971e8a8f1f0db2273c1eca35755097f` feat(data-table): support column sizing, ordering and saved preferences
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 590 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　git diff --check 通过
+- 验证　Chromium 320–1440px 布局、键盘调宽重排、刷新恢复与重置、复制通过
+- 复核　independent review (/root/columns_final): 独立只读复审通过，确认列设置、固定布局、存储回退、测试与规范一致。
+- 记录　重排限同一固定组内，开启 columnSettings 且指定 columnStorageKey 才持久化。
+- 待办　P2-2 待批准，Safari 和 Firefox 未验证。
