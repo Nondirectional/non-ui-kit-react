@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 17
+- **Total Sessions**: 18
 - **Last Active**: 2026-12-25
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~398 | Active |
+| `journal-1.md` | ~417 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 18 | 2026-12-25 | DataTable 接入 TanStack Table 并分阶段增强 | `6aa709eb1696396c72e5ace14937b399938f2d56` | `master` |
 | 17 | 2026-12-25 | P2 · 虚拟滚动与单元格编辑 | `9c2f7b4654fb615d1dcf0d58555ce91bf4ca2d2b` | `master` |
 | 16 | 2026-12-25 | P2 · 多列排序、多级表头、树形与聚合 | `239cd966152078f4c3e2893ad4a4d1a918bf9b6a` | `master` |
 | 15 | 2026-12-25 | P2 · 列宽、列顺序与偏好持久化 | `5ab3f5e06971e8a8f1f0db2273c1eca35755097f` | `master` |

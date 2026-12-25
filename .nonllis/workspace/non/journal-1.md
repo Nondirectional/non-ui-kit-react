@@ -396,3 +396,22 @@
 - 复核　independent review (/root/scale_accept): 最终独立只读复审通过，确认虚拟窗口、动态测量、编辑、焦点、兼容、测试与规范一致。
 - 记录　虚拟化与编辑独立开启，按逻辑行测量 tbody，草稿按行列 ID 保存。同步入口 gzip 增加 16568 字节。
 - 待办　8 个子任务均已完成，父任务待收尾。Safari 与 Firefox 未验证。
+
+
+## Session 18: DataTable 接入 TanStack Table 并分阶段增强
+<!-- nonllis:session 18 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-tanstack · **Branch**: `master`
+- 摘要　完成 DataTable 接入 TanStack Table 父任务集成验收，核对 P0–P2 八批提交、归档、兼容性、组合交互和体积性能。
+- 提交　`6aa709eb1696396c72e5ace14937b399938f2d56` docs(data-table): record integrated acceptance across all eight stages
+- 验证　隔离导出 79c54f5 根与 docs 离线冻结安装通过
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 606 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　Chromium 320–1440px 受控与本地、选择过滤、明暗布局、列设置与分组、虚拟编辑组合回归通过
+- 验证　消费端体积与一万行首次布局复测通过，360px 挂载 10000→13，中位数 1385→19ms
+- 验证　8 批归档状态、提交祖先、独立评审及 42 个目标链接核对通过
+- 验证　git diff --cached --check 通过
+- 复核　independent review (/root/parent_accept): 独立只读评审通过，确认 P0 兼容体积、P1 组合、P2 行模型及虚拟编辑、八批验收与归档路径一致，无阻塞项。
+- 记录　父任务仅归档验收材料，无新组件契约。DataTable 独立入口全程 gzip 增加 54198 字节，基础 Table 增加 39 字节且无 TanStack 模块。
+- 待办　Firefox 和 Safari 未验证。
