@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Badge, DataTable, type Column, type TableSort } from '@non/ui'
 
 interface MenuItem {
@@ -62,6 +62,15 @@ const COLUMNS: Column<MenuItem>[] = [
     render: (row) => `${row.sold} 杯`,
   },
   {
+    key: 'revenue',
+    title: '本周销售额',
+    sortable: true,
+    width: 110,
+    align: 'right',
+    accessor: (row) => row.price * row.sold,
+    render: (row) => '¥' + row.price * row.sold,
+  },
+  {
     key: 'stock',
     title: '原料库存',
     width: 100,
@@ -69,62 +78,58 @@ const COLUMNS: Column<MenuItem>[] = [
   },
 ]
 
-function getSortValue(item: MenuItem, key: string): string | number {
-  if (key === 'price') return item.price
-  if (key === 'sold') return item.sold
-  if (key === 'category') return item.category
-  return item.name
+// 模拟服务端按销量返回的两页结果，每次仅向受控表格传入一页。
+const PAGES = [
+  [MENU_ITEMS[0], MENU_ITEMS[1], MENU_ITEMS[2]],
+  [MENU_ITEMS[3], MENU_ITEMS[4], MENU_ITEMS[5]],
+]
+const SALES_COLUMNS = COLUMNS.filter(({ key }) => key === 'name' || key === 'sold')
+  .map((column) => ({ ...column, sortable: column.key === 'sold' }))
+
+function ManualExample() {
+  const [sort, setSort] = useState<TableSort>({ key: 'sold', direction: 'desc' })
+  const [page, setPage] = useState(1)
+  const rows = sort.direction === 'desc' ? PAGES[page - 1] : [...PAGES[PAGES.length - page]].reverse()
+
+  return (
+    <DataTable
+      columns={SALES_COLUMNS}
+      data={rows}
+      rowKey={(row) => row.id}
+      sort={sort}
+      onSortChange={(next) => {
+        setSort(next)
+        setPage(1)
+      }}
+      pagination={{ page, pageSize: 3, pageSizeOptions: [3], total: 6, onChange: setPage }}
+    />
+  )
 }
 
 export default function DataTableExample() {
-  const [sort, setSort] = useState<TableSort>({ key: 'sold', direction: 'desc' })
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(4)
-
-  const sortedRows = useMemo(() => {
-    return [...MENU_ITEMS].sort((left, right) => {
-      const leftValue = getSortValue(left, sort.key)
-      const rightValue = getSortValue(right, sort.key)
-      const comparison =
-        typeof leftValue === 'number' && typeof rightValue === 'number'
-          ? leftValue - rightValue
-          : String(leftValue).localeCompare(String(rightValue), 'zh-CN')
-      return sort.direction === 'asc' ? comparison : -comparison
-    })
-  }, [sort])
-
-  const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize))
-  const currentPage = Math.min(page, totalPages)
-  const visibleRows = sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-
-  const handleSortChange = (nextSort: TableSort) => {
-    setSort(nextSort)
-    setPage(1)
-  }
-
-  const handlePageChange = (nextPage: number, nextPageSize: number) => {
-    setPage(nextPage)
-    setPageSize(nextPageSize)
-  }
-
   return (
-    <div className="w-full space-y-3">
-      <p className="text-xs text-fg-muted">本例由页面排序并切分数据，DataTable 仅展示当前页。点击表头排序，底部可切换页码与每页条数。</p>
-      <DataTable
-        columns={COLUMNS}
-        data={visibleRows}
-        rowKey={(row) => row.id}
-        sort={sort}
-        onSortChange={handleSortChange}
-        minWidth={560}
-        pagination={{
-          page: currentPage,
-          pageSize,
-          total: sortedRows.length,
-          onChange: handlePageChange,
-          pageSizeOptions: [4, 8],
-        }}
-      />
+    <div className="w-full space-y-6">
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium text-fg">本地排序与分页</h3>
+        <p className="text-xs text-fg-muted">
+          传入全部饮品。点击「本周销售额」，按单价与销量的乘积排序，再翻页查看结果。
+        </p>
+        <DataTable
+          mode="client"
+          columns={COLUMNS}
+          data={MENU_ITEMS}
+          rowKey={(row) => row.id}
+          minWidth={670}
+          pagination={{ pageSize: 4, pageSizeOptions: [4, 8] }}
+        />
+      </section>
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium text-fg">受控排序与分页</h3>
+        <p className="text-xs text-fg-muted">
+          模拟服务端返回六款饮品的销量排行。点击「本周售出」或翻页，页面只传入当前页的三条数据。
+        </p>
+        <ManualExample />
+      </section>
     </div>
   )
 }

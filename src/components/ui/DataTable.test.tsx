@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { DataTable, type Column } from './DataTable'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { DataTable, type Column, type DataTableProps } from './DataTable'
 
 interface Row {
   id: number
@@ -141,5 +141,115 @@ describe('DataTable 受控模式', () => {
     rerender(<DataTable {...props} columns={current} />)
     expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '梨' })).toBeInTheDocument()
+  })
+})
+
+describe('DataTable 本地模式', () => {
+  const data: Row[] = [
+    { id: 1, name: '苹果', amount: 2 },
+    { id: 2, name: '香蕉', amount: 10 },
+    { id: 3, name: '北京', amount: 20 },
+    { id: 4, name: '上海', amount: 10 },
+    { id: 5, name: '广州', amount: 3 },
+  ]
+  const props = {
+    mode: 'client' as const,
+    columns: columns.map((column) => ({ ...column, sortable: true })),
+    data,
+    rowKey: (row: Row) => row.id,
+  }
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  const ids = () => screen.getAllByRole('row').slice(1).map((row) => row.querySelector('td')?.textContent)
+  const pagination = { pageSize: 2, pageSizeOptions: [2, 3] }
+
+  it('类型区分本地配置与受控分页，accessor 推导出行类型', () => {
+    interface WrapperProps<T> extends DataTableProps<T> {
+      label: string
+    }
+    type Props = Parameters<typeof DataTable<Row>>[0]
+    expectTypeOf<WrapperProps<Row>>().toExtend<Props>()
+    type Base = Pick<DataTableProps<Row>, 'data' | 'columns' | 'rowKey'>
+    type Local = Base & { mode: 'client'; pagination: { pageSize: number } }
+    expectTypeOf<Local>().toExtend<Props>()
+    expectTypeOf<Local & { sort: null }>().not.toExtend<Props>()
+    expectTypeOf<Base & { pagination: { pageSize: number } }>().not.toExtend<Props>()
+    expectTypeOf<NonNullable<Column<Row>['accessor']>>().parameter(0).toEqualTypeOf<Row>()
+  })
+
+  it('先对完整数组按数字排序再分页，同值稳定，排序回首页且不修改输入', () => {
+    const original = [...data]
+    render(<DataTable {...props} pagination={{ pageSize: 2 }} />)
+    expect(screen.getByText('共 5 条')).toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toHaveTextContent('2')
+    click('下一页')
+    expect(ids()).toEqual(['3', '4'])
+    click('金额')
+    expect(ids()).toEqual(['3', '2'])
+    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+    click('下一页')
+    expect(ids()).toEqual(['4', '5'])
+    click('金额')
+    expect(ids()).toEqual(['1', '5'])
+    expect(data).toEqual(original)
+  })
+
+  it('不传分页展示全部行，中文按 zh-CN 排序', () => {
+    render(<DataTable {...props} />)
+    click('名称')
+    click('名称')
+    expect(ids()).toEqual(['3', '5', '1', '4', '2'])
+    expect(screen.queryByRole('combobox')).toBeNull()
+  })
+
+  it('计算列按 accessor 排序，展示可单独格式化', () => {
+    render(
+      <DataTable {...props} columns={[
+        columns[0],
+        { key: 'double', title: '两倍', accessor: (row) => row.amount * 2 },
+        { key: 'cost', title: '总额', sortable: true, accessor: (row) => row.id * row.amount,
+          render: (row) => '订单' + row.id },
+      ]} />
+    )
+    click('总额')
+    expect(ids()).toEqual(['3', '4', '2', '5', '1'])
+    expect(screen.getAllByRole('cell')[1]).toHaveTextContent('40')
+    expect(screen.getAllByRole('cell')[2]).toHaveTextContent('订单3')
+  })
+
+  it('切换每页条数及外部更新 pageSize 时回首页', () => {
+    const { rerender } = render(<DataTable {...props} pagination={pagination} />)
+    click('下一页')
+    fireEvent.click(screen.getByRole('combobox'))
+    fireEvent.click(screen.getByRole('option', { name: '3' }))
+    expect(ids()).toEqual(['1', '2', '3'])
+    click('下一页')
+    rerender(<DataTable {...props} pagination={{ pageSize: 1 }} />)
+    expect(ids()).toEqual(['1'])
+  })
+
+  it('移除排序列恢复原序，切回默认模式只展示传入数据', () => {
+    const { rerender } = render(<DataTable {...props} pagination={pagination} />)
+    click('金额')
+    expect(ids()).toEqual(['3', '2'])
+    rerender(<DataTable {...props} columns={[columns[0]]} pagination={pagination} />)
+    expect(ids()).toEqual(['1', '2'])
+    rerender(<DataTable {...props} mode="manual" />)
+    expect(ids()).toEqual(['1', '2', '3', '4', '5'])
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('缩减数据后停在有效末页，恢复数据不跳页，清空后显示空态', () => {
+    const view = (rows: Row[]) => <DataTable {...props} data={rows} pagination={pagination} />
+    const { rerender } = render(view(data))
+    click('3')
+    expect(ids()).toEqual(['5'])
+    rerender(view(data.slice(0, 3)))
+    expect(ids()).toEqual(['3'])
+    rerender(view(data))
+    expect(ids()).toEqual(['3', '4'])
+    rerender(view([]))
+    expect(screen.getByText('暂无数据')).toBeInTheDocument()
+    rerender(view(data))
+    expect(ids()).toEqual(['1', '2'])
   })
 })
