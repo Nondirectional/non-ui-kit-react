@@ -331,3 +331,19 @@
 - 复核　independent review (/root/filter_accept): 最终独立只读复审通过，核对过滤顺序、总数和加载页码、手动模式回调、列显隐、类型导出、测试和规范。
 - 记录　四轮独立评审。修复加载后筛选页丢失并补清空前远程行序、总数和回调断言，复验和复审通过。
 - 待办　P1-3 固定表头、固定列、密度和展开行待批准。
+
+
+## Session 14: P1 · 固定表头、固定列、密度与展开行
+<!-- nonllis:session 14 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p1-layout · **Branch**: `master`
+- 摘要　DataTable 支持固定表头、实测宽度的左右固定列、三档密度和按行 ID 展开详情，保留基础 Table 契约。
+- 提交　`5cc1c1107c5fbc8cb5e100fa90fcc5f5db18d3da` feat(data-table): 支持固定表头和列、密度切换与行详情
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 585 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　Chromium 320、360、760、1080、1440px 滚动与偏移验证通过，明暗、列隐藏、密度、展开和 Tab 焦点验证通过，筛选和跨页选择回归通过
+- 验证　git diff --cached --check 通过
+- 复核　independent review (/root/layout_final): 最终独立只读复审通过，核对双向滚动、固定偏移与窄屏退让、密度、详情行 ID、键盘行为、测试及文档规范。
+- 记录　窄屏预留 96px 中间滚动空间。修复 Tab 聚焦时固定列遮挡问题。两次独立只读评审通过，补规范后全量复验。
+- 待办　P2-1 列宽、列顺序与偏好持久化待批准。

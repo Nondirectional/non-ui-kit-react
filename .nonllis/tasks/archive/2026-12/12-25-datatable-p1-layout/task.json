@@ -1,9 +1,9 @@
 {
   "name": "12-25-datatable-p1-layout",
   "title": "P1 · 固定表头、固定列、密度与展开行",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-12-25",
-  "completed_at": null,
+  "completed_at": "2026-12-25",
   "branch": "master",
   "parent": "12-25-datatable-tanstack",
   "notes": "",

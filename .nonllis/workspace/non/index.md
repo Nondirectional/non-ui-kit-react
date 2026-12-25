@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 13
+- **Total Sessions**: 14
 - **Last Active**: 2026-12-25
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~333 | Active |
+| `journal-1.md` | ~349 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 14 | 2026-12-25 | P1 · 固定表头、固定列、密度与展开行 | `5cc1c1107c5fbc8cb5e100fa90fcc5f5db18d3da` | `master` |
 | 13 | 2026-12-25 | P1 · 全局搜索、列筛选与列显隐 | `7f03f5abc624098ee2959eec1844a15fb4faa22e` | `master` |
 | 12 | 2026-12-25 | P1 · 行选择、工具栏与批量操作 | `81f84e7dafe33a79ffc1218a6b4a1a5ca8fbd8aa` | `master` |
 | 11 | 2026-12-25 | P0 · 本地排序、分页和类型增强 | `08f77cd8632acf8527fd71a40e143bb9698fd7bf` | `master` |
