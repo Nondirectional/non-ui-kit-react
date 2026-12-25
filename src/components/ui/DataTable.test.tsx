@@ -529,3 +529,105 @@ describe('DataTable 搜索、列筛选和列显隐', () => {
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
 })
+
+describe('DataTable 固定布局和详情', () => {
+  const props = {
+    columns: [{ ...columns[0], sortable: true }, columns[1], columns[2]],
+    data: [
+      { id: 1, name: '苹果', amount: 1 },
+      { id: 2, name: '香蕉', amount: 2 },
+      { id: 3, name: '梨', amount: 3 },
+    ],
+    rowKey: (row: Row) => row.id,
+    renderExpandedRow: (row: Row) => <span>{row.name}详情</span>,
+  }
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  const hide = (title: string) => {
+    fireEvent.pointerDown(screen.getByRole('button', { name: '显示列' }), { button: 0 })
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: title }))
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+  }
+
+  it('同一容器限高双向滚动，固定列按实测宽度累加，隐藏后重新定位', () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(680)
+    const bounds = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const sizes: Record<string, number> = { ID: 62.5, 名称: 121, 金额: 85, 库存: 98 }
+      return new DOMRect(0, 0, sizes[this.textContent ?? ''] ?? 40, 36)
+    })
+    try {
+      const fixed: Column<Row>[] = [
+        { ...columns[2], fixed: 'right' },
+        { ...columns[0], fixed: 'left', width: '10%' },
+        { key: 'stock', title: '库存', fixed: 'right' },
+        { ...columns[1], fixed: 'left' },
+      ]
+      render(<DataTable {...props} columns={fixed} columnVisibility rowSelection stickyHeader maxHeight={180} />)
+      const table = screen.getByRole('table')
+      expect(table.parentElement).toHaveClass('overflow-x-auto')
+      expect(table.parentElement).toHaveStyle({ maxHeight: '180px' })
+      const name = screen.getByText('名称')
+      expect(name).toHaveStyle({ position: 'sticky', top: '0px', left: '142.5px' })
+      expect(screen.getByText('苹果')).toHaveStyle({ left: '142.5px' })
+      expect(screen.getByText('金额')).toHaveStyle({ right: '98px' })
+      expect(screen.getByText('1.00')).toHaveStyle({ right: '98px' })
+      hide('ID')
+      expect(name).toHaveStyle({ left: '80px' })
+      hide('库存')
+      expect(screen.getByText('金额')).toHaveStyle({ right: '0px' })
+      width.mockReturnValue(200)
+      fireEvent(window, new Event('resize'))
+      expect(name.style.left).toBe('')
+      expect(screen.getByText('金额')).toHaveStyle({ right: '0px' })
+    } finally {
+      bounds.mockRestore()
+      width.mockRestore()
+    }
+  })
+
+  it('详情按行 ID 跨排序和分页保留，列跨度跟随显隐，不影响选中数', () => {
+    render(<DataTable {...props} mode="client" pagination={{ pageSize: 2 }} rowSelection columnVisibility />)
+    const button = screen.getByRole('button', { name: '行 1 的详情' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    const detail = screen.getByText('苹果详情')
+    expect(detail.closest('tr')?.id).toBe(button.getAttribute('aria-controls'))
+    expect(detail.closest('td')).toHaveAttribute('colspan', '5')
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3)
+    hide('名称')
+    expect(detail.closest('td')).toHaveAttribute('colspan', '4')
+    click('ID')
+    expect(screen.queryByText('苹果详情')).toBeNull()
+    click('下一页')
+    expect(screen.getByText('苹果详情')).toBeInTheDocument()
+    click('行 1 的详情')
+    expect(screen.queryByText('苹果详情')).toBeNull()
+  })
+
+  it('密度选择同步表头和数据行，受控模式只上报', () => {
+    const { rerender } = render(<DataTable {...props} densitySelector />)
+    const selectDensity = (name: string) => {
+      fireEvent.click(screen.getByRole('combobox', { name: '表格密度' }))
+      fireEvent.click(screen.getByRole('option', { name }))
+    }
+    selectDensity('紧凑')
+    expect(screen.getByText('名称')).toHaveStyle({ paddingBlock: '4px' })
+    expect(screen.getByText('苹果')).toHaveStyle({ paddingBlock: '4px' })
+    const change = vi.fn()
+    rerender(<DataTable {...props} densitySelector density="normal" onDensityChange={change} />)
+    selectDensity('宽松')
+    expect(change.mock.calls).toEqual([['comfortable']])
+    expect(screen.getByText('苹果').style.paddingBlock).toBe('')
+    rerender(<DataTable {...props} density="comfortable" />)
+    expect(screen.getByText('苹果')).toHaveStyle({ paddingBlock: '12px' })
+  })
+
+  it('加载和空态计算展开列，默认不开启固定和密度控件', () => {
+    const { rerender } = render(<DataTable {...props} rowSelection loading />)
+    expect(screen.getAllByRole('cell')).toHaveLength(25)
+    expect(screen.getByText('名称').style.position).toBe('')
+    expect(screen.queryByRole('combobox')).toBeNull()
+    rerender(<DataTable {...props} rowSelection data={[]} />)
+    expect(screen.getByRole('cell')).toHaveAttribute('colspan', '5')
+  })
+})

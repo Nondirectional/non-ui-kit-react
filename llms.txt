@@ -38,6 +38,7 @@
 
 [DataTable](src/components/ui/DataTable.tsx): 泛型数据表格（TanStack Table v9）。默认受控，按传入顺序展示当前页，消费方处理 sort/onSortChange 与 pagination.onChange。mode="client"（DataTableClientProps<T>）传完整数组，sortable 列按数字或 zh-CN 排序，可选 pagination={{ pageSize: 10 }} 自动分页，排序和调整每页条数回首页。Column<T> 的 accessor(row) 提供排序和默认展示值（缺省读 row[key]），render(row) 仅定制展示。支持骨架屏和空态。 rowSelection 传 true 开启多选，或配置 selectedKeys + onChange（受控）、defaultSelectedKeys、isRowDisabled、getRowLabel、actions。本页全选跳过禁选行。toolbar({ selectedKeys, clearSelection }) 自定义工具栏，actions 的 onClick 接收跨页原始 ID 数组。
 [DataTableFilters](src/components/ui/DataTableControls.tsx): searchable 开启全局搜索，列 filterable 开启文本筛选，columnVisibility 开启列显隐菜单。mode="client" 对原始值先过滤再排序分页，隐藏列仍参与过滤。filters（DataTableFilters）可受控，默认手动模式须提供 onFiltersChange({ search, columns })，由业务重置页码和请求数据。
+[DataTableDensity](src/components/ui/DataTableLayout.tsx): DataTable 配置 stickyHeader + maxHeight 限高固定表头，Column.fixed 取 left 或 right，按可见列实测宽度固定，窄屏保留滚动空间。densitySelector 开启紧凑、标准、宽松三档切换，可用 density（compact/normal/comfortable）与 onDensityChange 受控。renderExpandedRow(row) 按行 ID 展开详情。
 [Pagination](src/components/ui/Pagination.tsx): 分页条（受控 page/pageSize/total + onChange(page,pageSize)）：共 N 条 | 每页 Select | 上一页 [窗口页码] 下一页；切每页条数自动回第 1 页、首页/末页禁用、aria-current=page；文案默认中文可经 labels 覆盖
 [EmptyState](src/components/ui/EmptyState.tsx): 空态占位（图标 + 标题 + 描述 + 动作槽居中纵排）：默认 IconInbox，可注入 icon；列表/表格无数据时用
 [PageHeader](src/components/ui/PageHeader.tsx): 页面头版式（左标题+说明 / 右动作槽两端对齐、窄屏换行）：每个业务页顶部统一骨架

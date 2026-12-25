@@ -44,12 +44,14 @@ const COLUMNS: Column<MenuItem>[] = [
     key: 'name',
     title: '饮品',
     sortable: true,
-    width: 170,
+    fixed: 'left',
+    width: '17%',
     render: (row) => <span className="font-medium text-fg">{row.name}</span>,
   },
   {
     key: 'category',
     title: '分类',
+    fixed: 'left',
     filterable: true,
     sortable: true,
     width: 80,
@@ -82,6 +84,7 @@ const COLUMNS: Column<MenuItem>[] = [
   {
     key: 'stock',
     title: '原料库存',
+    fixed: 'right',
     width: 100,
     render: (row) => <Badge variant={STOCK_VARIANT[row.stock]}>{row.stock}</Badge>,
   },
@@ -152,7 +155,7 @@ export default function DataTableExample() {
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-fg">本地排序与分页</h3>
         <p className="text-xs text-fg-muted">
-          搜索「拿铁」并筛选分类「咖啡」，再点击「本周销售额」排序。隐藏列仍参与筛选，可跨页选择未售罄饮品生成清单。
+          横向滚动查看固定列，纵向滚动时表头保留在顶部。切换密度或展开饮品查看销售明细。窄屏会减少固定列。
         </p>
         <DataTable
           mode="client"
@@ -161,7 +164,19 @@ export default function DataTableExample() {
           columns={COLUMNS}
           data={MENU_ITEMS}
           rowKey={(row) => row.id}
-          minWidth={710}
+          minWidth={920}
+          maxHeight={168}
+          stickyHeader
+          densitySelector
+          renderExpandedRow={(row) => (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <strong className="font-medium text-fg">{row.name}</strong>
+              <span className="text-fg-muted">
+                本周销售额 ¥{row.price * row.sold}（¥{row.price} × {row.sold} 杯）
+              </span>
+              <Badge variant={STOCK_VARIANT[row.stock]}>{row.stock}</Badge>
+            </div>
+          )}
           rowSelection={{
             getRowLabel: (row) => '选择' + row.name,
             isRowDisabled: (row) => row.stock === '售罄',

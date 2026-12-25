@@ -10,9 +10,9 @@ import {
   rowSortingFeature,
   useTable,
 } from '@tanstack/react-table'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useId, useState, type ReactNode } from 'react'
 import {
-  Table,
+  TableFrame,
   TableBody,
   TableCell,
   TableHead,
@@ -20,6 +20,8 @@ import {
   TableRow,
   type TableSort,
 } from './Table'
+import { IconChevronRight } from '../../icons'
+import { useTableLayout, type LayoutProps } from './DataTableLayout'
 import { Pagination } from './Pagination'
 import { Button } from './Button'
 import { Checkbox } from './Checkbox'
@@ -32,6 +34,8 @@ export interface Column<T> {
   /** 表头文案 */
   title: string
   width?: number | string
+  /** 在可见列中按侧分组，按实测宽度固定。 */
+  fixed?: 'left' | 'right'
   align?: 'left' | 'center' | 'right'
   /** 该列可排序（默认模式需同时传 sort + onSortChange 才生效） */
   sortable?: boolean
@@ -71,7 +75,7 @@ export interface DataTableToolbarContext {
   clearSelection: () => void
 }
 
-interface SharedProps<T> extends FilterProps<T> {
+interface SharedProps<T> extends FilterProps<T>, LayoutProps<T> {
   data: T[]
   /** 行唯一键 */
   rowKey: (row: T) => RowKey
@@ -307,7 +311,20 @@ function TableView<T>(props: ResolvedProps<T> & {
   conditions: FilterState
 }) {
   const { rows, conditions } = props
-  const { visible: columns, menu } = useVisibleColumns(props)
+  const { visible, menu } = useVisibleColumns(props)
+  const layout = useTableLayout(visible, !!props.rowSelection, props)
+  const { columns, selector, span, prefix, cellStyle } = layout
+  const [expanded, setExpanded] = useState(() => new Set<string>())
+  const tableId = useId()
+  const expandIndex = Number(!!props.rowSelection)
+  function toggleDetail(id: string) {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
   const selection = useRowSelection(props.rowSelection, rows)
   const { options, selected, pageKeys, pageChecked, toggle, clearSelection } = selection
   const actions = options?.actions ?? []
@@ -325,10 +342,11 @@ function TableView<T>(props: ResolvedProps<T> & {
   } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
-      {(conditions.controls || menu || toolbar != null || actions.length > 0) && (
+      {(conditions.controls || menu || selector || toolbar != null || actions.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           {conditions.controls}
           {menu}
+          {selector}
           {toolbar}
           {actions.map((action) => (
             <Button
@@ -343,11 +361,18 @@ function TableView<T>(props: ResolvedProps<T> & {
           ))}
         </div>
       )}
-      <Table sort={sort} onSortChange={onSortChange} style={{ minWidth }}>
+      <TableFrame
+        ref={layout.ref}
+        onFocusCapture={layout.revealFocus}
+        viewportStyle={layout.viewportStyle}
+        sort={sort}
+        onSortChange={onSortChange}
+        style={{ minWidth }}
+      >
         <TableHeader>
           <TableRow>
             {props.rowSelection && (
-              <TableHead style={{ width: 40 }}>
+              <TableHead style={{ ...cellStyle(0, true), width: 40 }}>
                 <Checkbox
                   aria-label="全选本页可选行"
                   checked={pageChecked}
@@ -356,11 +381,20 @@ function TableView<T>(props: ResolvedProps<T> & {
                 />
               </TableHead>
             )}
-            {columns.map((column) => (
+            {props.renderExpandedRow && (
+              <TableHead style={{ ...cellStyle(expandIndex, true), width: 48 }}>
+                <span className="sr-only">详情</span>
+              </TableHead>
+            )}
+            {columns.map((column, index) => (
               <TableHead
                 key={column.key}
                 sortKey={column.sortable ? column.key : undefined}
-                style={{ width: column.width, textAlign: column.align ?? 'left' }}
+                style={{
+                  ...cellStyle(prefix + index, true),
+                  width: column.width,
+                  textAlign: column.align ?? 'left',
+                }}
               >
                 {column.title}
               </TableHead>
@@ -371,9 +405,10 @@ function TableView<T>(props: ResolvedProps<T> & {
           {loading &&
             Array.from({ length: SKELETON_ROWS }).map((_, index) => (
               <TableRow key={`skeleton-${index}`}>
-                {props.rowSelection && <TableCell />}
-                {columns.map((column) => (
-                  <TableCell key={column.key}>
+                {props.rowSelection && <TableCell style={cellStyle(0)} />}
+                {props.renderExpandedRow && <TableCell style={cellStyle(expandIndex)} />}
+                {columns.map((column, index) => (
+                  <TableCell key={column.key} style={cellStyle(prefix + index)}>
                     <span className="block h-4 w-full max-w-24 animate-pulse rounded-sm bg-surface-hover" />
                   </TableCell>
                 ))}
@@ -382,40 +417,72 @@ function TableView<T>(props: ResolvedProps<T> & {
 
           {!loading && rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={columns.length + (props.rowSelection ? 1 : 0)}>
+              <TableCell colSpan={span}>
                 <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
               </TableCell>
             </TableRow>
           )}
 
           {!loading &&
-            rows.map((row) => (
-              <TableRow key={row.id}>
-                {props.rowSelection && (
-                  <TableCell>
-                    <Checkbox
-                      aria-label={options?.getRowLabel?.(row.original.item) ?? '选择行 ' + row.original.key}
-                      checked={selected.has(row.original.key)}
-                      disabled={!pageKeys.has(row.original.key)}
-                      onCheckedChange={(checked) => toggle([row.original.key], checked === true)}
-                    />
-                  </TableCell>
-                )}
-                {columns.map((column) => (
-                  <TableCell
-                    key={column.key}
-                    style={{ textAlign: column.align ?? 'left' }}
-                    className={column.align === 'right' ? 'tabular-nums' : undefined}
-                  >
-                    {column.render
-                      ? column.render(row.original.item)
-                      : String(row.getValue(columnId(column.key)) ?? '')}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+            rows.map((row, rowIndex) => {
+              const open = expanded.has(row.id)
+              const detailId = tableId + '-detail-' + rowIndex
+              return (
+                <Fragment key={row.id}>
+                  <TableRow>
+                    {props.rowSelection && (
+                      <TableCell style={cellStyle(0)}>
+                        <Checkbox
+                          aria-label={options?.getRowLabel?.(row.original.item) ?? '选择行 ' + row.original.key}
+                          checked={selected.has(row.original.key)}
+                          disabled={!pageKeys.has(row.original.key)}
+                          onCheckedChange={(checked) => toggle([row.original.key], checked === true)}
+                        />
+                      </TableCell>
+                    )}
+                    {props.renderExpandedRow && (
+                      <TableCell style={cellStyle(expandIndex)}>
+                        <button
+                          type="button"
+                          className="flex size-6 items-center justify-center rounded-sm text-fg-muted hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                          aria-label={'行 ' + row.original.key + ' 的详情'}
+                          aria-expanded={open}
+                          aria-controls={open ? detailId : undefined}
+                          onClick={() => toggleDetail(row.id)}
+                        >
+                          <IconChevronRight className={open ? 'rotate-90' : undefined} />
+                        </button>
+                      </TableCell>
+                    )}
+                    {columns.map((column, index) => (
+                      <TableCell
+                        key={column.key}
+                        style={{ ...cellStyle(prefix + index), textAlign: column.align ?? 'left' }}
+                        className={column.align === 'right' ? 'tabular-nums' : undefined}
+                      >
+                        {column.render
+                          ? column.render(row.original.item)
+                          : String(row.getValue(columnId(column.key)) ?? '')}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {open && props.renderExpandedRow && (
+                    <TableRow id={detailId}>
+                      <TableCell colSpan={span} style={{ padding: 0 }}>
+                        <div
+                          className="sticky left-0 bg-surface-hover px-3 py-3"
+                          style={{ width: layout.width || undefined }}
+                        >
+                          {props.renderExpandedRow(row.original.item)}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
+              )
+            })}
         </TableBody>
-      </Table>
+      </TableFrame>
 
       {pagination && (
         <Pagination

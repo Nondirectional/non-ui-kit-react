@@ -1,5 +1,5 @@
 import { createContext, forwardRef, useContext } from 'react'
-import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
+import type { CSSProperties, HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { IconChevronDown } from '../../icons'
 import { cn } from '../../cn'
 
@@ -29,22 +29,24 @@ interface TableProps extends HTMLAttributes<HTMLTableElement> {
  * 散装 <table> 的公共形态）。排序只做受控状态交互——数据重排由消费方
  * 依据 sort 完成，组件不持有数据。
  *
- * 外层自带 overflow-x-auto 横向滚动容器（小屏宽表刚需）。注意该容器同时是
- * 纵向 sticky 的滚动祖先：需要限高滚动 + sticky 表头时在外层再包限高容器
- * 并给 th/td 追加 sticky 类（如 sticky top-0 z-10 bg-surface），组件不内置。
+ * 外层自带横向滚动容器。DataTable 通过内部 TableFrame 复用同一个滚动祖先。
  */
-export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
-  { sort, onSortChange, className, ...rest },
-  ref,
-) {
-  return (
-    <div className="w-full overflow-x-auto">
-      <TableContext.Provider value={{ sort, onSortChange }}>
-        <table ref={ref} className={cn('w-full border-collapse text-sm', className)} {...rest} />
-      </TableContext.Provider>
-    </div>
-  )
+export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(props, ref) {
+  return <TableFrame {...props} ref={ref} />
 })
+
+/** 仅供组装组件使用，不从包入口导出。 */
+export const TableFrame = forwardRef<HTMLTableElement, TableProps & { viewportStyle?: CSSProperties }>(
+  function TableFrame({ sort, onSortChange, className, viewportStyle, ...rest }, ref) {
+    return (
+      <div className="w-full overflow-x-auto" style={viewportStyle}>
+        <TableContext.Provider value={{ sort, onSortChange }}>
+          <table ref={ref} className={cn('w-full border-collapse text-sm', className)} {...rest} />
+        </TableContext.Provider>
+      </div>
+    )
+  },
+)
 
 export const TableHeader = forwardRef<
   HTMLTableSectionElement,
