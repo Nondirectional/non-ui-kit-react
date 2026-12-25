@@ -1,3 +1,4 @@
+import { rowPaginationFeature, rowSortingFeature, useTable } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import {
   Table,
@@ -53,6 +54,42 @@ export interface DataTableProps<T> {
 }
 
 const SKELETON_ROWS = 5
+// 引擎要求非空 ID，公开的 key 可以是任意字符串。
+const columnId = (key: string) => 'column:' + key
+const features = { rowSortingFeature, rowPaginationFeature }
+
+// 只注册状态特性，不加载本地排序或分页行模型。交互由 TableHead 和 Pagination 上报。
+function useControlledRows<T>({ columns, data, rowKey, sort, pagination, loading }: DataTableProps<T>) {
+  const definitions = columns.map(({ key, sortable }) => ({
+    id: columnId(key),
+    enableSorting: !!sortable,
+    // 保留带点的字面量键，避免 accessorKey 将它解释成嵌套路径。
+    accessorFn: ({ item }: { item: T }) => (item as Record<string, unknown>)[key],
+  }))
+  // v9 要求对象行。每次渲染重新包装，兼容基本类型和复用数组引用的调用方。
+  const rows = loading ? [] : data.map((item) => {
+    const key = rowKey(item)
+    return { item, id: typeof key + ':' + key }
+  })
+
+  const table = useTable({
+    features,
+    columns: definitions,
+    data: rows,
+    getRowId: (row) => row.id,
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: pagination?.total ?? data.length,
+    state: {
+      sorting: sort ? [{ id: columnId(sort.key), desc: sort.direction === 'desc' }] : [],
+      pagination: {
+        pageIndex: (pagination?.page ?? 1) - 1,
+        pageSize: pagination?.pageSize ?? Math.max(1, data.length),
+      },
+    },
+  }, () => null)
+  return table.getRowModel().rows
+}
 
 /**
  * 数据表格组装件：泛型列配置 + 骨架屏 loading + 空态 + 受控排序 + 分页，
@@ -60,20 +97,20 @@ const SKELETON_ROWS = 5
  * 与分页取数均由消费方依据 sort / onSortChange / pagination.onChange 完成。
  * 纯展示组件，颜色全走语义 token，明暗免分支。
  */
-export function DataTable<T>({
-  columns,
-  data,
-  rowKey,
-  loading = false,
-  pagination,
-  sort,
-  onSortChange,
-  emptyTitle = '暂无数据',
-  emptyDescription,
-  emptyAction,
-  minWidth,
-  className,
-}: DataTableProps<T>) {
+export function DataTable<T>(props: DataTableProps<T>) {
+  const rows = useControlledRows(props)
+  const {
+    columns,
+    loading = false,
+    pagination,
+    sort,
+    onSortChange,
+    emptyTitle = '暂无数据',
+    emptyDescription,
+    emptyAction,
+    minWidth,
+    className,
+  } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
       <Table sort={sort} onSortChange={onSortChange} style={{ minWidth }}>
@@ -102,7 +139,7 @@ export function DataTable<T>({
               </TableRow>
             ))}
 
-          {!loading && data.length === 0 && (
+          {!loading && rows.length === 0 && (
             <TableRow>
               <TableCell colSpan={columns.length}>
                 <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
@@ -111,8 +148,8 @@ export function DataTable<T>({
           )}
 
           {!loading &&
-            data.map((row) => (
-              <TableRow key={rowKey(row)}>
+            rows.map((row) => (
+              <TableRow key={row.id}>
                 {columns.map((column) => (
                   <TableCell
                     key={column.key}
@@ -120,8 +157,8 @@ export function DataTable<T>({
                     className={column.align === 'right' ? 'tabular-nums' : undefined}
                   >
                     {column.render
-                      ? column.render(row)
-                      : String((row as Record<string, unknown>)[column.key] ?? '')}
+                      ? column.render(row.original.item)
+                      : String(row.getValue(columnId(column.key)) ?? '')}
                   </TableCell>
                 ))}
               </TableRow>

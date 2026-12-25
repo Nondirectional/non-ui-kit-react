@@ -36,7 +36,7 @@
 
 ### 数据视图（0.3.0 起，列表页刚需件：建在 Table/Badge 之上的组装层）
 
-[DataTable](src/components/ui/DataTable.tsx): 泛型数据表格组装件（Column<T> 列配置含 key/title/width/align/sortable/render）：骨架屏 loading + 空态 + 受控排序 + 分页，建在 Table/Pagination/EmptyState 之上；只组装不持有数据，排序重排/分页取数由消费方依据 sort/pagination.onChange 完成
+[DataTable](src/components/ui/DataTable.tsx): 泛型数据表格组装件（Column<T> 列配置含 key/title/width/align/sortable/render）：骨架屏 loading + 空态 + 受控排序 + 分页，建在 Table/Pagination/EmptyState 之上；内部使用 TanStack Table v9 手动模式，按传入顺序展示当前页，排序重排/分页取数由消费方依据 sort/pagination.onChange 完成
 [Pagination](src/components/ui/Pagination.tsx): 分页条（受控 page/pageSize/total + onChange(page,pageSize)）：共 N 条 | 每页 Select | 上一页 [窗口页码] 下一页；切每页条数自动回第 1 页、首页/末页禁用、aria-current=page；文案默认中文可经 labels 覆盖
 [EmptyState](src/components/ui/EmptyState.tsx): 空态占位（图标 + 标题 + 描述 + 动作槽居中纵排）：默认 IconInbox，可注入 icon；列表/表格无数据时用
 [PageHeader](src/components/ui/PageHeader.tsx): 页面头版式（左标题+说明 / 右动作槽两端对齐、窄屏换行）：每个业务页顶部统一骨架

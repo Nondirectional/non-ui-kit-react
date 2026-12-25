@@ -109,7 +109,7 @@ export default function DataTableExample() {
 
   return (
     <div className="w-full space-y-3">
-      <p className="text-xs text-fg-muted">点击表头排序，底部分页可切换页码与每页条数。</p>
+      <p className="text-xs text-fg-muted">本例由页面排序并切分数据，DataTable 仅展示当前页。点击表头排序，底部可切换页码与每页条数。</p>
       <DataTable
         columns={COLUMNS}
         data={visibleRows}

@@ -55,3 +55,91 @@ describe('DataTable 渲染', () => {
     expect(onChange).toHaveBeenCalledWith(2, 20)
   })
 })
+
+describe('DataTable 受控模式', () => {
+  const data = [
+    { id: 1, name: '梨', amount: 1 },
+    { id: 2, name: '苹果', amount: 2 },
+  ]
+  const props = {
+    data,
+    columns: [{ ...columns[0], sortable: true, width: '25%' }, columns[2]],
+    rowKey: (row: Row) => row.id,
+  }
+
+  it('第 2 页按传入顺序展示，排序和翻页各自只通知一次', () => {
+    const onSortChange = vi.fn()
+    const onChange = vi.fn()
+    const controlled = {
+      ...props,
+      onSortChange,
+      pagination: { page: 2, pageSize: 2, total: 6, onChange },
+    }
+    const { rerender } = render(<DataTable {...controlled} sort={null} />)
+    const click = () => fireEvent.click(screen.getByRole('button', { name: 'ID' }))
+    click()
+    expect(onSortChange.mock.calls).toEqual([[{ key: 'id', direction: 'desc' }]])
+    rerender(<DataTable {...controlled} sort={{ key: 'id', direction: 'desc' }} />)
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['1', '1.00', '2', '2.00'])
+    const head = screen.getByRole('columnheader', { name: 'ID' })
+    expect(head).toHaveAttribute('aria-sort', 'descending')
+    click()
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: 'id', direction: 'asc' })
+    rerender(<DataTable {...controlled} sort={{ key: 'id', direction: 'asc' }} />)
+    expect(head).toHaveAttribute('aria-sort', 'ascending')
+    click()
+    expect(onSortChange).toHaveBeenLastCalledWith({ key: 'id', direction: 'desc' })
+    fireEvent.click(screen.getByRole('button', { name: '下一页' }))
+    expect(onChange.mock.calls).toEqual([[3, 2]])
+    expect(onSortChange).toHaveBeenCalledTimes(3)
+  })
+
+  it('未传 sort 保留静态表头、宽度、对齐和横滚', () => {
+    render(<DataTable {...props} minWidth="40rem" onSortChange={vi.fn()} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByRole('table')).toHaveStyle({ minWidth: '40rem' })
+    expect(screen.getByRole('table').parentElement).toHaveClass('overflow-x-auto')
+    expect(screen.getByText('ID')).toHaveStyle({ width: '25%' })
+    expect(screen.getByText('1.00')).toHaveStyle({ textAlign: 'right' })
+  })
+
+  it('数字和字符串 ID 不冲突，换序保留行，切换 rowKey 后刷新身份', () => {
+    const values = [1, '1']
+    const columns: Column<string | number>[] = [
+      { key: '', title: '类型', render: (value) => typeof value },
+    ]
+    const rowKey = (value: string | number) => value
+    const { rerender } = render(<DataTable data={values} columns={columns} rowKey={rowKey} />)
+    const original = screen.getByText('number')
+    const reversed = [...values].reverse()
+    rerender(<DataTable data={reversed} columns={columns} rowKey={rowKey} />)
+    expect(screen.getByText('number')).toBe(original)
+    rerender(<DataTable data={reversed} columns={columns} rowKey={(v) => typeof v} />)
+    expect(screen.getByText('number')).not.toBe(original)
+  })
+
+  it('按字面量读取带点和空字符串列名，加载中不访问旧行', () => {
+    const props = {
+      data: [{ 'a.b': '字面值', '': '空键' }],
+      columns: [{ key: 'a.b', title: '路径' }, { key: '', title: '其他' }],
+      rowKey: vi.fn(() => 1),
+    }
+    const { rerender } = render(<DataTable {...props} loading />)
+    expect(props.rowKey).not.toHaveBeenCalled()
+    rerender(<DataTable {...props} />)
+    expect(screen.getByText('字面值')).toBeInTheDocument()
+    expect(screen.getByText('空键')).toBeInTheDocument()
+    props.data[0]['a.b'] = '新值'
+    rerender(<DataTable {...props} />)
+    expect(screen.getByText('新值')).toBeInTheDocument()
+  })
+
+  it('复用 columns 数组追加列时同步更新表头与单元格', () => {
+    const current = [columns[0]]
+    const { rerender } = render(<DataTable {...props} columns={current} />)
+    current.push(columns[1])
+    rerender(<DataTable {...props} columns={current} />)
+    expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '梨' })).toBeInTheDocument()
+  })
+})

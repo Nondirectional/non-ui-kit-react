@@ -1,0 +1,12 @@
+{
+  "name": "12-25-datatable-p0-core",
+  "title": "P0 · 接入 v9 与受控兼容",
+  "status": "in_progress",
+  "created_at": "2026-12-25",
+  "completed_at": null,
+  "branch": "master",
+  "parent": "12-25-datatable-tanstack",
+  "notes": "",
+  "tier": "large",
+  "tier_base": "large"
+}
