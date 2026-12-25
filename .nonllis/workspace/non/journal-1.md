@@ -415,3 +415,22 @@
 - 复核　independent review (/root/parent_accept): 独立只读评审通过，确认 P0 兼容体积、P1 组合、P2 行模型及虚拟编辑、八批验收与归档路径一致，无阻塞项。
 - 记录　父任务仅归档验收材料，无新组件契约。DataTable 独立入口全程 gzip 增加 54198 字节，基础 Table 增加 39 字节且无 TanStack 模块。
 - 待办　Firefox 和 Safari 未验证。
+
+
+## Session 19: FileUpload 上传组件（参考 react-dropzone）
+<!-- nonllis:session 19 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-file-upload · **Branch**: `master`
+- 摘要　新增零依赖 FileUpload 上传组件（选择/拖拽、校验拒绝、受控/非受控与文档测试规范），独立评审 PASS 后合入 master。
+- 提交　`1a0b60378262edf79405d94affae8b2ca1f12bb1` feat(upload): add accessible FileUpload component
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 通过：54 文件 / 638 项（FileUpload 32 项，含 src/test/llms.test.ts 双向索引锁）
+- 验证　pnpm -C docs build 通过，生成 FileUploadExample 产物
+- 验证　Chromium headless（隔离端口 4189 + 临时 profile，CDP）验证通过：320px scrollWidth 305<=320、超长拒绝名 overflowWrap anywhere 无溢出、深色 --bg #0a0b0d、键盘 Enter 触发 input.click=1、DOM.setFileInputFiles 1 接受 2 拒绝且 input.value 重置、Input.dispatchDragEvent 文件 dropEffect=copy 且 drop 展示拒绝原因、纯文本 dragover 未阻止、运行时异常 0
+- 验证　git diff --check 通过；两份 frozen lockfile 未变；主检出 4 处用户改动未触碰
+- 复核　independent review (独立只读 reviewer runId del_32ggqf_67eg / session 01a2ad88-8721-725d-bfb9-cf3b18c582c4（最终状态 PASS；首轮 del_32bxu8_mqec / session 01a2ad85-4e7c-7497-a3aa-fe24f126bcee PASS）): 最终独立只读评审 del_32ggqf_67eg（session 01a2ad88-8721-725d-bfb9-cf3b18c582c4）对完整范围验收 PASS：产品 7 文件（FileUpload.tsx、FileUpload.test.tsx、src/index.ts、docs/src/examples/FileUploadExample.tsx、docs/src/components.ts、README.md、llms.txt）以及 .nonllis/spec/file-upload.md、spec/index.md、PRD/design 任务元数据与实现一致；无严重或一般问题，4 项建议级 NIT 不影响通过。逐项核验状态契约、仅文件拖放拦截与 reject 态 dropEffect=copy、accept/复合后缀/大小数量/自定义校验、a11y 与语义 token/明暗、320px 换行、文档与 llms.test.ts 双向索引锁，全部通过；主检出不变量保持。首轮独立只读评审 del_32bxu8_mqec 亦为 PASS。
+- 记录　Q1A 零新增依赖自研、Q2A 仅公开 FileUpload 与类型、Q3A 受控 value/defaultValue/onChange + onDrop(accepted, rejections)
+- 记录　两轮独立只读评审：首轮 del_32bxu8_mqec / session 01a2ad85-4e7c-7497-a3aa-fe24f126bcee PASS，终轮最终状态 del_32ggqf_67eg / session 01a2ad88-8721-725d-bfb9-cf3b18c582c4 PASS；均 0 blocker/major/minor、4 项 NIT 非阻断
+- 记录　边界修正：仅文件拖放 preventDefault 并加强 hasDragFiles 与多实例卸载；reject 态 dropEffect 保持 copy 以支持 drop 后校验与部分接受；accept 扩展名 endsWith 兼容 .tar.gz；移除 public name 并说明以 File[] 构造 FormData；320px 长文本 wrap-anywhere；PRD/design 同步 multiple=false 首个合法文件替换
+- 记录　按 nonllis-check spec 沉淀 .nonllis/spec/file-upload.md 并登记 .nonllis/spec/index.md，同步任务 PRD/design
+- 记录　未验证边界：真实系统文件对话框、系统 OS 拖拽与 Firefox/Safari；CDP 为浏览器内合成拖放
