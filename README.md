@@ -299,7 +299,7 @@ export default defineConfig({
 | `DateTimePicker` | 月历 + 时/分输入行，value `'yyyy-MM-ddTHH:mm'`，缺省时刻 09:00 |
 | `Tooltip` / `TooltipProvider` | Radix Tooltip 封装（反色气泡 `bg-fg text-bg`，z-[70]） |
 | `ConfirmProvider` / `useConfirm` | 全局确认弹窗，`await confirm({ title, danger? }) → boolean` |
-| `ToastProvider` / `useToast` | 顶部消息堆叠，支持操作按钮和异步结果反馈（z-[60]） |
+| `ToastProvider` / `useToast` | 六种位置的消息堆叠，支持横滑关闭、操作按钮和异步结果反馈（z-[60]） |
 | `Dot` | 8px 状态圆点徽标（`inline-block`，带 sr-only 标签） |
 | `Card` / `CardHeader` … | 面板容器套件：KPI 卡与面板统一皮肤，`variant="highlight"` accent 左边框强调 |
 | `Tabs` / `TabsList` … | Radix Tabs 薄封装（受控 `value`，分段控件形态，图表粒度切换） |
@@ -316,6 +316,17 @@ export default defineConfig({
 缺失时 Tooltip 直接抛错（Radix 要求）。
 
 ### Toast 消息
+
+```tsx
+<ToastProvider position="bottom-right" swipeToDismiss>
+  <App />
+</ToastProvider>
+```
+
+`position`（`ToastPosition`）默认 `top-center`，还可选 `top-left`、`top-right`、
+`bottom-left`、`bottom-center` 和 `bottom-right`。底部消息向上展开，切换位置保留现有消息和剩余时间。
+默认可用鼠标或触屏向左、向右滑动关闭，短拖后松手会回弹，纵向仍可滚动。
+设置 `swipeToDismiss={false}` 可禁用横滑，点击关闭和键盘操作仍然可用。
 
 在 `ToastProvider` 内调用 `const toast = useToast()`。`success`、`info`、`warning` 和
 `error` 都接受消息文本及可选的 `ToastOptions`。默认显示 3500 毫秒，`duration: Infinity`

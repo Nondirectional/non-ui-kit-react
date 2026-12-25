@@ -1,4 +1,43 @@
-import { Button, ToastProvider, useToast } from '@non/ui'
+import { useState } from 'react'
+import { Button, Switch, ToastProvider, useToast, type ToastPosition } from '@non/ui'
+
+const positions = [
+  ['top-left', '左上'],
+  ['top-center', '顶部居中'],
+  ['top-right', '右上'],
+  ['bottom-left', '左下'],
+  ['bottom-center', '底部居中'],
+  ['bottom-right', '右下'],
+] as const
+
+function PositionPreview({
+  position,
+  onChange,
+}: {
+  position: ToastPosition
+  onChange: (value: ToastPosition) => void
+}) {
+  const toast = useToast()
+  return (
+    <div role="group" aria-label="消息位置" className="mt-3 grid grid-cols-3 gap-2">
+      {positions.map(([value, label]) => (
+        <Button
+          key={value}
+          type="button"
+          size="sm"
+          aria-pressed={position === value}
+          variant={position === value ? 'primary' : 'secondary'}
+          onClick={() => {
+            onChange(value)
+            toast.info(label + ' · 位置预览', { duration: 6000 })
+          }}
+        >
+          {label}
+        </Button>
+      ))}
+    </div>
+  )
+}
 
 function ToastDemo() {
   const toast = useToast()
@@ -81,9 +120,26 @@ function ToastDemo() {
 }
 
 export default function ToastProviderExample() {
+  const [position, setPosition] = useState<ToastPosition>('top-center')
+  const [swipe, setSwipe] = useState(true)
   return (
-    <ToastProvider>
-      <ToastDemo />
+    <ToastProvider position={position} swipeToDismiss={swipe}>
+      <div className="w-full">
+        <div className="mb-3 w-full rounded-xl border border-border bg-bg p-4">
+          <div className="flex items-center justify-between gap-2 text-sm text-fg">
+            <span className="font-medium">消息位置</span>
+            <label className="flex items-center gap-2 text-xs">
+              滑动关闭
+              <Switch aria-label="滑动关闭" checked={swipe} onCheckedChange={setSwipe} />
+            </label>
+          </div>
+          <p className="mt-1 text-xs text-fg-muted">
+            {swipe ? '选择位置预览，向左或向右拖动消息即可关闭。' : '选择位置预览，点击消息即可关闭。'}
+          </p>
+          <PositionPreview position={position} onChange={setPosition} />
+        </div>
+        <ToastDemo />
+      </div>
     </ToastProvider>
   )
 }

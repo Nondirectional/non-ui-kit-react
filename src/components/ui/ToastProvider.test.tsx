@@ -277,3 +277,141 @@ describe('Toast 交互', () => {
     expect(screen.queryByText('后台完成')).toBeNull()
   })
 })
+
+describe('Toast 位置与滑动', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const pointer = {
+    pointerId: 7,
+    isPrimary: true,
+    pointerType: 'touch',
+    button: 0,
+    clientX: 100,
+    clientY: 50,
+  }
+
+  it('切换六个位置时保留消息、默认位置和剩余时间', () => {
+    const view = renderProbe()
+    fireEvent.click(screen.getByText('fire-success'))
+    const card = screen.getByRole('status')
+    const stack = screen.getByRole('region', { name: '消息通知' })
+    expect(stack).toHaveAttribute('data-position', 'top-center')
+    for (const position of [
+      'bottom-left',
+      'bottom-center',
+      'bottom-right',
+      'top-left',
+      'top-center',
+      'top-right',
+    ] as const) {
+      advance(500)
+      view.rerender(
+        <ToastProvider position={position}>
+          <Probe />
+        </ToastProvider>,
+      )
+      expect(stack).toHaveAttribute('data-position', position)
+      expect(screen.getByRole('status')).toBe(card)
+    }
+    advance(500)
+    expect(card).not.toBeInTheDocument()
+  })
+
+  it.each([-45, 45])('横滑 %i px 关闭目标，保留其他消息', (dx) => {
+    const { api } = setup()
+    act(() => {
+      api.warning('保留')
+      api.info('滑走')
+    })
+    const card = screen.getByRole('status')
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerMove(card, { ...pointer, clientX: 100 + dx })
+    expect(card.style.transform).toBe('translateX(' + dx + 'px)')
+    fireEvent.pointerUp(card, { ...pointer, clientX: 100 + dx })
+    expect(card).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('保留')
+  })
+
+  it.each([32, 100])('相同的 16px 位移只在快速甩动时关闭，耗时 %i ms', (elapsed) => {
+    const { api } = setup()
+    act(() => api.info('速度'))
+    const card = screen.getByRole('status')
+    const down = new PointerEvent('pointerdown', { ...pointer, bubbles: true })
+    const up = new PointerEvent('pointerup', { ...pointer, bubbles: true, clientX: 116 })
+    Object.defineProperty(up, 'timeStamp', { value: down.timeStamp + elapsed })
+    fireEvent(card, down)
+    fireEvent(card, up)
+    expect(card.isConnected).toBe(elapsed === 100)
+  })
+
+  it('短拖暂停后续计时，忽略合成点击', () => {
+    const { api } = setup()
+    act(() => api.info('短拖', { duration: 1000 }))
+    const card = screen.getByRole('status')
+    advance(400)
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerMove(card, { ...pointer, clientX: 110 })
+    advance(3000)
+    fireEvent.pointerUp(card, { ...pointer, clientX: 110 })
+    fireEvent.click(card)
+    expect(card.style.transform).toBe('')
+    advance(599)
+    expect(card).toBeInTheDocument()
+    advance(1)
+    expect(card).not.toBeInTheDocument()
+  })
+
+  it.each(['pointercancel', 'lostpointercapture', 'vertical'])('%s 取消拖动，轻点仍能关闭', (mode) => {
+    const { api } = setup()
+    act(() => api.info('保留'))
+    const card = screen.getByRole('status')
+    const moved = { ...pointer, clientX: 170, clientY: mode === 'vertical' ? 160 : 50 }
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerMove(card, moved)
+    if (mode === 'vertical') fireEvent.pointerUp(card, moved)
+    else if (mode === 'pointercancel') fireEvent.pointerCancel(card, moved)
+    else fireEvent.lostPointerCapture(card, moved)
+    fireEvent.click(card)
+    expect(card).toBeInTheDocument()
+    expect(card.style.transform).toBe('')
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerUp(card, pointer)
+    fireEvent.click(card)
+    expect(card).not.toBeInTheDocument()
+  })
+
+  it('禁用滑动时不跟手且拖动不关闭，按钮仍可用', () => {
+    render(
+      <ToastProvider swipeToDismiss={false}>
+        <Probe />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByText('fire-success'))
+    const card = screen.getByRole('status')
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerMove(card, { ...pointer, clientX: 220 })
+    expect(card.style.transform).toBe('')
+    fireEvent.pointerUp(card, { ...pointer, clientX: 220 })
+    fireEvent.click(card)
+    expect(card).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('关闭消息'))
+    expect(card).not.toBeInTheDocument()
+  })
+
+  it('滑走等待中的任务，完成后不再弹出', async () => {
+    const { api } = setup()
+    act(() => {
+      void api.promise(Promise.resolve(), messages)
+    })
+    const card = screen.getByRole('status')
+    fireEvent.pointerDown(card, pointer)
+    fireEvent.pointerUp(card, { ...pointer, clientX: 30 })
+    await act(async () => {})
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+})

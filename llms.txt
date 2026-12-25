@@ -77,7 +77,7 @@
 ### 全局 Provider（挂应用根部）
 
 [ConfirmProvider](src/components/ui/ConfirmProvider.tsx): 全局确认弹窗；useConfirm() 返回 await confirm({ title, danger? }) → boolean
-[ToastProvider](src/components/ui/ToastProvider.tsx): useToast() 提供 error/success/info/warning 和 promise 原位更新。ToastOptions 支持 description、action 和 duration，默认 3.5 秒，展开或页面隐藏时暂停。
+[ToastProvider](src/components/ui/ToastProvider.tsx): position 支持六种位置（默认 top-center），swipeToDismiss 默认开启左右滑动关闭。useToast() 提供 error/success/info/warning 和 promise 原位更新。ToastOptions 支持 description、action 和 duration，默认 3.5 秒，展开或页面隐藏时暂停。
 
 ## 图标
 
