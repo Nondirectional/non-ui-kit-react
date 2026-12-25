@@ -283,3 +283,19 @@
 - 复核　independent review (/root/position_review): 独立评审通过，已核对 Toast 六位置、双向滑动、计时、导出、测试及文档。
 - 记录　使用同一堆叠切换位置，保留纵向滚动。调整测试主指针及固定时间戳后全量复验通过。
 - 记录　dispatch: worker=0 reviewer=1（约 1 分钟）
+
+
+## Session 11: P0 · 本地排序、分页和类型增强
+<!-- nonllis:session 11 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p0-client · **Branch**: `master`
+- 摘要　DataTable 新增本地排序、计算列与自动分页，保留默认受控模式和可继承的旧接口。
+- 提交　`08f77cd8632acf8527fd71a40e143bb9698fd7bf` feat(data-table): 支持本地排序、计算列与自动分页
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 570 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　360px Chromium 两模式排序、分页、每页条数及横滚通过
+- 验证　git diff --cached --check 通过
+- 复核　independent review (/root/client_final): 最终独立评审通过，核对类型继承修复、模式互斥、本地排序分页、受控兼容、文档和规范。
+- 记录　三次独立评审。首评发现接口继承回归，恢复 DataTableProps 接口并单独导出 DataTableClientProps，补编译测试并全量复验通过。新增契约规范后重复全量验证与最终独立复审。
+- 待办　P1-1 行选择、工具栏和批量操作待批准。
