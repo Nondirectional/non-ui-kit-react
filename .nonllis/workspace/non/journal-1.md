@@ -379,3 +379,20 @@
 - 复核　independent review (/root/model_final): 最终独立只读复审通过，确认多排序、跨度、树形身份、过滤后汇总、分页与新增契约一致。
 - 记录　树形按顶层行分页，客户端分组按顶层组分页，聚合基于筛选后原始叶行。
 - 待办　P2-3 待批准，Safari 与 Firefox 未验证。
+
+
+## Session 17: P2 · 虚拟滚动与单元格编辑
+<!-- nonllis:session 17 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p2-scale · **Branch**: `master`
+- 摘要　DataTable 接入 TanStack Virtual 动态测高，支持单元格草稿、校验、异步重试与焦点恢复，补齐一万行示例和性能基线。
+- 提交　`9c2f7b4654fb615d1dcf0d58555ce91bf4ca2d2b` feat(data-table): virtualize dynamic rows and support editable cells
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 606 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　git diff --check 通过
+- 验证　Chromium 320–1440px 滚至末行、测高、离屏恢复、错误重试、焦点及旧功能回归通过
+- 验证　一万行 360px 视口挂载 10000→13，首次布局三次中位数 1242→21ms，体积测量通过
+- 复核　independent review (/root/scale_accept): 最终独立只读复审通过，确认虚拟窗口、动态测量、编辑、焦点、兼容、测试与规范一致。
+- 记录　虚拟化与编辑独立开启，按逻辑行测量 tbody，草稿按行列 ID 保存。同步入口 gzip 增加 16568 字节。
+- 待办　8 个子任务均已完成，父任务待收尾。Safari 与 Firefox 未验证。
