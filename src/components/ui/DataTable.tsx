@@ -17,6 +17,8 @@ import {
   type TableSort,
 } from './Table'
 import { Pagination } from './Pagination'
+import { Button } from './Button'
+import { Checkbox } from './Checkbox'
 import { EmptyState } from './EmptyState'
 
 export interface Column<T> {
@@ -42,11 +44,34 @@ export interface DataTablePagination {
   pageSizeOptions?: number[]
 }
 
+type RowKey = string | number
+
+export interface DataTableRowSelection<T> {
+  /** 传入时由外部持有选择，包含未加载页的 ID。 */
+  selectedKeys?: readonly RowKey[]
+  defaultSelectedKeys?: readonly RowKey[]
+  onChange?: (keys: RowKey[]) => void
+  /** 禁止单行和本页全选切换该行，不改写外部已有选择。 */
+  isRowDisabled?: (row: T) => boolean
+  /** 复选框的无障碍名称，默认包含行 ID。 */
+  getRowLabel?: (row: T) => string
+  /** 批量操作接收全部已选 ID，不自动清空。 */
+  actions?: readonly { label: string; onClick: (keys: RowKey[]) => void }[]
+}
+
+export interface DataTableToolbarContext {
+  selectedKeys: readonly RowKey[]
+  clearSelection: () => void
+}
+
 interface SharedProps<T> {
   columns: Column<T>[]
   data: T[]
   /** 行唯一键 */
-  rowKey: (row: T) => string | number
+  rowKey: (row: T) => RowKey
+  /** 传 true 启用默认多选，或传配置对象。 */
+  rowSelection?: boolean | DataTableRowSelection<T>
+  toolbar?: (context: DataTableToolbarContext) => ReactNode
   /** 加载中显示骨架行 */
   loading?: boolean
   emptyTitle?: string
@@ -118,7 +143,7 @@ function useRows<T>(props: ResolvedProps<T>, client: boolean) {
   // v9 要求对象行。每次渲染重新包装，兼容基本类型和复用数组引用的调用方。
   const rows = loading ? [] : data.map((item) => {
     const key = rowKey(item)
-    return { item, id: typeof key + ':' + key }
+    return { item, key, id: typeof key + ':' + key }
   })
 
   const table = useTable({
@@ -190,8 +215,58 @@ export function DataTable<T>(props: DataTableProps<T> | DataTableClientProps<T>)
   return props.mode === 'client' ? <ClientTable {...props} /> : <TableView {...props} client={false} />
 }
 
+// 使用原始键保存完整选择。当前页模型只决定本页可切换的范围。
+function useRowSelection<T>(
+  config: SharedProps<T>['rowSelection'],
+  rows: ReturnType<typeof useRows<T>>,
+) {
+  const options = typeof config === 'object' ? config : undefined
+  const [internal, setInternal] = useState(() => new Set(options?.defaultSelectedKeys))
+  const selected = options?.selectedKeys === undefined ? internal : new Set(options.selectedKeys)
+  const pageKeys = new Set<RowKey>()
+  if (config) {
+    for (const { original } of rows) {
+      if (!options?.isRowDisabled?.(original.item)) pageKeys.add(original.key)
+    }
+  }
+  let count = 0
+  for (const key of pageKeys) if (selected.has(key)) count++
+
+  function update(next: Set<RowKey>) {
+    if (options?.selectedKeys === undefined) setInternal(next)
+    options?.onChange?.([...next])
+  }
+
+  function toggle(keys: Iterable<RowKey>, checked: boolean) {
+    const next = new Set(selected)
+    for (const key of keys) {
+      if (checked) next.add(key)
+      else next.delete(key)
+    }
+    update(next)
+  }
+
+  const pageChecked: boolean | 'indeterminate' =
+    count === 0 ? false : count === pageKeys.size ? true : 'indeterminate'
+
+  return {
+    options,
+    selected,
+    pageKeys,
+    pageChecked,
+    toggle,
+    clearSelection: () => {
+      if (config && selected.size) update(new Set())
+    },
+  }
+}
+
 function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
   const rows = useRows(props, props.client)
+  const selection = useRowSelection(props.rowSelection, rows)
+  const { options, selected, pageKeys, pageChecked, toggle, clearSelection } = selection
+  const actions = options?.actions ?? []
+  const toolbar = props.toolbar?.({ selectedKeys: props.rowSelection ? [...selected] : [], clearSelection })
   const {
     columns,
     loading = false,
@@ -206,9 +281,35 @@ function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
   } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
+      {(toolbar != null || actions.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {toolbar}
+          {actions.map((action) => (
+            <Button
+              key={action.label}
+              type="button"
+              size="sm"
+              disabled={loading || !selected.size}
+              onClick={() => action.onClick([...selected])}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      )}
       <Table sort={sort} onSortChange={onSortChange} style={{ minWidth }}>
         <TableHeader>
           <TableRow>
+            {props.rowSelection && (
+              <TableHead style={{ width: 40 }}>
+                <Checkbox
+                  aria-label="全选本页可选行"
+                  checked={pageChecked}
+                  disabled={!pageKeys.size}
+                  onCheckedChange={(checked) => toggle(pageKeys, checked === true)}
+                />
+              </TableHead>
+            )}
             {columns.map((column) => (
               <TableHead
                 key={column.key}
@@ -224,6 +325,7 @@ function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
           {loading &&
             Array.from({ length: SKELETON_ROWS }).map((_, index) => (
               <TableRow key={`skeleton-${index}`}>
+                {props.rowSelection && <TableCell />}
                 {columns.map((column) => (
                   <TableCell key={column.key}>
                     <span className="block h-4 w-full max-w-24 animate-pulse rounded-sm bg-surface-hover" />
@@ -234,7 +336,7 @@ function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
 
           {!loading && rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={columns.length}>
+              <TableCell colSpan={columns.length + (props.rowSelection ? 1 : 0)}>
                 <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
               </TableCell>
             </TableRow>
@@ -243,6 +345,16 @@ function TableView<T>(props: ResolvedProps<T> & { client: boolean }) {
           {!loading &&
             rows.map((row) => (
               <TableRow key={row.id}>
+                {props.rowSelection && (
+                  <TableCell>
+                    <Checkbox
+                      aria-label={options?.getRowLabel?.(row.original.item) ?? '选择行 ' + row.original.key}
+                      checked={selected.has(row.original.key)}
+                      disabled={!pageKeys.has(row.original.key)}
+                      onCheckedChange={(checked) => toggle([row.original.key], checked === true)}
+                    />
+                  </TableCell>
+                )}
                 {columns.map((column) => (
                   <TableCell
                     key={column.key}

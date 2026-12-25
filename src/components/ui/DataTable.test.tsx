@@ -253,3 +253,118 @@ describe('DataTable 本地模式', () => {
     expect(ids()).toEqual(['1', '2'])
   })
 })
+
+describe('DataTable 行选择', () => {
+  const data: Row[] = [
+    { id: 1, name: '苹果', amount: 1 },
+    { id: 2, name: '香蕉', amount: 0 },
+    { id: 3, name: '梨', amount: 4 },
+    { id: 4, name: '桃', amount: 2 },
+    { id: 5, name: '橙', amount: 3 },
+  ]
+  const props = {
+    columns: [{ ...columns[0], sortable: true }, columns[1]],
+    data,
+    rowKey: (row: Row) => row.id,
+  }
+  const box = (name = '全选本页可选行') => screen.getByRole('checkbox', { name })
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+  it('本页全选和取消只影响可选行，翻页与排序后按 ID 还原半选', () => {
+    const onChange = vi.fn()
+    render(
+      <DataTable
+        {...props}
+        mode="client"
+        pagination={{ pageSize: 3 }}
+        rowSelection={{
+          defaultSelectedKeys: [1],
+          onChange,
+          isRowDisabled: (row) => !row.amount,
+          getRowLabel: (row) => '选择' + row.name,
+        }}
+      />,
+    )
+    expect(box()).toBePartiallyChecked()
+    expect(box('选择香蕉')).toBeDisabled()
+    fireEvent.click(box())
+    expect(box()).toBeChecked()
+    expect(box('选择香蕉')).not.toBeChecked()
+    click('下一页')
+    expect(box()).not.toBeChecked()
+    fireEvent.click(box('选择桃'))
+    expect(box()).toBePartiallyChecked()
+    click('ID')
+    expect(box('选择桃')).toBeChecked()
+    expect(box('选择梨')).toBeChecked()
+    expect(box()).toBePartiallyChecked()
+    fireEvent.click(box())
+    fireEvent.click(box())
+    expect(onChange.mock.calls).toEqual([[[1, 3]], [[1, 3, 4]], [[1, 3, 4, 5]], [[1]]])
+    click('下一页')
+    expect(box()).toBeChecked()
+    expect(box('选择苹果')).toBeChecked()
+  })
+
+  it('受控选择等待外部更新，保留未加载页并区分数字与字符串 ID', () => {
+    const onChange = vi.fn()
+    const batch = vi.fn()
+    const view = (selectedKeys: (number | string)[]) => (
+      <DataTable
+        {...props}
+        data={data.slice(0, 1)}
+        rowSelection={{ selectedKeys, onChange, actions: [{ label: '处理', onClick: batch }] }}
+      />
+    )
+    const { rerender } = render(view(['1', 99]))
+    fireEvent.click(box('选择行 1'))
+    expect(onChange.mock.calls).toEqual([[['1', 99, 1]]])
+    expect(box('选择行 1')).not.toBeChecked()
+    rerender(view(['1', 99, 1]))
+    expect(box()).toBeChecked()
+    click('处理')
+    expect(batch.mock.calls).toEqual([[['1', 99, 1]]])
+    fireEvent.click(box())
+    expect(onChange).toHaveBeenLastCalledWith(['1', 99])
+    expect(box()).toBeChecked()
+  })
+
+  it('手动换页不丢选择，批量回调拿到副本，工具栏可跨页清空', () => {
+    const batch = vi.fn((keys: (string | number)[]) => keys.pop())
+    const view = (page: number) => (
+      <DataTable
+        {...props}
+        data={[data[page - 1]]}
+        pagination={{ page, pageSize: 1, total: 5, onChange: vi.fn() }}
+        rowSelection={{ actions: [{ label: '处理', onClick: batch }] }}
+        toolbar={({ selectedKeys, clearSelection }) => (
+          <button onClick={clearSelection}>清除 {selectedKeys.length}</button>
+        )}
+      />
+    )
+    const { rerender } = render(view(1))
+    expect(screen.getByRole('button', { name: '处理' })).toBeDisabled()
+    fireEvent.click(box())
+    rerender(view(3))
+    fireEvent.click(box())
+    click('处理')
+    expect(batch).toHaveReturnedWith(3)
+    click('清除 2')
+    expect(box()).not.toBeChecked()
+    rerender(view(1))
+    expect(box()).not.toBeChecked()
+  })
+
+  it('禁选、加载和空页不可全选，骨架与空态跨度包含选择列', () => {
+    const { rerender } = render(<DataTable {...props} rowSelection={{ isRowDisabled: () => true }} />)
+    expect(box()).toBeDisabled()
+    rerender(<DataTable {...props} rowSelection loading />)
+    expect(box()).toBeDisabled()
+    expect(screen.getAllByRole('cell')).toHaveLength(15)
+    rerender(<DataTable {...props} rowSelection data={[]} />)
+    expect(box()).toBeDisabled()
+    expect(screen.getByRole('cell')).toHaveAttribute('colspan', '3')
+    rerender(<DataTable {...props} />)
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+})

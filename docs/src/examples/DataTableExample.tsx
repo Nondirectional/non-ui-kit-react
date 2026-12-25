@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Badge, DataTable, type Column, type TableSort } from '@non/ui'
+import {
+  Badge,
+  Button,
+  DataTable,
+  type Column,
+  type DataTableToolbarContext,
+  type TableSort,
+} from '@non/ui'
 
 interface MenuItem {
   id: number
@@ -86,7 +93,19 @@ const PAGES = [
 const SALES_COLUMNS = COLUMNS.filter(({ key }) => key === 'name' || key === 'sold')
   .map((column) => ({ ...column, sortable: column.key === 'sold' }))
 
+function SelectionToolbar({ selectedKeys, clearSelection }: DataTableToolbarContext) {
+  return (
+    <>
+      <span role="status" className="text-xs text-fg-muted">已选 {selectedKeys.length} 项</span>
+      <Button type="button" size="sm" disabled={!selectedKeys.length} onClick={clearSelection}>
+        清空选择
+      </Button>
+    </>
+  )
+}
+
 function ManualExample() {
+  const [keys, setKeys] = useState<(string | number)[]>([])
   const [sort, setSort] = useState<TableSort>({ key: 'sold', direction: 'desc' })
   const [page, setPage] = useState(1)
   const rows = sort.direction === 'desc' ? PAGES[page - 1] : [...PAGES[PAGES.length - page]].reverse()
@@ -96,6 +115,12 @@ function ManualExample() {
       columns={SALES_COLUMNS}
       data={rows}
       rowKey={(row) => row.id}
+      rowSelection={{
+        selectedKeys: keys,
+        onChange: setKeys,
+        getRowLabel: (row) => '选择排行中的' + row.name,
+      }}
+      toolbar={SelectionToolbar}
       sort={sort}
       onSortChange={(next) => {
         setSort(next)
@@ -107,26 +132,40 @@ function ManualExample() {
 }
 
 export default function DataTableExample() {
+  const [list, setList] = useState('')
   return (
     <div className="w-full space-y-6">
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-fg">本地排序与分页</h3>
         <p className="text-xs text-fg-muted">
-          传入全部饮品。点击「本周销售额」，按单价与销量的乘积排序，再翻页查看结果。
+          点击「本周销售额」按单价与销量的乘积排序。可跨页选择饮品生成清单，表头只全选本页未售罄的饮品。
         </p>
         <DataTable
           mode="client"
           columns={COLUMNS}
           data={MENU_ITEMS}
           rowKey={(row) => row.id}
-          minWidth={670}
+          minWidth={710}
+          rowSelection={{
+            getRowLabel: (row) => '选择' + row.name,
+            isRowDisabled: (row) => row.stock === '售罄',
+            actions: [{
+              label: '生成清单',
+              onClick: (keys) => {
+                const names = MENU_ITEMS.filter((item) => keys.includes(item.id)).map((item) => item.name)
+                setList(names.join('、'))
+              },
+            }],
+          }}
+          toolbar={SelectionToolbar}
           pagination={{ pageSize: 4, pageSizeOptions: [4, 8] }}
         />
+        {list && <p role="status" className="text-sm text-fg">上次生成的清单包含 {list}</p>}
       </section>
       <section className="space-y-3">
         <h3 className="text-sm font-medium text-fg">受控排序与分页</h3>
         <p className="text-xs text-fg-muted">
-          模拟服务端返回六款饮品的销量排行。点击「本周售出」或翻页，页面只传入当前页的三条数据。
+          模拟服务端返回六款饮品的销量排行。页面只传入当前页的三条数据，用受控 ID 列表保留其他页的选择。
         </p>
         <ManualExample />
       </section>
