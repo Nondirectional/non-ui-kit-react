@@ -22,6 +22,7 @@ import {
 } from './Table'
 import { IconChevronRight } from '../../icons'
 import { ColumnSettings, minimumColumnWidth, useColumnPreferences } from './DataTableColumns'
+import { groupPage, useMultiSort, wrapRows, type ModelProps } from './DataTableModel'
 import { useTableLayout, type LayoutProps } from './DataTableLayout'
 import { Pagination } from './Pagination'
 import { Button } from './Button'
@@ -34,6 +35,10 @@ export interface Column<T> {
   key: string
   /** 表头文案 */
   title: string
+  /** 从外到内的表头路径。 */
+  headerPath?: readonly string[]
+  /** 在分组汇总行展示过滤后的叶行统计。 */
+  aggregate?: (leaves: readonly T[]) => ReactNode
   width?: number | string
   /** 列设置中的最小像素宽度，默认 64，至少 40。 */
   minWidth?: number
@@ -78,7 +83,7 @@ export interface DataTableToolbarContext {
   clearSelection: () => void
 }
 
-interface SharedProps<T> extends FilterProps<T>, LayoutProps<T> {
+interface SharedProps<T> extends FilterProps<T>, LayoutProps<T>, ModelProps<T> {
   data: T[]
   /** 行唯一键 */
   rowKey: (row: T) => RowKey
@@ -109,6 +114,8 @@ export interface DataTableProps<T> extends ResolvedProps<T> {
 
 export interface DataTableClientProps<T> extends SharedProps<T> {
   mode: 'client'
+  /** 按此列的原始值分组，分页单位为顶层组。 */
+  groupBy?: string
   /** 传入初始每页条数以开启本地分页，省略则展示全部行。 */
   pagination?: {
     pageSize: number
@@ -148,7 +155,7 @@ const sortFn = constructSortFn({
 
 type FilterState = ReturnType<typeof useFilters>
 
-function useRows<T>(props: ResolvedProps<T>, client: boolean, filters: FilterState) {
+function useRows<T>(props: ResolvedProps<T>, client: boolean, filters: FilterState, groupBy?: string) {
   const { columns, data, rowKey, sort, pagination, loading } = props
   const definitions = columns.map(({ key, sortable, accessor }) => ({
     sortFn,
@@ -160,35 +167,43 @@ function useRows<T>(props: ResolvedProps<T>, client: boolean, filters: FilterSta
       accessor ? accessor(item) : (item as Record<string, unknown>)[key],
   }))
   // v9 要求对象行。每次渲染重新包装，兼容基本类型和复用数组引用的调用方。
-  const rows = loading ? [] : data.map((item) => {
-    const key = rowKey(item)
-    return { item, key, id: typeof key + ':' + key }
-  })
+  const rows = loading ? [] : wrapRows(data, rowKey, props.getSubRows)
+  const group = columns.find((column) => column.key === groupBy)
 
   const table = useTable({
     features,
     columns: definitions,
     data: rows,
+    getSubRows: (row) => row.children,
+    filterFromLeafRows: !!props.getSubRows,
     getRowId: (row) => row.id,
     manualFiltering: !client,
     globalFilterFn: filterFn_includesString,
     getColumnCanGlobalFilter: () => true,
     manualSorting: !client,
-    manualPagination: !client || !pagination,
+    manualPagination: !client || !pagination || !!group,
     autoResetAll: false,
     rowCount: pagination?.total ?? data.length,
     state: {
       globalFilter: filters.search,
       columnFilters: filters.entries.map(([key, value]) => ({ id: columnId(key), value })),
-      sorting: sort ? [{ id: columnId(sort.key), desc: sort.direction === 'desc' }] : [],
+      sorting: (props.sorting ?? (sort ? [sort] : [])).map((rule) => ({
+        id: columnId(rule.key), desc: rule.direction === 'desc',
+      })),
       pagination: {
         pageIndex: (pagination?.page ?? 1) - 1,
         pageSize: pagination?.pageSize ?? Math.max(1, data.length),
       },
     },
   }, () => null)
+  const roots = table.getRowModel().rows
+  if (group) {
+    const size = pagination?.pageSize ?? Math.max(1, roots.length)
+    return groupPage(roots, group, pagination?.page ?? 1, size, columnId(group.key))
+  }
   return {
-    rows: table.getRowModel().rows,
+    rows: roots,
+    summaries: undefined,
     total: client && filters.active ? table.getFilteredRowModel().rows.length : data.length,
   }
 }
@@ -200,7 +215,8 @@ function validSize(value: number) {
 function ClientTable<T>(props: DataTableClientProps<T>) {
   const { pagination, data, columns } = props
   const filters = useFilters(props, true)
-  const filterKey = JSON.stringify([filters.search, filters.entries])
+  const multi = useMultiSort(props, true)
+  const filterKey = JSON.stringify([filters.search, filters.entries, props.groupBy, multi?.rules])
   const [sort, setSort] = useState<TableSort | null>(null)
   const initialSize = pagination && validSize(pagination.pageSize) ? pagination.pageSize : 10
   const [paging, setPaging] = useState({ initialSize, filterKey, pageSize: initialSize, page: 1 })
@@ -212,7 +228,8 @@ function ClientTable<T>(props: DataTableClientProps<T>) {
   const page = reset || filterKey !== paging.filterKey ? 1 : paging.page
   const resolved: ResolvedProps<T> = {
     ...props,
-    sort,
+    sorting: multi?.rules,
+    sort: multi ? undefined : sort,
     onSortChange: (next) => {
       setSort(next)
       setPaging({ initialSize, filterKey, pageSize, page: 1 })
@@ -225,9 +242,9 @@ function ClientTable<T>(props: DataTableClientProps<T>) {
       onChange: (next, size) => setPaging({ initialSize, filterKey, pageSize: size, page: next }),
     },
   }
-  const { rows, total } = useRows(resolved, true, filters)
+  const { rows, total, summaries } = useRows(resolved, true, filters, props.groupBy)
   // 加载时行模型为空，暂不展示未知的筛选总数，也不据此重置页码。
-  const pendingTotal = props.loading && filters.active
+  const pendingTotal = props.loading && (filters.active || props.groupBy !== undefined)
   const validPage = pendingTotal ? page : Math.min(page, Math.max(1, Math.ceil(total / pageSize)))
   // 过滤后的总数决定有效末页。在本次渲染提交前修正，避免闪现空页。
   if (
@@ -246,7 +263,9 @@ function ClientTable<T>(props: DataTableClientProps<T>) {
     <TableView
       {...resolved}
       pagination={pendingTotal ? undefined : resolved.pagination && { ...resolved.pagination, total }}
-      rows={rows}
+      roots={rows}
+      summaries={summaries}
+      multi={multi}
       conditions={filters}
     />
   )
@@ -254,8 +273,9 @@ function ClientTable<T>(props: DataTableClientProps<T>) {
 
 function ManualTable<T>(props: DataTableProps<T>) {
   const filters = useFilters(props, false)
+  const multi = useMultiSort(props, false)
   const { rows } = useRows(props, false, filters)
-  return <TableView {...props} rows={rows} conditions={filters} />
+  return <TableView {...props} roots={rows} multi={multi} conditions={filters} />
 }
 
 /** 默认按原序展示传入行。mode="client" 接收完整数据，先过滤，再排序和分页。 */
@@ -310,10 +330,19 @@ function useRowSelection<T>(
 }
 
 function TableView<T>(props: ResolvedProps<T> & {
-  rows: ReturnType<typeof useRows<T>>['rows']
+  roots: ReturnType<typeof useRows<T>>['rows']
+  summaries?: ReturnType<typeof useRows<T>>['summaries']
+  multi: ReturnType<typeof useMultiSort<T>>
   conditions: FilterState
 }) {
-  const { rows, conditions } = props
+  const { roots, conditions, multi, summaries } = props
+  const [branches, setBranches] = useState(() => new Set<string>())
+  const rows: typeof roots = []
+  function visit(row: typeof roots[number]) {
+    rows.push(row)
+    if (branches.has(row.id)) row.subRows.forEach(visit)
+  }
+  roots.forEach(visit)
   const settings = useColumnPreferences(props.columns, props.columnSettings, props.columnStorageKey)
   const { visible, menu } = useVisibleColumns(
     settings.columns, props.columnVisibility, settings.hidden, settings.setHidden,
@@ -361,9 +390,10 @@ function TableView<T>(props: ResolvedProps<T> & {
   } = props
   return (
     <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
-      {(conditions.controls || props.columnSettings || menu || selector || toolbar != null || actions.length > 0) && (
+      {(conditions.controls || multi?.controls || props.columnSettings || menu || selector || toolbar != null || actions.length > 0) && (
         <div className="flex flex-wrap items-center gap-2">
           {conditions.controls}
+          {multi?.controls}
           {menu}
           {selector}
           {props.columnSettings && (
@@ -396,7 +426,36 @@ function TableView<T>(props: ResolvedProps<T> & {
           overflowWrap: sized ? 'anywhere' : undefined,
         }}
       >
-        <TableHeader>
+        {layout.bands.length > 0 && sized && (
+          <colgroup>
+            {props.rowSelection && <col style={{ width: 40 }} />}
+            {props.renderExpandedRow && <col style={{ width: 48 }} />}
+            {columns.map((column) => (
+              <col key={column.key} style={{ width: column === flexible ? undefined : columnWidth(column) }} />
+            ))}
+          </colgroup>
+        )}
+        <TableHeader style={layout.bands.length && props.stickyHeader
+          ? { position: 'sticky', top: 0, zIndex: 3, backgroundColor: 'var(--surface)' } : undefined}>
+          {layout.bands.map((band, level) => (
+            <TableRow key={level}>
+              {prefix > 0 && <TableHead aria-hidden colSpan={prefix} style={cellStyle(0, true)} />}
+              {band.map(({ title, index, span }) => {
+                const style = cellStyle(index, true)
+                return (
+                  <TableHead
+                    key={index}
+                    scope="colgroup"
+                    aria-hidden={!title || undefined}
+                    colSpan={span}
+                    style={{ ...style, right: cellStyle(index + span - 1, true).right, textAlign: 'center' }}
+                  >
+                    {title}
+                  </TableHead>
+                )
+              })}
+            </TableRow>
+          ))}
           <TableRow>
             {props.rowSelection && (
               <TableHead style={{ ...cellStyle(0, true), width: 40 }}>
@@ -416,7 +475,7 @@ function TableView<T>(props: ResolvedProps<T> & {
             {columns.map((column, index) => (
               <TableHead
                 key={column.key}
-                sortKey={column.sortable ? column.key : undefined}
+                sortKey={!multi && column.sortable ? column.key : undefined}
                 style={{
                   ...cellStyle(prefix + index, true),
                   width: column === flexible ? undefined : columnWidth(column),
@@ -424,7 +483,7 @@ function TableView<T>(props: ResolvedProps<T> & {
                   textAlign: column.align ?? 'left',
                 }}
               >
-                {column.title}
+                {multi && column.sortable ? multi.header(column) : column.title}
               </TableHead>
             ))}
           </TableRow>
@@ -454,9 +513,23 @@ function TableView<T>(props: ResolvedProps<T> & {
           {!loading &&
             rows.map((row, rowIndex) => {
               const open = expanded.has(row.id)
+              const summary = summaries?.get(row.id)
+              const branchOpen = branches.has(row.id)
               const detailId = tableId + '-detail-' + rowIndex
               return (
                 <Fragment key={row.id}>
+                  {summary && (
+                    <TableRow className="bg-surface-hover font-medium">
+                      <TableCell colSpan={span}>
+                        {summary.label}（{summary.leaves.length} 条）
+                        {columns.map((column) => column.aggregate && (
+                          <span className="ml-3" key={column.key}>
+                            {column.title} {column.aggregate(summary.leaves)}
+                          </span>
+                        ))}
+                      </TableCell>
+                    </TableRow>
+                  )}
                   <TableRow>
                     {props.rowSelection && (
                       <TableCell style={cellStyle(0)}>
@@ -488,6 +561,26 @@ function TableView<T>(props: ResolvedProps<T> & {
                         style={{ ...cellStyle(prefix + index), textAlign: column.align ?? 'left' }}
                         className={column.align === 'right' ? 'tabular-nums' : undefined}
                       >
+                        {index === 0 && props.getSubRows && (
+                          <span style={{ paddingInlineStart: row.depth * 16 }}>
+                            {row.subRows.length > 0 && (
+                              <button
+                                type="button"
+                                className="mr-1 inline-flex rounded-sm align-middle focus-visible:ring-2 focus-visible:ring-focus"
+                                aria-label={'行 ' + row.original.key + ' 的子行'}
+                                aria-expanded={branchOpen}
+                                onClick={() => {
+                                  const next = new Set(branches)
+                                  if (branchOpen) next.delete(row.id)
+                                  else next.add(row.id)
+                                  setBranches(next)
+                                }}
+                              >
+                                <IconChevronRight className={branchOpen ? 'rotate-90' : undefined} />
+                              </button>
+                            )}
+                          </span>
+                        )}
                         {column.render
                           ? column.render(row.original.item)
                           : String(row.getValue(columnId(column.key)) ?? '')}

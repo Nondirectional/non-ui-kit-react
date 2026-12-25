@@ -25,11 +25,11 @@ function useMeasurements(signature: string) {
 
   useLayoutEffect(() => {
     const viewport = ref.current?.parentElement
-    const header = ref.current?.tHead?.rows[0]
+    const header = ref.current?.tHead
     if (!signature || !viewport || !header) return
 
     // 从实际表头读取百分比、自动列宽以及内容撑开的宽度，保留亚像素。
-    const cells = Array.from(header.cells)
+    const cells = Array.from(header.rows[header.rows.length - 1].cells)
     const measure = () => {
       const width = viewport.clientWidth
       const height = header.getBoundingClientRect().height
@@ -87,7 +87,7 @@ export function useTableLayout<T>(
   const span = prefix + columns.length
   const enabled = !!(props.columnSettings || left.length || right.length || stickyHeader || renderExpandedRow)
   const signature = enabled ? JSON.stringify([
-    selection, !!renderExpandedRow, columns.map((c) => [c.key, c.width, c.minWidth, widths.get(c.key)]),
+    selection, !!renderExpandedRow, columns.map((c) => [c.key, c.width, c.minWidth, c.headerPath, widths.get(c.key)]),
   ]) : ''
   const { ref, width, height, cells } = useMeasurements(signature)
 
@@ -109,6 +109,21 @@ export function useTableLayout<T>(
     }
   }
 
+  // 按当前可见叶列合并相邻且祖先路径相同的表头，不能跨越实际固定边界。
+  const depth = columns.reduce((max, c) => Math.max(max, c.headerPath?.length ?? 0), 0)
+  const bands = Array.from({ length: depth }, (_, level) => {
+    const groups: { id: string; title?: string; index: number; span: number }[] = []
+    columns.forEach((column, i) => {
+      const index = prefix + i
+      const side = offsets.has(index) ? column.fixed : undefined
+      const id = JSON.stringify([side, column.headerPath?.slice(0, level + 1)])
+      const previous = groups[groups.length - 1]
+      if (previous?.id === id) previous.span++
+      else groups.push({ id, title: column.headerPath?.[level], index, span: 1 })
+    })
+    return groups
+  })
+
   function cellStyle(index: number, header = false): CSSProperties {
     const offset = offsets.get(index)
     const top = header && stickyHeader
@@ -116,7 +131,7 @@ export function useTableLayout<T>(
     return {
       paddingBlock,
       position: 'sticky',
-      top: top ? 0 : undefined,
+      top: top && !depth ? 0 : undefined,
       ...offset,
       zIndex: top ? (offset ? 3 : 2) : 1,
       backgroundColor: 'var(--surface)',
@@ -149,7 +164,7 @@ export function useTableLayout<T>(
     scrollPaddingRight: end || undefined,
   }
   return {
-    columns, selector, ref, viewportStyle, span, prefix, cellStyle, width, cells,
+    bands, columns, selector, ref, viewportStyle, span, prefix, cellStyle, width, cells,
     revealFocus: stickyHeader || offsets.size ? revealFocus : undefined,
   }
 }

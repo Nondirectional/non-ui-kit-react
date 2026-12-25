@@ -722,3 +722,136 @@ describe('列设置', () => {
     }
   })
 })
+
+describe('多排序、表头、树形和聚合', () => {
+  interface Node extends Row { children?: Node[] }
+  const data: Node[] = [
+    { id: 1, name: '乙', amount: 4 },
+    { id: 2, name: '甲', amount: 5 },
+    { id: 3, name: '乙', amount: 2 },
+    { id: 4, name: '甲', amount: 6 },
+  ]
+  const fields: Column<Node>[] = [
+    { key: 'id', title: '编号', headerPath: ['商品', '信息'] },
+    { key: 'name', title: '名称', headerPath: ['商品', '信息'], sortable: true },
+    { key: 'amount', title: '金额', headerPath: ['商品', '交易'], sortable: true,
+      aggregate: (items) => items.reduce((sum, item) => sum + item.amount, 0) },
+  ]
+  const props = { columns: fields, data, rowKey: (row: Node) => row.id }
+  const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+  const ids = () => screen.getAllByRole<HTMLTableCellElement>('cell').filter((cell) => cell.cellIndex === 0 && cell.colSpan === 1)
+    .map((cell) => cell.textContent)
+
+  it('按优先级排序、置顶、反向和取消，改变规则时回首页', () => {
+    const unsorted = [data[2], data[1], data[0], data[3]]
+    render(<DataTable {...props} data={unsorted} mode="client" multiSort pagination={{ pageSize: 2 }} />)
+    click('下一页')
+    click('名称')
+    expect(ids()).toEqual(['3', '1'])
+    click('金额')
+    expect(ids()).toEqual(['1', '3'])
+    click('优先按金额排序')
+    expect(ids()).toEqual(['4', '2'])
+    click(/^金额/)
+    expect(ids()).toEqual(['3', '1'])
+    click('取消金额排序')
+    click('取消名称排序')
+    expect(ids()).toEqual(['3', '2'])
+  })
+
+  it('受控多列排序只通知一次，等待回写且不重排当前页', () => {
+    const change = vi.fn()
+    render(<DataTable {...props} sorting={[{ key: 'name', direction: 'desc' }]} onSortingChange={change} />)
+    click('金额')
+    expect(change).toHaveBeenCalledExactlyOnceWith([
+      { key: 'name', direction: 'desc' }, { key: 'amount', direction: 'desc' },
+    ])
+    expect(ids()).toEqual(['1', '2', '3', '4'])
+    expect(screen.queryByText('置顶')).toBeNull()
+  })
+
+  it('手动模式可以内部维护规则顺序并上报，保留当前页原序', () => {
+    const change = vi.fn()
+    render(<DataTable {...props} multiSort onSortingChange={change} />)
+    click('名称')
+    click('金额')
+    expect(change).toHaveBeenLastCalledWith([
+      { key: 'name', direction: 'desc' }, { key: 'amount', direction: 'desc' },
+    ])
+    expect(ids()).toEqual(['1', '2', '3', '4'])
+  })
+
+  it('数字和字符串子行键独立选择，展开孙行后折叠父行无残留', () => {
+    const change = vi.fn()
+    render(<DataTable<string | number>
+      data={['root']}
+      columns={[{ key: 'value', title: '节点', accessor: (row) => row }]}
+      rowKey={(row) => row}
+      getSubRows={(row) => row === 'root' ? [1, '1'] : row === 1 ? ['grandchild'] : undefined}
+      rowSelection={{ onChange: change, getRowLabel: (row) => typeof row + row }}
+    />)
+    click('行 root 的子行')
+    click('行 1 的子行')
+    fireEvent.click(screen.getByLabelText('number1'))
+    fireEvent.click(screen.getByLabelText('string1'))
+    expect(change).toHaveBeenLastCalledWith([1, '1'])
+    expect(screen.getByText('grandchild')).toBeVisible()
+    click('行 root 的子行')
+    expect(screen.queryByText('grandchild')).toBeNull()
+    expect(screen.getAllByRole('cell')).toHaveLength(2)
+  })
+
+  it('按可见叶列计算各层跨度，辅助列单列计算', async () => {
+    render(<DataTable {...props} rowSelection columnVisibility />)
+    expect(screen.getByText('商品')).toHaveAttribute('colspan', '3')
+    expect(screen.getByText('信息')).toHaveAttribute('colspan', '2')
+    fireEvent.pointerDown(screen.getByRole('button', { name: '显示列' }), { button: 0 })
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: '编号' }))
+    expect(screen.getByText('商品')).toHaveAttribute('colspan', '2')
+    expect(screen.getByText('信息')).toHaveAttribute('colspan', '1')
+  })
+
+  it('子行独立排序和选择，详情与分支独立，收起移除全部后代', () => {
+    const roots: Node[] = [{ ...data[0], children: [data[2], data[1]] }, data[3]]
+    render(<DataTable {...props} data={roots} mode="client" getSubRows={(item) => item.children}
+      pagination={{ pageSize: 1 }} rowSelection renderExpandedRow={(row) => '详情' + row.id} />)
+    click('金额')
+    click('下一页')
+    click('行 1 的子行')
+    expect(ids().length).toBe(3)
+    expect(screen.getAllByRole('checkbox').map((el) => el.getAttribute('aria-label')))
+      .toEqual(['全选本页可选行', '选择行 1', '选择行 2', '选择行 3'])
+    click('行 2 的详情')
+    click('行 1 的详情')
+    click('行 1 的子行')
+    expect(screen.queryByText('详情2')).toBeNull()
+    expect(screen.getByText('详情1')).toBeVisible()
+    expect(screen.getByText('共 2 条')).toBeVisible()
+  })
+
+  it('按组分页，筛选后重算叶行总计并回首页', () => {
+    render(<DataTable {...props} mode="client" groupBy="name" searchable pagination={{ pageSize: 1 }} />)
+    expect(screen.getByText('金额 6')).toBeVisible()
+    expect(ids()).toEqual(['1', '3'])
+    expect(screen.getByText('共 2 条')).toBeVisible()
+    click('下一页')
+    expect(screen.getByText('金额 11')).toBeVisible()
+    expect(ids()).toEqual(['2', '4'])
+    fireEvent.change(screen.getByLabelText('全局搜索'), { target: { value: '5' } })
+    expect(screen.getByText('金额 5')).toBeVisible()
+    expect(ids()).toEqual(['2'])
+    expect(screen.getByText('共 1 条')).toBeVisible()
+  })
+
+  it('树形分组只汇总过滤后的叶行，折叠不改变结果', () => {
+    const roots: Node[] = [{ ...data[0], children: [data[2], data[1]] }]
+    render(<DataTable {...props} data={roots} mode="client" getSubRows={(item) => item.children}
+      groupBy="name" searchable />)
+    expect(screen.getByText('金额 7')).toBeVisible()
+    fireEvent.change(screen.getByLabelText('全局搜索'), { target: { value: '甲' } })
+    expect(screen.getByText('金额 5')).toBeVisible()
+    click('行 1 的子行')
+    expect(screen.getByText('甲')).toBeVisible()
+    expect(screen.getByText('金额 5')).toBeVisible()
+  })
+})

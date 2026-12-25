@@ -149,6 +149,34 @@ function ManualExample() {
   )
 }
 
+const REPORT_COLUMNS: Column<MenuItem>[] = [
+  { key: 'name', title: '饮品', headerPath: ['商品'], fixed: 'left', width: 160 },
+  { key: 'category', title: '分类', headerPath: ['商品'], sortable: true },
+  { key: 'price', title: '单价', headerPath: ['本周', '定价'], sortable: true },
+  {
+    key: 'sold', title: '销量', headerPath: ['本周', '成交'], sortable: true,
+    aggregate: (items) => items.reduce((sum, row) => sum + row.sold, 0) + ' 杯',
+  },
+  {
+    key: 'revenue', title: '销售额', headerPath: ['本周', '成交'], sortable: true,
+    accessor: (row) => row.price * row.sold,
+    aggregate: (items) => '¥' + items.reduce((sum, row) => sum + row.price * row.sold, 0),
+  },
+]
+
+interface SalesNode {
+  id: string
+  name: string
+  sold: number
+  children?: SalesNode[]
+}
+
+const TREE: SalesNode[] = ['咖啡', '冷萃'].map((category) => {
+  const children = MENU_ITEMS.filter((item) => item.category === category)
+    .map((item) => ({ id: String(item.id), name: item.name, sold: item.sold }))
+  return { id: category, name: category, sold: children.reduce((sum, row) => sum + row.sold, 0), children }
+})
+
 export default function DataTableExample() {
   const [list, setList] = useState('')
   return (
@@ -203,6 +231,40 @@ export default function DataTableExample() {
           模拟服务端查询六款饮品的销量排行。搜索时页面更新查询条件并回到首页，每次只传入当前页的数据。
         </p>
         <ManualExample />
+      </section>
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium text-fg">分类汇总与多列排序</h3>
+        <p className="text-xs text-fg-muted">
+          每页两组，合计只统计匹配的饮品。依次点击单价和销量添加排序，再点切换方向。用置顶或取消调整优先级。
+        </p>
+        <DataTable
+          mode="client"
+          columns={REPORT_COLUMNS}
+          data={MENU_ITEMS}
+          rowKey={(row) => row.id}
+          multiSort
+          groupBy="category"
+          searchable
+          stickyHeader
+          maxHeight={280}
+          minWidth={680}
+          columnVisibility
+          columnSettings
+          pagination={{ pageSize: 2, pageSizeOptions: [2, 4] }}
+        />
+      </section>
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium text-fg">树形行与详情</h3>
+        <p className="text-xs text-fg-muted">展开分类查看饮品。左侧详情开关独立展示销量说明，分页只计算顶层分类。</p>
+        <DataTable<SalesNode>
+          mode="client"
+          columns={[{ key: 'name', title: '分类 / 饮品' }, { key: 'sold', title: '销量', sortable: true }]}
+          data={TREE}
+          rowKey={(row) => row.id}
+          getSubRows={(row) => row.children}
+          renderExpandedRow={(row) => row.name + '本周售出 ' + row.sold + ' 杯'}
+          pagination={{ pageSize: 1, pageSizeOptions: [1, 2] }}
+        />
       </section>
     </div>
   )
