@@ -16,6 +16,14 @@ export { IconButton } from './components/ui/IconButton'
 export type { IconButtonVariant, IconButtonSize } from './components/ui/IconButton'
 export { Input } from './components/ui/Input'
 export { Textarea } from './components/ui/Textarea'
+export { FileUpload } from './components/ui/FileUpload'
+export type {
+  FileUploadProps,
+  FileUploadLabels,
+  FileUploadRejection,
+  FileUploadError,
+  FileUploadErrorCode,
+} from './components/ui/FileUpload'
 export { InlineCode } from './components/ui/InlineCode'
 export type { InlineCodeProps } from './components/ui/InlineCode'
 export { Select, SelectItem } from './components/ui/Select'
