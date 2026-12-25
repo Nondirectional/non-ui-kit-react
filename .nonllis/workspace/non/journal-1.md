@@ -267,3 +267,19 @@
 - 验证　pnpm typecheck：通过
 - 验证　pnpm -C docs build：通过
 - 复核　independent review (acp_delegate reviewer del_2kbi7z_kj6b（最终复审通过）+ del_2khqpr_ul7c（追加提交 29f1466 单行还原复审通过）): P0（grid ARIA、roving tabindex 键盘导航、data 属性、today/受控月份/边界/下拉跳转/autoFocus）与 P1（single/range/multiple 判别联合、DateMatcher disabledDates/hiddenDates/modifiers、renderDay/footer/showOutsideDays/weekStartsOn）全部实现并通过独立只读评审；前两轮提出的 P2/P3 均已修复复验。追加提交 29f1466 仅还原误带的无关 ToastPosition 导出行，评审确认本任务导出完整且 HEAD 自洽。
+
+
+## Session 10: 为 Toast 增加位置配置和滑动关闭
+<!-- nonllis:session 10 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-toast-position-swipe · **Branch**: `master`
+- 摘要　Toast 支持六种位置及可关闭的双向横滑手势，文档站新增位置预览和滑动开关。
+- 提交　`c123398da4ac2b22f3e053c037dd2592fa6dbb6b` feat(toast): 支持六种消息位置与双向滑动关闭
+- 验证　git diff --cached --check 通过
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 570 项通过
+- 验证　pnpm -C docs build 通过
+- 验证　node /tmp/pos-old.cjs 和 node /tmp/pos-browser.cjs Chromium 桌面与 320px 触屏六位置、横滑、禁用、底部滚动和原有交互通过
+- 复核　independent review (/root/position_review): 独立评审通过，已核对 Toast 六位置、双向滑动、计时、导出、测试及文档。
+- 记录　使用同一堆叠切换位置，保留纵向滚动。调整测试主指针及固定时间戳后全量复验通过。
+- 记录　dispatch: worker=0 reviewer=1（约 1 分钟）

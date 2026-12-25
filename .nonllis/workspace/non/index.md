@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 9
+- **Total Sessions**: 10
 - **Last Active**: 2026-12-25
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~269 | Active |
+| `journal-1.md` | ~285 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 10 | 2026-12-25 | 为 Toast 增加位置配置和滑动关闭 | `c123398da4ac2b22f3e053c037dd2592fa6dbb6b` | `master` |
 | 9 | 2026-12-25 | 增强 DatePicker：键盘/ARIA 与范围/多选能力 | `29f14663c7ea06bdb5969378f3a4a842b5a524c4`, `24ec6c95358c348c1010dea2bcbcfd99912fb790` | `master` |
 | 8 | 2026-12-25 | P0 · 接入 v9 与受控兼容 | `f70129230bd3262189d2ef0eda489a844e6ea0e9` | `master` |
 | 7 | 2026-12-25 | 优化 Toast 堆叠、交互与异步反馈 | `2201ea331f084ad748ffbef2041cf01d398a056b` | `master` |
