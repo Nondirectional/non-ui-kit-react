@@ -315,3 +315,19 @@
 - 复核　independent review (/root/selection_final): 独立复审通过，已核对原始 ID、本页可选范围、受控更新、批量操作、可访问性、测试和文档规范。
 - 记录　本页切换只影响可选行，工具栏清空作用于全部页。两轮独立只读评审通过，补规范后重新全量验证。
 - 待办　P1-2 搜索、筛选和列显隐等待批准。
+
+
+## Session 13: P1 · 全局搜索、列筛选与列显隐
+<!-- nonllis:session 13 -->
+
+- **Date**: 2026-12-25 · **Task**: 12-25-datatable-p1-filter · **Branch**: `master`
+- 摘要　DataTable 接入全局搜索、列文本筛选和列显隐，支持远程条件回调，保留跨页选择。
+- 提交　`7f03f5abc624098ee2959eec1844a15fb4faa22e` feat(data-table): 支持全局搜索、列筛选与列显隐
+- 验证　pnpm typecheck 通过
+- 验证　pnpm test 53 文件 581 项通过
+- 验证　pnpm --dir docs build 通过
+- 验证　360px Chromium 过滤排序、显隐菜单键盘和焦点、清空、远程查询及跨页选择通过
+- 验证　git diff --cached --check 通过
+- 复核　independent review (/root/filter_accept): 最终独立只读复审通过，核对过滤顺序、总数和加载页码、手动模式回调、列显隐、类型导出、测试和规范。
+- 记录　四轮独立评审。修复加载后筛选页丢失并补清空前远程行序、总数和回调断言，复验和复审通过。
+- 待办　P1-3 固定表头、固定列、密度和展开行待批准。
