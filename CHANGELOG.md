@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+新增 `Sources` 与 `safeHref`（AI Agent 组件迭代 Step 1，纯新增，不影响任何既有组件）：
+
+- `Sources`：基于 `Disclosure` 的可折叠引用来源列表，受控 `open` / 非受控 `defaultOpen`（默认 false）、`onOpenChange`、`labels.trigger`（默认 `参考来源（n）`）、`className`；`sources=[]` 返回 `null`；`SourceItem` 支持 `title` / `url` / `domain` / `snippet` / `author` / `publishedAt`，未传 `domain` 时从合法 http(s) 链接提取并去掉 `www.`，`snippet` 两行截断
+- `safeHref`：零依赖 URL 白名单纯函数，仅放行 `http:` / `https:` / `mailto:` 与站内相对路径（含 `//host`），拦截 `javascript:` / `data:` / `vbscript:` 及大小写、前导空白、控制字符绕过；`Sources` 对所有链接过该函数，非法 URL 降级为纯文本（不渲染 `<a>`），外链固定 `target="_blank" rel="noopener noreferrer"`
+- 不引入新运行时依赖；同步导出、`llms.txt`、README 与文档站 `Sources` 示例
+
 增强 `DatePicker` / `CalendarPanel` 的无障碍、键盘与选择能力（借鉴 react-day-picker 设计，零新增日期库依赖，向后兼容）。
 
 - P0 无障碍：月历改为 `table[role=grid]` / `td[role=gridcell][aria-selected]` / `th[scope=col]`，月份标题为 live region；日期按钮保留 `aria-label="yyyy年m月d日"` 与原生 `disabled`，新增 `data-day` / `data-selected` / `data-today` / `data-disabled` / `data-outside` / `data-range-*` / `data-modifiers`

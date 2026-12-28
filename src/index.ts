@@ -113,6 +113,11 @@ export type { ChatComposerProps, ChatComposerLabels } from './components/ui/Chat
 export { useStickToBottom, isNearBottom } from './hooks/useStickToBottom'
 export type { UseStickToBottomOptions, StickToBottomApi } from './hooks/useStickToBottom'
 
+// AI Agent 引用来源（可折叠来源列表 + URL 白名单纯函数）
+export { Sources } from './components/ui/Sources'
+export type { SourceItem, SourcesLabels, SourcesProps } from './components/ui/Sources'
+export { safeHref } from './utils/url'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'

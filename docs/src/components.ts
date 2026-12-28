@@ -89,6 +89,7 @@ export const groups = [
     pages: [
       page('markdown', 'Markdown', '渲染 Markdown、表格和高亮代码。运行 pnpm add highlight.js 安装示例使用的高亮主题。'),
       page('chat-composer', 'ChatComposer', '输入并发送消息，演示停止生成和编辑附件列表。'),
+      page('sources', 'Sources', '展示 RAG / 搜索回答的参考来源，可对模型生成的链接做 URL 白名单过滤。'),
     ],
   },
 ]

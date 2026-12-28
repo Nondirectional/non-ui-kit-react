@@ -67,6 +67,7 @@
 [useStickToBottom / isNearBottom](src/hooks/useStickToBottom.ts): 消息列表跟随滚动 hook（与消息类型无关）：距底 < threshold（默认 24px）跟随、向上滚暂停、滚回底部自动恢复；stick() 立即贴底并恢复跟随（发消息 / 切会话由消费方判定后调用）；状态全 ref 不触发重渲染；isNearBottom(distance, threshold) 为导出纯函数（严格小于）；泛型容器默认 div
 [createChatStreamReducer](src/chat/streamReducer.ts): 聊天流式状态机纯 reducer（零 React 零订阅）：reduce(map, event) → map、flushDue(map, ids) → map、finalize(state, event) → 终态；按 conversationId 分桶，delta 只进 pending、50ms 批量 flush 调度由消费方持有；tool 按 toolCallId 合并；done / error 终态化并删桶（running → error「已中断」）；不可变，无变化返回原引用
 [markdown.css](src/markdown.css): 可选子路径 `@non/ui/markdown.css`（@import 须在 tokens.css 之后）：`.markdown-body` 排版 + `.streaming-cursor` 闪烁光标；颜色只引用语义令牌，代码块固定暗底 `--code-bg` / `--code-fg`（定义在 tokens.css 的 :root 与 .dark，两段同值）；highlight.js 主题 CSS 由消费方自引
+[Sources](src/components/ui/Sources.tsx): 引用来源列表（基于 Disclosure 的可折叠清单，受控 `open` / 非受控 `defaultOpen` 默认 false，`labels.trigger` 默认 `参考来源（n）`，空数组返回 null）：`SourceItem` 支持 title / url / domain / snippet / author / publishedAt，未传 domain 时从合法 http(s) url 提取并去 `www.`；所有 URL 经 `safeHref` 白名单过滤，非法链接降级纯文本不渲染 `<a>`，外链固定 `target="_blank" rel="noopener noreferrer"`
 
 ### 精度敏感输入（货币/计量，Decimal 归一化，受控）
 
@@ -105,6 +106,8 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 [日期选择](src/utils/dateSelection.ts) / [Matcher](src/utils/dateMatcher.ts): addToRange / isInRange / getRangePosition / toggleDate / EMPTY_RANGE；matchesDate 与 DateMatcher（boolean/string/string[]/{before,after,from,to,dayOfWeek}/函数）
 [cn](src/cn.ts): 零依赖类名拼接。关键约定：无 tailwind-merge，同名工具类胜者由样式表顺序决定——组件变体必须完整类串查表（一次只取一条），消费方只许追加布局类（w-* / mt-* / flex-1 等）
 [diff](src/utils/diff.ts): 零依赖行级 diff 纯函数 `diffLines(a, b) → { lines, added, removed }`：LCS + 公共前后缀裁剪，删除行排在新增行之前
+[safeHref](src/utils/url.ts): 零依赖 URL 白名单纯函数 `safeHref(url) → string | undefined`：仅放行 http: / https: / mailto: 与站内相对路径（含 `//host`），trim 后拒绝控制字符与 `javascript:` / `data:` / `vbscript:` 等协议，供 Sources 与自定义链接复用
+
 
 ## 规约与接线（改组件前必读）
 
