@@ -49,32 +49,22 @@ applies-to:
 - `Reasoning` 自动展开/延迟收起只作用于本次由组件自动展开的块，**不得覆盖用户手动展开或收起的选择**；自动收起延迟定时器在用户再次操作或 `isStreaming` 重新变为 true 时必须清理。
 - `ApprovalCard` 审批后切到回执态（按钮移除换成回执文案）时：仅当状态变化由用户点击卡片内按钮触发时，才把焦点移到回执容器（`tabIndex={-1}`）；若状态变化来自外部流式推送，**不得抢**用户当前输入框的焦点。
 
-## 流式数据契约锚点
+## 流式数据契约锚点（S2 起现行契约）
 
-### S2 之前：当前代码现状（修改本节下方 S2 段前以这里为准）
-
-- `src/chat/streamReducer.ts:1` `ToolInvocation<TInput, TOutput>` 的 `status` 为 `'running' | 'done' | 'error'`，字段为 `toolCallId` / `toolName` / `input?` / `status` / `output?` / `errorText?`；tool 事件 `phase` 为 `'start' | 'end' | 'error'`。
-- `src/chat/streamReducer.ts:48` `ChatStreamState` 是平行字段结构：`assistantMessageId?`、`content: string`、`reasoning: string`、`tools: ToolInvocation[]`、`pending: { kind: 'text' | 'reasoning'; delta: string }[]`；`src/chat/streamReducer.ts:147` `createChatStreamReducer()` 返回 `{ reduce(map, event), flushDue(map, ids), finalize(state, event) }`。
-- 现行合并与终态行为：`delta` 只进 `pending`；`reduce` 遇到 `tool` 事件时**不先 flush pending**（直接 `mergeInvocation` 到 `tools` 数组），只有 `flushDue` 或 `finalize` 才把 `pending` 追加到 `content`/`reasoning` 末尾；`done` 事件 `content: string` 为**必填**且无条件覆盖 `content`（`reasoning` 传入时覆盖），`error` 带 `error: string`。`done`/`error` 在 `reduce` 内调 `finalize` 后把该 `conversationId` 桶从活跃 map 删除；消费方若在删桶前自行取终态需先调 `finalize`。
-- `src/index.ts:100-114` 当前导出 `createChatStreamReducer` 及相关类型、`Markdown`、`ChatComposer`、`useStickToBottom`/`isNearBottom`；`useStickToBottom` 现行默认贴底动效为 `smooth`，`isStuck()` 读 ref 不触发重渲染。S2 之前改动这些签名或默认行为按破坏性改动处理。
-
-### S2 目标契约（S2 任务内原地切换，并在同一任务把本节更新为现行契约）
-
-- **原地替换不双轨**：保留文件 `src/chat/streamReducer.ts` 与工厂名 `createChatStreamReducer<TInput = unknown, TOutput = unknown>()` 和 `{ reduce, flushDue, finalize }` 形状；删除 `content`/`reasoning`/`tools` 三桶平行结构与旧 `ToolInvocation` 三态，原地重写 `src/chat/streamReducer.test.ts`（不写旧测试保留 shim）。
-- **统一工具状态类型**：在 `src/chat/streamReducer.ts` 定义并导出 `ToolCallStatus`：
+- **原地替换不双轨**：`src/chat/streamReducer.ts` 导出 `createChatStreamReducer<TInput = unknown, TOutput = unknown>()`（返回 `{ reduce, flushDue, finalize }`）；`src/chat/groupChatParts.ts` 导出纯函数 `groupChatParts`。已移除旧 `ToolInvocation`、`assistantMessageId`、`done.content` 与 `'start' | 'end' | 'error'` 三态 phase，不留 deprecated 重导出或兼容 shim。
+- **统一工具状态类型**：`ToolCallStatus` 定义于 `src/chat/streamReducer.ts` 并由 `src/index.ts` 导出：
   `'input-streaming' | 'running' | 'approval-requested' | 'denied' | 'done' | 'error'`。
-  tool part 的 `status` 与 `ToolCall` 组件的 `status` 共用这一个联合类型；`ToolCall.tsx` 只 `import type` 引用，不定义第二套工具状态枚举，也不写转换适配函数。
-- **状态与 part 结构**：`ChatStreamState` 含 `parts`（有序数组，元素 `ChatPart` 判别联合：`text` / `reasoning` / `tool`，各带确定性 `id`；`tool` 含 `toolCallId`、`toolName`、`status: ToolCallStatus`、`inputText: string`（累积原始参数片段，不与 `input` 混用）及可选 `input` / `output` / `errorText`）、`pending`、`seq`（供生成确定性 part id）、运行状态与可选 `messageId`。
+  tool part 的 `status` 与后续 `ToolCall` / `ApprovalCard` 组件的 `status` 共用这一个联合类型；UI 组件只 `import type` 引用，不定义第二套工具状态枚举，也不写转换适配函数。
+- **状态与 part 结构**：`ChatStreamState` 含 `parts`（有序数组，元素 `ChatPart` 判别联合：`text` / `reasoning` / `tool`，各带由 state 内 `seq` 确定性生成的 `id`；`tool` 含 `toolCallId`、`toolName`、`status: ToolCallStatus`、`inputText: string`（累积原始参数片段，不与 `input` 混用）及可选 `input` / `output` / `errorText`）、`pending`、`seq`、`status: 'streaming' | 'done' | 'error'`、可选 `messageId` 与 `errorText?`。纯函数内部禁 `Date.now()` / `crypto.randomUUID()` / `Math.random()`，定时器调度与网络传输外置。
 - **事件与合并规则**：
   - `delta`（`kind: 'text' | 'reasoning'`）进 `pending`；`flushDue` 把 pending 按到达顺序合并进**末尾同类型 part**，末尾类型不同则新开 part（text 与 reasoning 交错不得串桶）。
   - tool 事件按 `phase` 判别联合：`'input-start' | 'input-delta' | 'input-end' | 'output' | 'error' | 'approval'`。
     - `input-start` 建 `input-streaming` part（同 `toolCallId` 已存在则幂等）；`input-delta` 只往 `inputText` 追加字符串（**不在半截 JSON 上做 `JSON.parse`**）；`input-end` 置 `running` 并落定 `input`（未传时对 `inputText` 做 `try/catch` 解析）。
     - `output` → `done` 写 `output`；`error` → `error` 写 `errorText`；`approval` 按 `approved` 为 `undefined` / `true` / `false` 分别映射 `approval-requested` / `running` / `denied`。
   - **`flush-before-structural-event` 不变量**：任何 tool 事件、运行 `done`、`error` 事件到达时，**必须先把 `pending` 冲刷进 `parts` 再做结构变更**，防止尚未 flush 的文本在之后追加到工具 part 后面导致顺序颠倒。
-  - `done` 事件**不再携带全量 `content` 覆盖字段**（多段交错 parts 无法由单个字符串无损回填）；终态生命周期与现行一致（`done`/`error` 在 `reduce` 内 finalize 后从活跃 map 删桶；`finalize` 返回含终态 `parts` 的快照，并把仍处于非终态（`input-streaming` / `running` / `approval-requested`）的工具统一标为 `error` 且写 `errorText: '已中断'`，与现行 `finalizeRunningTools` 的中断标记一致）。
-- **不可变性**：无变化的 `reduce` / `flushDue` 返回原 map 引用；只改动的桶/part 建新引用，未改动 part 保持原对象引用不变。
-- **纯分组函数 `groupChatParts`**（与状态机同任务交付，`src/chat/` 下纯 `.ts` 或同文件导出）：
-  把 `readonly ChatPart[]` 按**相邻连续**同类分组成 `part`（text 单条）、`group-reasoning`（连续 reasoning 数组）、`group-tool`（连续 tool 数组，附 `active`（组内有任一 `input-streaming`/`running`/`approval-requested` 即为 true）与 `hasError`（组内有 `error`）汇总）。被 text 或其他 part 隔开的同类项不得合并。连续 `group-reasoning` 在 UI 上渲染成单个 `Reasoning` 时，`isStreaming` 的判定口径在组件示例/契约里写清楚。
+  - `done` 事件**不携带全量 `content` 覆盖字段**；`error` 事件把文案写入 `ChatStreamState.errorText`。终态生命周期：`done`/`error` 在 `reduce` 内从活跃 map 删桶；`finalize` 返回含终态 `parts` 的快照，并把仍处于非终态（`input-streaming` / `running` / `approval-requested`）的工具统一标为 `error` 且写 `errorText: '已中断'`。
+- **不可变性**：无变化的 `reduce` / `flushDue` / `finalize` 返回原 map 或 state 引用；只改动的桶/part 建新引用，未改动 part 保持原对象引用不变；相同事件序列重放两次深比较完全相等。
+- **纯分组函数 `groupChatParts`**：把 `readonly ChatPart[]` 按**相邻连续**同类分组成 `part`（text 单条）、`group-reasoning`（连续 reasoning 数组）、`group-tool`（连续 tool 数组，附 `active`（组内有任一 `input-streaming`/`running`/`approval-requested` 即为 true）与 `hasError`（组内有 `error`）汇总）。被 text 或其他 part 隔开的同类项不得合并。连续 `group-reasoning` 在 UI 上渲染成单个 `Reasoning` 时，`isStreaming` 的判定口径在组件示例/契约里写清楚。
 
 ## 五件套同步与验收清单
 

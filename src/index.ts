@@ -97,9 +97,20 @@ export type { JsonViewProps } from './components/ui/JsonView'
 export { DiffView, MAX_RENDER_LINES } from './components/ui/DiffView'
 export type { DiffViewProps } from './components/ui/DiffView'
 
-// 聊天流式状态机（0.6.0 起，自 zhiyu 反哺）：纯 reducer，消费方自接 store 与 50ms 调度
+// 聊天流式状态机（0.6.0 起，自 zhiyu 反哺；0.11.0 起改为有序 parts 模型）：纯 reducer，消费方自接 store 与 50ms 调度
 export { createChatStreamReducer } from './chat/streamReducer'
-export type { ToolInvocation, ChatStreamEvent, ChatStreamState, ChatStreamMap } from './chat/streamReducer'
+export type {
+  ToolCallStatus,
+  ChatPart,
+  TextPart,
+  ReasoningPart,
+  ToolPart,
+  ChatStreamEvent,
+  ChatStreamState,
+  ChatStreamMap,
+} from './chat/streamReducer'
+export { groupChatParts } from './chat/groupChatParts'
+export type { ChatPartGroup } from './chat/groupChatParts'
 
 // 聊天 Markdown 渲染（0.6.0 起，自 zhiyu 反哺）
 export { Markdown } from './components/ui/Markdown'

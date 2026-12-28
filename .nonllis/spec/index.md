@@ -22,4 +22,4 @@
 
 - 改动配色、预加载或换肤入口时，按 [主题配色](theme-palettes.md) 验证首屏恢复、弹层继承、键盘焦点和对比度。
 - 改动文件选择/拖拽逻辑时，按 [FileUpload 契约](file-upload.md) 核对非文件拖放不被吞掉、reject 态 `dropEffect='copy'`、`input.value` 重置与 `FormData` 边界。
-- 新增或改动 AI Agent/聊天组件、`src/chat/` 流式状态机/分组函数时，按 [AI Agent 与聊天组件契约](agent-ui.md) 核对「当前代码现状 / S2 目标契约」状态一致性、五件套同步、`llms.txt` 双向锁、全量测试与 `docs build` 及浏览器交互/320px 窄屏验收。
+- 新增或改动 AI Agent/聊天组件、`src/chat/` 流式状态机/分组函数时，按 [AI Agent 与聊天组件契约](agent-ui.md) 核对现行有序 `parts` 状态契约、五件套同步、`llms.txt` 双向锁、全量测试与 `docs build` 及浏览器交互/320px 窄屏验收。

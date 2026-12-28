@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+**破坏性变更：聊天流式状态机改为有序 `parts` 模型（AI Agent 组件迭代 Step 2）**
+
+原地重写 `src/chat/streamReducer.ts`，不保留旧 API shim 或双轨实现；升级时需按新事件契约接入：
+
+- `ChatStreamState` 由 `content` / `reasoning` / `tools` 平行字段改为有序 `parts: ChatPart[]`（`text` / `reasoning` / `tool`，各带由 `seq` 确定性生成的 `id`）+ `pending` + `seq` + `status` + 可选 `messageId` / `errorText`；`assistantMessageId` 统一改名为 `messageId`
+- 删除 `ToolInvocation` 三态与 `done.content` / `done.reasoning` 全量覆盖字段；新增共享 6 态 `ToolCallStatus`（`input-streaming` / `running` / `approval-requested` / `denied` / `done` / `error`）与 `ChatPart` / `TextPart` / `ReasoningPart` / `ToolPart` 类型导出
+- `tool` 事件 `phase` 改为 `'input-start' | 'input-delta' | 'input-end' | 'output' | 'error' | 'approval'`；参数流经 `inputText` 累积，不在半截 JSON 上解析；`approval.approved` 为 `undefined` / `true` / `false` 分别映射 `approval-requested` / `running` / `denied`
+- 新增 `flush-before-structural-event` 不变量：任何 tool / done / error 事件前先冲刷 `pending` 到末尾同类型 part（类型不同则新开 part），保证「思考 → 工具 → 正文」交错顺序不丢失；终态生命周期不变（`done` / `error` 删桶，`finalize` 取终态快照并把未终结工具标 error「已中断」）
+- 新增纯分组函数 `groupChatParts` / `ChatPartGroup`：按连续相邻同类分组，汇总 `group-tool` 的 `active` / `hasError`；全量测试按新契约重写，零新运行时依赖
+
 新增 `Sources` 与 `safeHref`（AI Agent 组件迭代 Step 1，纯新增，不影响任何既有组件）：
 
 - `Sources`：基于 `Disclosure` 的可折叠引用来源列表，受控 `open` / 非受控 `defaultOpen`（默认 false）、`onOpenChange`、`labels.trigger`（默认 `参考来源（n）`）、`className`；`sources=[]` 返回 `null`；`SourceItem` 支持 `title` / `url` / `domain` / `snippet` / `author` / `publishedAt`，未传 `domain` 时从合法 http(s) 链接提取并去掉 `www.`，`snippet` 两行截断
