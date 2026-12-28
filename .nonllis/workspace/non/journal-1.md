@@ -573,3 +573,22 @@
 - 记录　文档示例提供「外部推送完成（不抢焦点）」按钮（onMouseDown preventDefault）真实演示焦点语义
 - 待办　执行 Step 7：AgentSteps 计划/步骤列表
 - 待办　随后执行 Step 8：全链路 parts 聊天示例 + v0.11.0 发版
+
+
+## Session 27: AI Agent 组件迭代 Step 7：AgentSteps 计划/步骤列表
+<!-- nonllis:session 27 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step7-agent-steps · **Branch**: `master`
+- 摘要　新增 AgentSteps 计划/步骤列表，含 5 态显式 status、进度条与 maxVisible 折叠，完成五件套、浏览器验收与独立复评。
+- 提交　`5d13c19f87128138408713d897b19943fed323f3` feat(agent): 新增 AgentSteps 计划/步骤列表组件
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/components/ui/AgentSteps.test.tsx src/test/llms.test.ts 通过（2 files / 12 tests）
+- 验证　pnpm test 通过（63 个测试文件 / 722 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/agent-steps 通过（展开/收起其余步骤、进度条 2/5→3/5、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（初评 del_71fol4_ao12 PASS + P3 修复后复评 del_71jgl7_muws PASS，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_71jgl7_muws (/tmp/acp-delegate/del_71jgl7_muws.out)): 独立只读评审（初评 del_71fol4_ao12 PASS 提出 3 项 P3 可选改进，修复后复评 del_71jgl7_muws PASS）逐条核对 AgentSteps 契约、进度口径、5 态图标与文案、maxVisible 折叠、五件套与工作区边界，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（63 files / 722 tests）、pnpm -C docs build 均 exit 0，并完成 320px 明暗主题与折叠/进度推进浏览器实测。
+- 记录　进度口径：分母 total 排除 cancelled、分子只算 done，total=0 不渲染 progressbar
+- 记录　5 态同时由图标与可读状态文案承载；标题与 description 补 wrap-anywhere 防 320px 长无空格串溢出
+- 记录　maxVisible 超出时显示前 N 条、其余放进 Disclosure 折叠，statusLabels 逐键浅合并
+- 待办　执行 Step 8：全链路 parts 聊天示例 + v0.11.0 发版（需单独授权 tag）

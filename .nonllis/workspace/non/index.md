@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 26
+- **Total Sessions**: 27
 - **Last Active**: 2026-12-28
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~575 | Active |
+| `journal-1.md` | ~594 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 27 | 2026-12-28 | AI Agent 组件迭代 Step 7：AgentSteps 计划/步骤列表 | `5d13c19f87128138408713d897b19943fed323f3` | `master` |
 | 26 | 2026-12-28 | AI Agent 组件迭代 Step 6：ApprovalCard 审批回执组件 | `a6bc84eb4478170851be435b805af165f5c5b4b6` | `master` |
 | 25 | 2026-12-28 | AI Agent 组件迭代 Step 5：Message、MessageList 与 useStickToBottom 调整 | `444511e9d6ec4f66862356f7161c4d628bcedb2e` | `master` |
 | 24 | 2026-12-28 | AI Agent 组件迭代 Step 4：Reasoning 思考折叠组件 | `0d2b25d7605407518910ee91d1b64a6f178024ea` | `master` |
