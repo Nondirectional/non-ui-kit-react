@@ -512,3 +512,23 @@
 - 记录　窄屏隐藏 summary chip 并允许折叠行换行，保证工具名与徽标完整可读；不新增图标或 actions 按钮
 - 待办　执行 Step 4：Reasoning 思考折叠组件
 - 待办　随后执行 Step 5：Message + MessageList + useStickToBottom 调整
+
+
+## Session 24: AI Agent 组件迭代 Step 4：Reasoning 思考折叠组件
+<!-- nonllis:session 24 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step4-reasoning · **Branch**: `master`
+- 摘要　新增 Reasoning 思考过程折叠块，以用户操作优先的状态机管理流式自动展开与延迟收起，完成五件套、浏览器验收与独立评审。
+- 提交　`0d2b25d7605407518910ee91d1b64a6f178024ea` feat(agent): 新增 Reasoning 思考过程折叠组件
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/components/ui/Reasoning.test.tsx src/test/llms.test.ts 通过（2 files / 15 tests）
+- 验证　pnpm test 通过（59 个测试文件 / 689 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/reasoning 通过（自动展开→耗时 2 秒→延迟 1000ms 收起、受控与自定义 formatDuration、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（acp_delegate reviewer del_706nzv_autc，无阻断缺陷）
+- 复核　independent review (acp_delegate reviewer del_706nzv_autc (/tmp/acp-delegate/del_706nzv_autc.out)): 独立只读评审（runId del_706nzv_autc）逐条核对 Reasoning 契约、用户优先状态机、受控请求语义、程序化 toggle 回响过滤、定时器清理、耗时展示及五件套同步与工作区边界，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（59 files / 689 tests）、pnpm -C docs build 均 exit 0，并完成 320px 明暗主题与自动延迟收起浏览器实测。评审提出的 P3 可选建议（autoClose/autoCloseDelay 动态变更不重置已启动定时器）不在 PRD 要求内。
+- 记录　自动展开只作用于本次由组件自动展开的块；任何用户折叠操作立即取消待执行自动收起并停止后续自动改动
+- 记录　以 next === expanded 过滤程序化 <details open> 触发的原生 toggle 回响，避免误判为用户操作
+- 记录　受控 open 下组件不私自改状态，只通过 onOpenChange 发出自动展开/收起请求，不持有内部定时器
+- 待办　执行 Step 5：Message + MessageList + useStickToBottom 调整
+- 待办　随后执行 Step 6：ApprovalCard 审批回执组件
