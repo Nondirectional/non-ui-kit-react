@@ -8,6 +8,7 @@ applies-to:
   - 'src/components/ui/Message*'
   - 'src/components/ui/MessageList*'
   - 'src/components/ui/ApprovalCard*'
+  - 'src/components/ui/AgentSteps*'
   - 'src/chat/**'
   - 'src/utils/url*'
   - 'src/hooks/useStickToBottom*'

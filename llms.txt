@@ -74,6 +74,7 @@
 [Message](src/components/ui/Message.tsx): 消息壳（`from: 'user' | 'assistant' | 'system'`，用 from 不用 role）：user 靠右限宽气泡（`bg-accent-soft`），assistant 通栏不限窄宽（表格/代码块不被挤压），system 居中弱提示；`header` / `actions` 上下插槽，纯 div 不加多余 role，正文由调用方组合
 [MessageList](src/components/ui/MessageList.tsx): 消息列表滚动壳（`role="log"` + `aria-label` 默认「消息列表」）：内部 `stuck` 状态由 `useStickToBottom({ behavior: 'auto', onStuckChange })` 驱动，未贴底时右下角悬浮 `Button`（`labels.scrollToBottom` 默认「回到底部」），点击 `stick('smooth')` 恢复跟随；`empty` 空态插槽，`deps` 长度须恒定
 [ApprovalCard](src/components/ui/ApprovalCard.tsx): HITL 人工审批与回执卡：`ApprovalStatus = 'approval-requested' | 'running' | 'done' | 'denied'` 与 `ToolCallStatus` 对应成员逐字一致（tool part 状态可直接传入，无映射函数）；request 态显示标题/说明/等宽 `command` / `details` 与按钮组（approve / 可选 alwaysApprove / deny），离开 request 后按钮整组替换为回执文案与语义徽标（防重复点击）；用户点击卡片按钮触发状态离开 request 时焦点移到回执容器（`tabIndex=-1`），外部流式推送改变 status 时不抢输入框焦点
+[AgentSteps](src/components/ui/AgentSteps.tsx): 计划/步骤列表（显式 `status` 数组统一覆盖 Plan/Todo/Queue，纯受控 `items`）：5 态 `pending`/`active`/`done`/`error`/`cancelled` 各配图标与可读文案（不只靠颜色），头部标题 + `role=progressbar` 进度条（分母排除 cancelled、分子只算 done，`total=0` 不渲染 progressbar）；`maxVisible` 超出时显示前 N 条、其余放进 Disclosure 折叠，`statusLabels` 逐键浅合并
 
 ### 精度敏感输入（货币/计量，Decimal 归一化，受控）
 

@@ -151,6 +151,15 @@ export type {
   ApprovalStatus,
 } from './components/ui/ApprovalCard'
 
+// AI Agent 计划/步骤列表
+export { AgentSteps } from './components/ui/AgentSteps'
+export type {
+  AgentStepsProps,
+  AgentStepsLabels,
+  AgentStepItem,
+  AgentStepStatus,
+} from './components/ui/AgentSteps'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'

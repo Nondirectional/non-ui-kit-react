@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+新增 `AgentSteps` 计划/步骤列表（AI Agent 组件迭代 Step 7，纯新增，不影响任何既有组件）：
+
+- 以显式 `status` 数组（`pending` / `active` / `done` / `error` / `cancelled`）统一覆盖 Plan、Todo 与队列场景，纯受控 `items`；5 态复用 `IconCheck` / `IconX` / `IconClock` 与 `animate-pulse` 圆点，并配可读状态文案（不只靠颜色），`statusLabels` 逐键浅合并
+- 头部标题（默认「执行计划」）+ `role=progressbar` 进度条；进度口径写死为「分母排除 cancelled、分子只算 done」，`total=0` 不渲染 progressbar
+- `maxVisible` 超出时显示前 N 条、其余放进 `Disclosure` 折叠（`expandRemaining(hiddenCount)` / `collapseRemaining` 文案可覆盖）
+- 零新增运行时依赖；同步导出、`llms.txt`、README 与文档站 `AgentSteps` 示例
+
 新增 `ApprovalCard` 人工审批与回执卡（AI Agent 组件迭代 Step 6，纯新增，不影响任何既有组件）：
 
 - `ApprovalStatus = 'approval-requested' | 'running' | 'done' | 'denied'` 与 `ToolCallStatus` 对应成员逐字一致，tool part 状态可直接传入（无状态映射适配器）；默认文案简体中文（`title`「执行确认」/`approve`「允许本次」/`alwaysApprove`「总是允许」/`deny`「拒绝」及四种回执文案），`labels` 可逐键覆盖
