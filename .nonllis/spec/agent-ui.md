@@ -7,6 +7,7 @@ applies-to:
   - 'src/components/ui/Reasoning*'
   - 'src/components/ui/Message*'
   - 'src/components/ui/MessageList*'
+  - 'src/components/ui/ApprovalCard*'
   - 'src/chat/**'
   - 'src/utils/url*'
   - 'src/hooks/useStickToBottom*'
@@ -51,7 +52,7 @@ applies-to:
 - 消息列表滚动容器壳用 `role="log"`（或语义列表加可读标签），流式追加文本**不要**额外挂 `aria-live="assertive"`，避免读屏器每 50ms 重复打断播报。空列表/空态通过可组合插槽（如 `empty`）交给调用方或现有 `EmptyState`。
 - **折叠行上的操作按钮**：优先放进 `Disclosure` 的 `actions` 槽（组件已提供不冒泡折叠的容器，`src/components/ui/Disclosure.tsx`）；不要直接塞进 `<summary>` 的可点击文本区域里。含交互按钮的折叠组件必须在**真实浏览器**中验证鼠标点击和键盘 Enter/Space 激活都**不会**误触发折叠（jsdom 测不准原生 `<details>`/`<summary>` 默认激活行为）。
 - `Reasoning` 自动展开/延迟收起只作用于本次由组件自动展开的块，**不得覆盖用户手动展开或收起的选择**；自动收起延迟定时器在用户再次操作或 `isStreaming` 重新变为 true 时必须清理。
-- `ApprovalCard` 审批后切到回执态（按钮移除换成回执文案）时：仅当状态变化由用户点击卡片内按钮触发时，才把焦点移到回执容器（`tabIndex={-1}`）；若状态变化来自外部流式推送，**不得抢**用户当前输入框的焦点。
+- `ApprovalCard` 审批后切到回执态（按钮移除换成回执文案）时：仅当状态变化由用户点击卡片内按钮触发时（按钮 `onClick` 先置 `pendingFocusRef`，effect 监听到 `status` 离开 `'approval-requested'` 后聚焦 `tabIndex={-1}` 的回执容器），才把焦点移到回执容器；若状态变化来自外部流式推送，**不得抢**用户当前输入框的焦点。`ApprovalStatus` 与 `ToolCallStatus` 对应成员逐字一致，无映射函数。
 
 ## 流式数据契约锚点（S2 起现行契约）
 

@@ -143,6 +143,14 @@ export type { MessageProps } from './components/ui/Message'
 export { MessageList } from './components/ui/MessageList'
 export type { MessageListProps, MessageListLabels } from './components/ui/MessageList'
 
+// AI Agent 人工审批与回执卡
+export { ApprovalCard } from './components/ui/ApprovalCard'
+export type {
+  ApprovalCardProps,
+  ApprovalCardLabels,
+  ApprovalStatus,
+} from './components/ui/ApprovalCard'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'

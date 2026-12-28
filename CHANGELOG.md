@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+新增 `ApprovalCard` 人工审批与回执卡（AI Agent 组件迭代 Step 6，纯新增，不影响任何既有组件）：
+
+- `ApprovalStatus = 'approval-requested' | 'running' | 'done' | 'denied'` 与 `ToolCallStatus` 对应成员逐字一致，tool part 状态可直接传入（无状态映射适配器）；默认文案简体中文（`title`「执行确认」/`approve`「允许本次」/`alwaysApprove`「总是允许」/`deny`「拒绝」及四种回执文案），`labels` 可逐键覆盖
+- `approval-requested` 态显示 `IconShield` + `Badge warning`、标题/说明/等宽 `command` / `details` 与按钮组（`onAlwaysApprove` 不传则不渲染）；其余状态按钮整组替换为 `Badge` + 回执文案，详情与命令保留可见便于审计
+- 焦点语义：用户点击卡片内按钮导致状态离开 request 时，焦点移到回执容器（`tabIndex=-1`）；外部流式推送导致的状态变化不抢输入框焦点
+- 零新增运行时依赖；同步导出、`llms.txt`、README 与文档站 `ApprovalCard` 示例
+
 调整 `useStickToBottom` 并新增 `Message` / `MessageList` 消息壳（AI Agent 组件迭代 Step 5）：
 
 - **破坏性变更 / 升级说明**：`useStickToBottom` 自动跟随默认 `behavior` 由 `'smooth'` 改为 `'auto'`（避免 50ms 流式追加连续 smooth 追赶滞后）；`stick(behavior?: ScrollBehavior)` 新增可选参数（缺省同 `options.behavior ?? 'auto'`，手动平滑贴底请传 `stick('smooth')`）；新增 `onStuckChange?: (stuck: boolean) => void` 在跟随布尔值翻转时回调，供响应式按钮显隐；`isNearBottom` / `threshold` / `deps` 约定不变。不为已归档消费方保留旧默认行为 shim

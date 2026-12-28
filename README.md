@@ -291,6 +291,7 @@ export default defineConfig({
 | `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，自动跟随默认 `behavior='auto'`，`stick(behavior?)` 强制贴底，`onStuckChange` 提供响应式跟随态） |
 | `Message` | 消息壳（`from` user/assistant/system；user 靠右限宽气泡、assistant 通栏、system 弱提示；`header`/`actions` 插槽） |
 | `MessageList` | 消息列表滚动壳（`role="log"`、`empty` 空态、未贴底时悬浮「回到底部」按钮并 `stick('smooth')`） |
+| `ApprovalCard` | HITL 人工审批与回执卡（状态对齐 `ToolCallStatus` 子集；request 按钮组 / 回执态防重复点击；用户点击后焦点回到回执，外部状态变化不抢焦点） |
 | `createChatStreamReducer` | 聊天流式状态机纯 reducer（有序 `parts` + 6 态 `ToolCallStatus`，delta 进 pending、50ms flush 调度由消费方持有，tool/done/error 前先冲刷 pending） |
 | `groupChatParts` | `ChatPart` 连续相邻分组纯函数（reasoning / tool 分组并汇总 `active` / `hasError`） |
 | `Sources` | 引用来源折叠列表（`SourceItem` + `safeHref` URL 白名单；受控 `open`/非受控 `defaultOpen`，非法链接降级纯文本不渲染 `<a>`） |

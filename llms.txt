@@ -73,6 +73,7 @@
 [Reasoning](src/components/ui/Reasoning.tsx): 思考过程折叠块（复用 Disclosure + IconBrain，正文由调用方组合）：`isStreaming` false→true 自动展开、true→false 仅对本次自动展开的块延迟 `autoCloseDelay`（默认 1000ms）收起，任何用户折叠操作立即取消自动收起并停止后续自动改动；受控 `open` 时只通过 `onOpenChange` 发出自动展开/收起请求；`duration` 外部优先，否则 streaming 期间按秒计时，`formatDuration` 默认 `已思考 ${s} 秒`
 [Message](src/components/ui/Message.tsx): 消息壳（`from: 'user' | 'assistant' | 'system'`，用 from 不用 role）：user 靠右限宽气泡（`bg-accent-soft`），assistant 通栏不限窄宽（表格/代码块不被挤压），system 居中弱提示；`header` / `actions` 上下插槽，纯 div 不加多余 role，正文由调用方组合
 [MessageList](src/components/ui/MessageList.tsx): 消息列表滚动壳（`role="log"` + `aria-label` 默认「消息列表」）：内部 `stuck` 状态由 `useStickToBottom({ behavior: 'auto', onStuckChange })` 驱动，未贴底时右下角悬浮 `Button`（`labels.scrollToBottom` 默认「回到底部」），点击 `stick('smooth')` 恢复跟随；`empty` 空态插槽，`deps` 长度须恒定
+[ApprovalCard](src/components/ui/ApprovalCard.tsx): HITL 人工审批与回执卡：`ApprovalStatus = 'approval-requested' | 'running' | 'done' | 'denied'` 与 `ToolCallStatus` 对应成员逐字一致（tool part 状态可直接传入，无映射函数）；request 态显示标题/说明/等宽 `command` / `details` 与按钮组（approve / 可选 alwaysApprove / deny），离开 request 后按钮整组替换为回执文案与语义徽标（防重复点击）；用户点击卡片按钮触发状态离开 request 时焦点移到回执容器（`tabIndex=-1`），外部流式推送改变 status 时不抢输入框焦点
 
 ### 精度敏感输入（货币/计量，Decimal 归一化，受控）
 

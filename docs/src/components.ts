@@ -94,6 +94,7 @@ export const groups = [
       page('reasoning', 'Reasoning', '展示 AI Agent 的思考过程折叠块，支持流式自动展开、延迟收起与耗时展示。'),
       page('message', 'Message', '消息壳：user 靠右气泡、assistant 通栏、system 弱提示，带 header 与 actions 插槽。'),
       page('message-list', 'MessageList', '消息列表滚动壳：自动跟随流式追加，未贴底时悬浮「回到底部」按钮。'),
+      page('approval-card', 'ApprovalCard', '展示 AI Agent 的人工审批请求与回执态，支持允许、总是允许与拒绝。'),
     ],
   },
 ]
