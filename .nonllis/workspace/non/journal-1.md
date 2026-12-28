@@ -592,3 +592,24 @@
 - 记录　5 态同时由图标与可读状态文案承载；标题与 description 补 wrap-anywhere 防 320px 长无空格串溢出
 - 记录　maxVisible 超出时显示前 N 条、其余放进 Disclosure 折叠，statusLabels 逐键浅合并
 - 待办　执行 Step 8：全链路 parts 聊天示例 + v0.11.0 发版（需单独授权 tag）
+
+
+## Session 28: AI Agent 组件迭代 Step 8：全链路示例、v0.11.0 发版与 Releases 补充
+<!-- nonllis:session 28 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step8-release · **Branch**: `master`
+- 摘要　新增全链路 AgentChat 示例，补全 CHANGELOG 遗漏并发布 v0.11.0，推送 master/tag 并补齐 13 个历史 Releases 与 v0.11.0 Release。
+- 提交　`6957228c0163637d7f892765d3ce3c94c0c008e9` release(agent): 全链路 Agent 聊天示例与 v0.11.0 发版
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm test 通过（63 个测试文件 / 722 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/agent-chat 通过（允许/拒绝两条审批路径、Markdown 表格、Sources、AgentSteps 4/4、停止与重放、320px 无横向溢出、浅色/深色可读）
+- 验证　GitHub Releases 核对通过（gh release list 共 19 条；v0.11.0 为 Latest，正文与 CHANGELOG 0.11.0 段一致；13 个历史 tag 已补齐）
+- 验证　独立只读评审通过（初评 del_71to46_61z3 PASS + P3 修复后复评 del_71xhqw_hi85 PASS，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_71xhqw_hi85 (/tmp/acp-delegate/del_71xhqw_hi85.out)): 独立只读评审（初评 del_71to46_61z3 PASS 指出示例步骤状态 P3，修复后复评 del_71xhqw_hi85 PASS）逐条核对 AgentChatExample 真实 reducer + groupChatParts 链路、审批允许/拒绝与步骤状态、README 职责划分、CHANGELOG 0.11.0 与破坏性升级说明、package.json 0.11.0 及 13 个历史 Release 补充方案，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（63 files / 722 tests）、pnpm -C docs build 均 exit 0，并完成允许/拒绝两条审批路径与 320px 明暗主题浏览器实测。
+- 记录　CHANGELOG 对照 git log v0.10.0..HEAD 补登 FileUpload、Toast 位置/滑动/异步堆叠、DataTable TanStack v9 + P0–P2 后收口为 0.11.0（2026-12-28），集中列破坏性变更与升级说明
+- 记录　package.json version 升 0.11.0，本地及远端打 tag v0.11.0 指向发版提交 6957228，并推送 master 以支持 GitHub Release
+- 记录　按 CHANGELOG 对应版本段为 13 个历史 tag 补建 Release，并新建 v0.11.0（Latest）；CHANGELOG 有 0.9.0 段但仓库无 v0.9.0 tag，未补建历史 tag
+- 记录　示例用真实 createChatStreamReducer + groupChatParts 驱动，审批暂停时步骤 3 显示进行中，允许后完成、拒绝后取消
+- 待办　（条件触发）Step 9：Markdown 流式性能/半截语法优化，需先达到性能或消费方反馈触发线
+- 待办　（远期储备）Step 10：Generative UI Catalog 契约与渲染器，需 ≥2 个真实消费方需求
