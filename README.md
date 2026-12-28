@@ -362,6 +362,19 @@ const result = await toast.promise(publishMenu(), {
 最新消息在前，折叠时最多显示三层。悬停、聚焦卡片或使用数量按钮可展开全部。
 展开、控件聚焦或页面隐藏时暂停计时，恢复后按各条剩余时长继续。
 
+### Agent 聊天组合示例
+
+文档站 `#/components/agent-chat`（`docs/src/examples/AgentChatExample.tsx`）演示完整的
+「思考 → 工具 → 人工审批 → Markdown → 引用」链路：
+
+- **UI 组件**：`MessageList` / `Message` 负责消息布局与跟随滚动，`Reasoning`、`ToolCall`、
+  `ApprovalCard`、`Markdown`、`Sources`、`AgentSteps` 消费纯 props 渲染，`ChatComposer`
+  负责输入与停止；`groupChatParts` 将有序 `parts` 折叠为连续思考/工具组。
+- **消费方持有的状态**：`createChatStreamReducer` 维护有序 `parts` 与 `pending`，50ms
+  `flushDue` 调度、SSE/WebSocket 传输、定时器、审批回调与消息历史持久化全部在应用层；
+  本包不绑死任何流式协议、store 或后端。
+- `Sources` 的 `safeHref` 与 `Markdown` 的默认 URL 处理共同约束模型生成链接的协议白名单。
+
 ## 文件上传
 
 `FileUpload` 只负责选择、拖拽与校验，不发起任何网络请求；上传传输由调用方通过 `File[]` 自行处理。

@@ -96,6 +96,7 @@ export const groups = [
       page('message-list', 'MessageList', '消息列表滚动壳：自动跟随流式追加，未贴底时悬浮「回到底部」按钮。'),
       page('approval-card', 'ApprovalCard', '展示 AI Agent 的人工审批请求与回执态，支持允许、总是允许与拒绝。'),
       page('agent-steps', 'AgentSteps', '展示 AI Agent 的执行计划与步骤状态，含进度条与 maxVisible 折叠。'),
+      page('agent-chat', 'AgentChat', '全链路 ReAct 示例：思考 → 工具 → 人工审批 → Markdown → 引用，由有序 parts 状态机驱动。'),
     ],
   },
 ]

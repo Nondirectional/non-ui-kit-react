@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+## 0.11.0（2026-12-28）
+
+**破坏性变更与升级说明（AI Agent 组件迭代）**
+
+本版本为 pre-1.0 minor，按约定允许破坏性改进，不为已归档消费方保留旧 API shim 或双轨实现。升级时需关注三处接口变化：
+
+1. `createChatStreamReducer` / `ChatStreamState` 由 `content` / `reasoning` / `tools` 平行三桶改为有序 `parts: ChatPart[]`（`text` / `reasoning` / `tool`，确定性 `id`），`assistantMessageId` 改为 `messageId`；删除 `ToolInvocation` 三态与 `done.content` / `done.reasoning` 全量覆盖字段。tool 事件 `phase` 改为 `'input-start' | 'input-delta' | 'input-end' | 'output' | 'error' | 'approval'`，新增 `flush-before-structural-event` 不变量；用 `groupChatParts` 分组渲染。
+2. `ToolCallStatus` 统一为 6 态（`input-streaming` / `running` / `approval-requested` / `denied` / `done` / `error`），`ToolCall`、`ApprovalCard`（`ApprovalStatus` 为其四态子集）与 tool part 共用同一类型，无适配函数。
+3. `useStickToBottom` 自动跟随默认 `behavior` 由 `'smooth'` 改为 `'auto'`；`stick(behavior?)` 可传 `'smooth'` 获得平滑贴底；新增 `onStuckChange` 提供响应式跟随态。
+
 新增 `AgentSteps` 计划/步骤列表（AI Agent 组件迭代 Step 7，纯新增，不影响任何既有组件）：
 
 - 以显式 `status` 数组（`pending` / `active` / `done` / `error` / `cancelled`）统一覆盖 Plan、Todo 与队列场景，纯受控 `items`；5 态复用 `IconCheck` / `IconX` / `IconClock` 与 `animate-pulse` 圆点，并配可读状态文案（不只靠颜色），`statusLabels` 逐键浅合并
@@ -78,6 +88,14 @@
 - 视觉（照参考截图）：容器 `bg-sidebar` 内凹底 + `border-border` + `p-0.5`；未选段 `text-fg-muted` 透明边框；选中段凸起 `bg-surface` + `border-border-strong` + `text-fg`。**不使用 accent 染色**——与 `Tabs` 的「accent 实心胶囊」刻意区分：切内容面板用 `Tabs`，选一个取值用本组件
 - 边框常驻且未选为透明（避免选中时多出 1px 抖动）；无 `fullWidth` 等宽铺满（Android 侧 M3 `SegmentedButton` 无法取行内 weight，双端会分叉，需要时由外层布局解决）
 - 兼容性：纯新增，不改任何既有组件；`orientation` 固定 horizontal 不对外开放
+
+新增 `FileUpload` 文件选择/拖拽组件（参考 react-dropzone，零上传传输与零新依赖）：点击/键盘/拖拽、`accept` / `maxSize` / `maxFiles` / `validator`、拒绝原因与自定义提示、已选列表与移除、受控 `value` + 非受控 `defaultValue`、`onDrop(accepted, rejections)`；非文件拖放不被吞掉、reject 态 `dropEffect='copy'`、`input.value` 重置与 `FormData` 边界均已处理。
+
+增强 `ToastProvider` / `useToast`：支持六种位置（默认 `top-center`）、鼠标/触屏左右滑动关闭（可 `swipeToDismiss={false}` 关闭）、可展开消息堆叠、操作按钮与 `promise` 异步原位反馈。
+
+`DataTable` 接入 TanStack Table v9 并完成 P0–P2 多阶段增强：本地排序/计算列/自动分页、跨页行选择与工具栏批量操作、全局搜索/列筛选/列显隐、固定表头与列/密度切换/行详情、列宽调整与列序保存偏好、多列排序/分组表头/树形行/分组汇总、虚拟滚动与单元格编辑。
+
+新增全链路 Agent 聊天示例 `#/components/agent-chat`：真实的 `createChatStreamReducer` + `groupChatParts` 驱动「思考 → 工具 → 人工审批 → Markdown → 引用」，README 同步补充「Agent 聊天组合示例」说明 UI 组件与消费方状态的职责边界。
 
 ## 0.10.0（2026-12-13）
 
