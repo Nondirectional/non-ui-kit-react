@@ -553,3 +553,23 @@
 - 记录　MessageList 悬浮「回到底部」按钮置于右下角（justify-end pr-3），与 PRD/spec/CHANGELOG/llms.txt 一致
 - 待办　执行 Step 6：ApprovalCard 审批回执组件
 - 待办　随后执行 Step 7：AgentSteps 计划/步骤列表
+
+
+## Session 26: AI Agent 组件迭代 Step 6：ApprovalCard 审批回执组件
+<!-- nonllis:session 26 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step6-approval-card · **Branch**: `master`
+- 摘要　新增 ApprovalCard 人工审批与回执卡，状态对齐 ToolCallStatus 子集，完成焦点语义、五件套、浏览器验收与独立复评。
+- 提交　`a6bc84eb4478170851be435b805af165f5c5b4b6` feat(agent): 新增 ApprovalCard 人工审批与回执卡
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/components/ui/ApprovalCard.test.tsx src/test/llms.test.ts 通过（2 files / 14 tests）
+- 验证　pnpm test 通过（62 个测试文件 / 713 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/approval-card 通过（点击允许后焦点移到回执 div、外部推送完成不抢输入框焦点、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（初评 del_7110vx_7zpf + 示例修复后复评 del_714cvs_614a，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_714cvs_614a (/tmp/acp-delegate/del_714cvs_614a.out)): 独立只读评审（初评 del_7110vx_7zpf 指出示例演示不足，修复后复评 del_714cvs_614a）逐条核对 ApprovalStatus 与 ToolCallStatus 一致性、request/回执态切换、焦点语义与 4 条焦点测试、五件套同步及工作区边界，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（62 files / 713 tests）、pnpm -C docs build 均 exit 0，并完成 320px 明暗主题与两条焦点路径浏览器实测。
+- 记录　ApprovalStatus 使用 ToolCallStatus 的四个对应成员逐字命名，tool part 状态可直接传入，无映射适配器
+- 记录　用户点击卡片按钮触发状态离开 request 时以 pendingFocusRef 聚焦回执容器（tabIndex=-1）；外部流式推送改变 status 不抢输入框焦点
+- 记录　文档示例提供「外部推送完成（不抢焦点）」按钮（onMouseDown preventDefault）真实演示焦点语义
+- 待办　执行 Step 7：AgentSteps 计划/步骤列表
+- 待办　随后执行 Step 8：全链路 parts 聊天示例 + v0.11.0 发版
