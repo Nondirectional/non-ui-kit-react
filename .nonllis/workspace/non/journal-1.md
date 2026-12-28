@@ -453,3 +453,22 @@
 - 记录　S8 发版前对照 git log v0.10.0..HEAD 补登 CHANGELOG.md Unreleased 遗漏条目
 - 待办　执行 Step 1：Sources + safeHref
 - 待办　随后执行 Step 2：原地重写 createChatStreamReducer 为有序 parts 模型 + groupChatParts
+
+
+## Session 21: AI Agent 组件迭代 Step 1：Sources 与 safeHref
+<!-- nonllis:session 21 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step1-sources · **Branch**: `master`
+- 摘要　新增 Sources 引用来源组件与 safeHref URL 白名单纯函数，完成五件套同步、浏览器验收与独立只读评审。
+- 提交　`9b2200880b796d978795695c77e6e89ba64d91a6` feat(agent): 新增 Sources 引用来源组件与 safeHref URL 白名单
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm test 通过（56 个测试文件 / 654 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　pnpm exec vitest run src/utils/url.test.ts src/components/ui/Sources.test.tsx src/test/llms.test.ts 通过（3 files / 19 tests）
+- 验证　Orca 浏览器实测 #/components/sources 通过（直达、折叠/受控交互、javascript: 降级纯文本、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（acp_delegate reviewer del_6z9vvr_ygy4，无阻断缺陷）
+- 复核　independent review (acp_delegate reviewer del_6z9vvr_ygy4 (/tmp/acp-delegate/del_6z9vvr_ygy4.out)): 独立只读评审（runId del_6z9vvr_ygy4）逐条核对 safeHref 白名单与绕过防护、Sources 契约与窄屏/无障碍/语义 token 不变量、五件套同步（含 llms.txt 双向锁与 agent-ui.md applies-to）及工作区边界，并独立复跑 typecheck、窄跑测试与全量 pnpm test（56 files / 654 tests），结论为通过且无缺陷；实现者另完成 pnpm -C docs build 与 Orca 浏览器 320px/明暗主题实测。
+- 记录　safeHref 仅放行 http:/https:/mailto: 与站内相对路径（含 //host），非法 URL 降级纯文本不渲染 <a>
+- 记录　SourceItem 命名保留便于后续 InlineCitation 复用；不引入 zod 或新运行时依赖
+- 记录　不修改既有组件与流式状态机，提交仅含本任务路径
+- 待办　执行 Step 2：原地重写 createChatStreamReducer 为有序 parts 模型 + groupChatParts

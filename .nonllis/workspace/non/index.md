@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 20
+- **Total Sessions**: 21
 - **Last Active**: 2026-12-28
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~455 | Active |
+| `journal-1.md` | ~474 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 21 | 2026-12-28 | AI Agent 组件迭代 Step 1：Sources 与 safeHref | `9b2200880b796d978795695c77e6e89ba64d91a6` | `master` |
 | 20 | 2026-12-28 | AI Agent 组件迭代 Step 0：规范基线 | `6b411dd55ae7ad2a31a9b9938b3793a54f352746` | `master` |
 | 19 | 2026-12-25 | FileUpload 上传组件（参考 react-dropzone） | `1a0b60378262edf79405d94affae8b2ca1f12bb1` | `master` |
 | 18 | 2026-12-25 | DataTable 接入 TanStack Table 并分阶段增强 | `6aa709eb1696396c72e5ace14937b399938f2d56` | `master` |
