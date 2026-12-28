@@ -472,3 +472,23 @@
 - 记录　SourceItem 命名保留便于后续 InlineCitation 复用；不引入 zod 或新运行时依赖
 - 记录　不修改既有组件与流式状态机，提交仅含本任务路径
 - 待办　执行 Step 2：原地重写 createChatStreamReducer 为有序 parts 模型 + groupChatParts
+
+
+## Session 22: AI Agent 组件迭代 Step 2：有序 parts 流式状态机与 groupChatParts
+<!-- nonllis:session 22 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step2-parts-reducer · **Branch**: `master`
+- 摘要　原地重写 createChatStreamReducer 为有序 parts 模型与共享 6 态 ToolCallStatus，新增 groupChatParts 纯分组函数，完成五件套、破坏性变更说明与独立评审。
+- 提交　`feb42439cfad79e63699bbf18407c558b47f1f50` refactor(agent): 聊天流式状态机改为有序 parts 模型并新增 groupChatParts
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/chat/streamReducer.test.ts src/chat/groupChatParts.test.ts src/test/llms.test.ts 通过（3 files / 30 tests）
+- 验证　pnpm test 通过（57 个测试文件 / 661 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　独立只读评审通过（acp_delegate reviewer del_6zqs8s_utnt，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_6zqs8s_utnt (/tmp/acp-delegate/del_6zqs8s_utnt.out)): 独立只读评审（runId del_6zqs8s_utnt）逐条核对纯函数纪律与确定性、ToolCallStatus 6 态与 tool 六 phase 语义、flush-before-structural-event 与终态生命周期、groupChatParts 连续相邻分组与 active/hasError、旧 API 清理及五件套同步，并独立复跑 tsc --noEmit，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（57 files / 661 tests）、pnpm -C docs build 均 exit 0。评审提出的 P3 可选建议（幂等 tool 事件后复用 flushed.parts 数组引用）不影响验收。
+- 记录　保留 src/chat/streamReducer.ts 路径与 createChatStreamReducer 工厂名，原地切换为有序 parts 模型，不留旧 API shim 或双轨实现
+- 记录　ToolCallStatus 6 态在 src/chat/streamReducer.ts 定义并由根入口导出，供后续 ToolCall / ApprovalCard 共用
+- 记录　flush-before-structural-event 为硬不变量；done 不再全量覆盖 content，未终结工具在 finalize 标 error「已中断」
+- 记录　groupChatParts 独立落在 src/chat/groupChatParts.ts，只合并连续相邻同类 part，汇总 active / hasError
+- 待办　执行 Step 3：ToolCall 组件（status 直接共用 ToolCallStatus，无适配函数）
+- 待办　随后执行 Step 4：Reasoning 思考折叠组件
