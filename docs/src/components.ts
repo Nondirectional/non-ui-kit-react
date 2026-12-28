@@ -91,6 +91,7 @@ export const groups = [
       page('chat-composer', 'ChatComposer', '输入并发送消息，演示停止生成和编辑附件列表。'),
       page('sources', 'Sources', '展示 RAG / 搜索回答的参考来源，可对模型生成的链接做 URL 白名单过滤。'),
       page('tool-call', 'ToolCall', '展示 AI Agent 的工具调用状态、流式参数片段、入参出参与自定义结果区。'),
+      page('reasoning', 'Reasoning', '展示 AI Agent 的思考过程折叠块，支持流式自动展开、延迟收起与耗时展示。'),
     ],
   },
 ]

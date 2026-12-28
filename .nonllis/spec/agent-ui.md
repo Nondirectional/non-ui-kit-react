@@ -4,6 +4,7 @@ applies-to:
   - 'src/components/ui/ChatComposer*'
   - 'src/components/ui/Sources*'
   - 'src/components/ui/ToolCall*'
+  - 'src/components/ui/Reasoning*'
   - 'src/chat/**'
   - 'src/utils/url*'
   - 'src/hooks/useStickToBottom*'

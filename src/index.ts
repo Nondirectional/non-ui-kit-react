@@ -133,6 +133,10 @@ export { safeHref } from './utils/url'
 export { ToolCall } from './components/ui/ToolCall'
 export type { ToolCallProps, ToolCallLabels } from './components/ui/ToolCall'
 
+// AI Agent 思考过程折叠块
+export { Reasoning } from './components/ui/Reasoning'
+export type { ReasoningProps, ReasoningLabels } from './components/ui/Reasoning'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'

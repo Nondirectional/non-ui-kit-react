@@ -293,6 +293,7 @@ export default defineConfig({
 | `groupChatParts` | `ChatPart` 连续相邻分组纯函数（reasoning / tool 分组并汇总 `active` / `hasError`） |
 | `Sources` | 引用来源折叠列表（`SourceItem` + `safeHref` URL 白名单；受控 `open`/非受控 `defaultOpen`，非法链接降级纯文本不渲染 `<a>`） |
 | `ToolCall` | 工具调用卡（复用 `ToolCallStatus` 6 态徽标与中文文案；流式 `inputText` 原样展示，`input`/`output` 走 `JsonView`，支持 `children` 自定义结果区） |
+| `Reasoning` | 思考过程折叠块（流式自动展开/延迟收起、用户操作优先；受控 `open` 只发 `onOpenChange` 请求，支持耗时展示与 `labels` 覆盖） |
 | `safeHref` | URL 白名单纯函数：仅放行 `http:`/`https:`/`mailto:` 与站内相对路径，拦截 `javascript:`/`data:` 等协议 |
 | `Input` / `Textarea` | 原生 input / textarea 薄封装（forwardRef，className 只追加布局类） |
 | `FileUpload` | 文件选择/拖拽 UI 组件（参考 react-dropzone，零上传传输与零新依赖）：点击/键盘/拖拽、`accept` / `maxSize` / `maxFiles` / `validator`、拒绝原因与自定义提示、已选列表与移除、受控 `value` + 非受控 `defaultValue`、`onDrop(accepted, rejections)` |

@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+新增 `Reasoning` 思考过程折叠块（AI Agent 组件迭代 Step 4，纯新增，不影响任何既有组件）：
+
+- 基于 `Disclosure` + `IconBrain`，正文由调用方组合（`children`），`variant` 默认 `plain`，`labels` 默认 `streaming: '正在思考…'` / `idle: '思考过程'`，`formatDuration` 默认 `已思考 ${s} 秒`
+- 「用户操作优先」状态机：`isStreaming` false→true 自动展开一次；true→false 仅对本次自动展开的块延迟 `autoCloseDelay`（默认 1000ms）收起；用户手动折叠立即取消待执行自动收起并停止后续自动改动；受控 `open` 时组件不私自改状态，仅通过 `onOpenChange` 发出自动展开/收起请求
+- `duration` 外部传入优先，否则在 streaming 期间按秒计时并在流结束后保留；卸载或流重启时清理定时器
+- 零新增运行时依赖；同步导出、`llms.txt`、README 与文档站 `Reasoning` 示例
+
 新增 `ToolCall` 工具调用卡（AI Agent 组件迭代 Step 3，纯新增，不影响任何既有组件）：
 
 - `status` 直接共用 Step 2 的 `ToolCallStatus` 6 态（`input-streaming` / `running` / `approval-requested` / `denied` / `done` / `error`），不定义第二套枚举、不写适配函数；`Badge` dot + 中文状态文案（accent / warning / success / neutral / danger 映射），`labels.statusLabels` 逐键浅合并
