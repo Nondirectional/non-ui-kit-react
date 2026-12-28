@@ -434,3 +434,22 @@
 - 记录　边界修正：仅文件拖放 preventDefault 并加强 hasDragFiles 与多实例卸载；reject 态 dropEffect 保持 copy 以支持 drop 后校验与部分接受；accept 扩展名 endsWith 兼容 .tar.gz；移除 public name 并说明以 File[] 构造 FormData；320px 长文本 wrap-anywhere；PRD/design 同步 multiple=false 首个合法文件替换
 - 记录　按 nonllis-check spec 沉淀 .nonllis/spec/file-upload.md 并登记 .nonllis/spec/index.md，同步任务 PRD/design
 - 记录　未验证边界：真实系统文件对话框、系统 OS 拖拽与 Firefox/Safari；CDP 为浏览器内合成拖放
+
+
+## Session 20: AI Agent 组件迭代 Step 0：规范基线
+<!-- nonllis:session 20 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step0-spec-baseline · **Branch**: `master`
+- 摘要　建立 .nonllis/spec/agent-ui.md 并登记到 spec/index.md，固化 S1–S8 兼容策略、工程不变量、流式 parts 契约锚点与验收清单；未改产品代码。
+- 提交　`6b411dd55ae7ad2a31a9b9938b3793a54f352746` docs(spec): AI Agent 组件迭代 Step 0 规范基线
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm test 通过（54 个测试文件 / 638 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　独立只读评审通过（acp_delegate reviewer del_6z0ik3_qa2g，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_6z0ik3_qa2g (/tmp/acp-delegate/del_6z0ik3_qa2g.out)): 独立只读评审（runId del_6z0ik3_qa2g）逐条核对 agent-ui.md 的 applies-to 与 7 组条款、全部代码锚点行号、S2 前现状与 S2 目标契约分节、spec/index.md 两处链接、工作区边界及 research/baseline.md 证据，结论为通过且无缺陷；实现者另于评审前重跑 pnpm typecheck、pnpm test（54 files / 638 tests）、pnpm -C docs build 均 exit 0。
+- 记录　zhiyu、nontica 已归档，组件与状态机设计不为它们保留兼容垫片或双轨实现；pre-1.0 破坏性改进走 0.x.0 minor 并在 CHANGELOG 写明升级说明
+- 记录　长期规范只沉淀稳定规则与契约，一次性基线数字放任务目录 research/baseline.md
+- 记录　ToolCallStatus 与 tool part status 在 S2 共用同一 6 态联合，定义于 src/chat/streamReducer.ts 并由 src/index.ts 导出
+- 记录　S8 发版前对照 git log v0.10.0..HEAD 补登 CHANGELOG.md Unreleased 遗漏条目
+- 待办　执行 Step 1：Sources + safeHref
+- 待办　随后执行 Step 2：原地重写 createChatStreamReducer 为有序 parts 模型 + groupChatParts
