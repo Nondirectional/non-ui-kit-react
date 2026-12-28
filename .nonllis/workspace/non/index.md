@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 22
+- **Total Sessions**: 23
 - **Last Active**: 2026-12-28
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~494 | Active |
+| `journal-1.md` | ~514 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 23 | 2026-12-28 | AI Agent 组件迭代 Step 3：ToolCall 工具调用卡 | `35bbeeff53e0a583ea90ed952c210f1c7d5eb0fc` | `master` |
 | 22 | 2026-12-28 | AI Agent 组件迭代 Step 2：有序 parts 流式状态机与 groupChatParts | `feb42439cfad79e63699bbf18407c558b47f1f50` | `master` |
 | 21 | 2026-12-28 | AI Agent 组件迭代 Step 1：Sources 与 safeHref | `9b2200880b796d978795695c77e6e89ba64d91a6` | `master` |
 | 20 | 2026-12-28 | AI Agent 组件迭代 Step 0：规范基线 | `6b411dd55ae7ad2a31a9b9938b3793a54f352746` | `master` |

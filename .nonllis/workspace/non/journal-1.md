@@ -492,3 +492,23 @@
 - 记录　groupChatParts 独立落在 src/chat/groupChatParts.ts，只合并连续相邻同类 part，汇总 active / hasError
 - 待办　执行 Step 3：ToolCall 组件（status 直接共用 ToolCallStatus，无适配函数）
 - 待办　随后执行 Step 4：Reasoning 思考折叠组件
+
+
+## Session 23: AI Agent 组件迭代 Step 3：ToolCall 工具调用卡
+<!-- nonllis:session 23 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step3-tool-call · **Branch**: `master`
+- 摘要　新增 ToolCall 工具调用卡，直接复用 ToolCallStatus 6 态，完成五件套、窄屏浏览器验收与独立评审。
+- 提交　`35bbeeff53e0a583ea90ed952c210f1c7d5eb0fc` feat(agent): 新增 ToolCall 工具调用卡并复用 ToolCallStatus
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/components/ui/ToolCall.test.tsx src/test/llms.test.ts 通过（2 files / 19 tests）
+- 验证　pnpm test 通过（58 个测试文件 / 677 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/tool-call 通过（直达、6 态与折叠/受控交互、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（acp_delegate reviewer del_6zz4ll_r6rw，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_6zz4ll_r6rw (/tmp/acp-delegate/del_6zz4ll_r6rw.out)): 独立只读评审（runId del_6zz4ll_r6rw）逐条核对 ToolCallStatus 类型复用、6 态徽标与文案、受控/非受控折叠、inputText 原样渲染、JsonView/error/children 分支、语义 token 与窄屏布局、五件套同步及工作区边界，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（58 files / 677 tests）、pnpm -C docs build 均 exit 0，并完成 320px 明暗主题浏览器实测。
+- 记录　ToolCall.status 直接 import type 复用 src/chat/streamReducer 的 ToolCallStatus，无第二套枚举或适配函数
+- 记录　statusLabels 逐键浅合并；input-streaming 原始 inputText 直接 <pre> 渲染，不二次 JSON.stringify
+- 记录　窄屏隐藏 summary chip 并允许折叠行换行，保证工具名与徽标完整可读；不新增图标或 actions 按钮
+- 待办　执行 Step 4：Reasoning 思考折叠组件
+- 待办　随后执行 Step 5：Message + MessageList + useStickToBottom 调整
