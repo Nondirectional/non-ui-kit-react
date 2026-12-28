@@ -532,3 +532,24 @@
 - 记录　受控 open 下组件不私自改状态，只通过 onOpenChange 发出自动展开/收起请求，不持有内部定时器
 - 待办　执行 Step 5：Message + MessageList + useStickToBottom 调整
 - 待办　随后执行 Step 6：ApprovalCard 审批回执组件
+
+
+## Session 25: AI Agent 组件迭代 Step 5：Message、MessageList 与 useStickToBottom 调整
+<!-- nonllis:session 25 -->
+
+- **Date**: 2026-12-28 · **Task**: 12-28-ai-agent-step5-message-list · **Branch**: `master`
+- 摘要　理顺 useStickToBottom 默认 auto 跟随与 onStuckChange，新增 Message/MessageList 消息壳与滚动列表壳，完成五件套、浏览器验收与独立复评。
+- 提交　`444511e9d6ec4f66862356f7161c4d628bcedb2e` feat(agent): 新增 Message/MessageList 并理顺 useStickToBottom
+- 验证　pnpm typecheck 通过（tsc --noEmit，exit 0）
+- 验证　pnpm exec vitest run src/components/ui/MessageList.test.tsx src/test/llms.test.ts 通过（2 files / 9 tests）
+- 验证　pnpm exec vitest run src/hooks/useStickToBottom.test.tsx src/components/ui/Message.test.tsx src/components/ui/MessageList.test.tsx src/test/llms.test.ts 通过（4 files / 26 tests）
+- 验证　pnpm test 通过（61 个测试文件 / 702 个用例全绿）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测 #/components/message 与 #/components/message-list 通过（回到底部按钮调用 stick('smooth')、追加消息与空态、320px 无横向溢出、浅色/深色可读）
+- 验证　独立只读评审通过（初评 del_70t08n_7fe3 + 修复后复评 del_70vybf_99w3，无缺陷）
+- 复核　independent review (acp_delegate reviewer del_70vybf_99w3 (/tmp/acp-delegate/del_70vybf_99w3.out)): 独立只读评审（初评 del_70t08n_7fe3 发现 P3 按钮位置与文档描述不一致，修复后复评 del_70vybf_99w3）逐条核对 useStickToBottom 新契约、Message/MessageList 实现与测试、五件套同步及工作区边界，结论为通过且无缺陷；实现者全量验证 pnpm typecheck、pnpm test（61 files / 702 tests）、pnpm -C docs build 均 exit 0，并完成两个文档页的 320px 明暗主题与滚动交互实测。
+- 记录　useStickToBottom 自动跟随默认 behavior='auto'，stick(behavior?) 可传 'smooth'，onStuckChange 仅在跟随布尔值翻转时触发；不为归档消费方保留旧 smooth 默认行为 shim
+- 记录　Message 用 from 不用 role，assistant 通栏不限窄宽以容纳表格与代码块
+- 记录　MessageList 悬浮「回到底部」按钮置于右下角（justify-end pr-3），与 PRD/spec/CHANGELOG/llms.txt 一致
+- 待办　执行 Step 6：ApprovalCard 审批回执组件
+- 待办　随后执行 Step 7：AgentSteps 计划/步骤列表

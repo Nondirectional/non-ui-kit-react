@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 24
+- **Total Sessions**: 25
 - **Last Active**: 2026-12-28
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~534 | Active |
+| `journal-1.md` | ~555 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 25 | 2026-12-28 | AI Agent 组件迭代 Step 5：Message、MessageList 与 useStickToBottom 调整 | `444511e9d6ec4f66862356f7161c4d628bcedb2e` | `master` |
 | 24 | 2026-12-28 | AI Agent 组件迭代 Step 4：Reasoning 思考折叠组件 | `0d2b25d7605407518910ee91d1b64a6f178024ea` | `master` |
 | 23 | 2026-12-28 | AI Agent 组件迭代 Step 3：ToolCall 工具调用卡 | `35bbeeff53e0a583ea90ed952c210f1c7d5eb0fc` | `master` |
 | 22 | 2026-12-28 | AI Agent 组件迭代 Step 2：有序 parts 流式状态机与 groupChatParts | `feb42439cfad79e63699bbf18407c558b47f1f50` | `master` |
