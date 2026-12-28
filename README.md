@@ -288,7 +288,9 @@ export default defineConfig({
 | `DiffView` | 行级 diff 渲染（红删/绿增），默认最多 300 行；算法见 `diffLines` |
 | `Markdown` | Markdown 渲染（GFM + 代码高亮 + `streaming` 光标）；样式需 `@import '@non/ui/markdown.css'` |
 | `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮；0.9.0 起框内 accessory 插槽；0.10.0 起 attachments 附件区、onPaste/onDrop 透传、accessoryWidth） |
-| `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，`stick()` 强制贴底） |
+| `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，自动跟随默认 `behavior='auto'`，`stick(behavior?)` 强制贴底，`onStuckChange` 提供响应式跟随态） |
+| `Message` | 消息壳（`from` user/assistant/system；user 靠右限宽气泡、assistant 通栏、system 弱提示；`header`/`actions` 插槽） |
+| `MessageList` | 消息列表滚动壳（`role="log"`、`empty` 空态、未贴底时悬浮「回到底部」按钮并 `stick('smooth')`） |
 | `createChatStreamReducer` | 聊天流式状态机纯 reducer（有序 `parts` + 6 态 `ToolCallStatus`，delta 进 pending、50ms flush 调度由消费方持有，tool/done/error 前先冲刷 pending） |
 | `groupChatParts` | `ChatPart` 连续相邻分组纯函数（reasoning / tool 分组并汇总 `active` / `hasError`） |
 | `Sources` | 引用来源折叠列表（`SourceItem` + `safeHref` URL 白名单；受控 `open`/非受控 `defaultOpen`，非法链接降级纯文本不渲染 `<a>`） |

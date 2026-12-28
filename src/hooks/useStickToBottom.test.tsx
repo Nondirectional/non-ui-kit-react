@@ -21,8 +21,18 @@ function setGeometry(
 
 let api: StickToBottomApi
 
-function Harness({ threshold, deps }: { threshold?: number; deps?: readonly unknown[] }) {
-  api = useStickToBottom({ threshold, deps })
+function Harness({
+  threshold,
+  deps,
+  behavior,
+  onStuckChange,
+}: {
+  threshold?: number
+  deps?: readonly unknown[]
+  behavior?: ScrollBehavior
+  onStuckChange?: (stuck: boolean) => void
+} = {}) {
+  api = useStickToBottom({ threshold, deps, behavior, onStuckChange })
   // React 19 的 RefObject 不变型（current 可写），HTMLElement 的 ref 不能直接塞给 <div>：
   // 用回调 ref 绑定
   return <div ref={(el) => { api.containerRef.current = el }} />
@@ -42,12 +52,12 @@ describe('isNearBottom', () => {
 })
 
 describe('useStickToBottom', () => {
-  it('初始处于跟随态，挂载时贴底一次', () => {
+  it('初始处于跟随态，挂载时以默认 behavior=auto 贴底一次', () => {
     render(<Harness />)
     expect(api.isStuck()).toBe(true)
     expect(api.containerRef.current).toBeInstanceOf(HTMLDivElement)
     expect(scrollTo).toHaveBeenCalledTimes(1)
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
   })
 
   it('未传 deps 时只在挂载时贴底一次，后续重渲染不重复', () => {
@@ -55,6 +65,14 @@ describe('useStickToBottom', () => {
     expect(scrollTo).toHaveBeenCalledTimes(1)
     rerender(<Harness />)
     expect(scrollTo).toHaveBeenCalledTimes(1)
+  })
+
+  it('behavior 选项覆盖自动跟随滚动行为', () => {
+    const { rerender } = render(<Harness behavior="smooth" deps={[1]} />)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    setGeometry(api.containerRef.current!, { scrollHeight: 800, scrollTop: 0, clientHeight: 600 })
+    rerender(<Harness behavior="smooth" deps={[2]} />)
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 800, behavior: 'smooth' })
   })
 
   it('距底 40px 时 onScroll 暂停跟随；滚回近底后恢复', () => {
@@ -67,6 +85,22 @@ describe('useStickToBottom', () => {
     setGeometry(el, { scrollHeight: 500, scrollTop: 140, clientHeight: 360 })
     act(() => api.onScroll({} as never))
     expect(api.isStuck()).toBe(true)
+  })
+
+  it('onStuckChange 只在跟随布尔值翻转时触发', () => {
+    const onStuckChange = vi.fn()
+    render(<Harness onStuckChange={onStuckChange} />)
+    const el = api.containerRef.current!
+    setGeometry(el, { scrollHeight: 500, scrollTop: 100, clientHeight: 360 })
+    act(() => api.onScroll({} as never))
+    act(() => api.onScroll({} as never)) // 同值不重复触发
+    expect(onStuckChange).toHaveBeenCalledTimes(1)
+    expect(onStuckChange).toHaveBeenCalledWith(false)
+
+    setGeometry(el, { scrollHeight: 500, scrollTop: 140, clientHeight: 360 })
+    act(() => api.onScroll({} as never))
+    expect(onStuckChange).toHaveBeenCalledTimes(2)
+    expect(onStuckChange).toHaveBeenLastCalledWith(true)
   })
 
   it('滚离后 deps 变化不触发 scrollTo', () => {
@@ -85,20 +119,26 @@ describe('useStickToBottom', () => {
     setGeometry(api.containerRef.current!, { scrollHeight: 800, scrollTop: 0, clientHeight: 600 })
     rerender(<Harness deps={[2]} />)
     expect(scrollTo).toHaveBeenCalledTimes(2)
-    expect(scrollTo).toHaveBeenLastCalledWith({ top: 800, behavior: 'smooth' })
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 800, behavior: 'auto' })
   })
 
-  it('stick() 立即贴底并恢复跟随', () => {
-    render(<Harness />)
+  it('stick() 默认 auto 贴底并恢复跟随；stick("smooth") 用指定行为', () => {
+    const onStuckChange = vi.fn()
+    render(<Harness onStuckChange={onStuckChange} />)
     setGeometry(api.containerRef.current!, { scrollHeight: 500, scrollTop: 100, clientHeight: 360 })
     act(() => api.onScroll({} as never))
     expect(api.isStuck()).toBe(false)
     expect(scrollTo).toHaveBeenCalledTimes(1)
 
-    act(() => api.stick())
+    act(() => api.stick('smooth'))
     expect(api.isStuck()).toBe(true)
+    expect(onStuckChange).toHaveBeenLastCalledWith(true)
     expect(scrollTo).toHaveBeenCalledTimes(2)
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: 'smooth' })
+
+    act(() => api.stick())
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: 'auto' })
+    expect(onStuckChange).toHaveBeenCalledTimes(2) // 恢复跟随时只通知一次
   })
 
   it('自定义 threshold 参与判定', () => {

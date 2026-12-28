@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+调整 `useStickToBottom` 并新增 `Message` / `MessageList` 消息壳（AI Agent 组件迭代 Step 5）：
+
+- **破坏性变更 / 升级说明**：`useStickToBottom` 自动跟随默认 `behavior` 由 `'smooth'` 改为 `'auto'`（避免 50ms 流式追加连续 smooth 追赶滞后）；`stick(behavior?: ScrollBehavior)` 新增可选参数（缺省同 `options.behavior ?? 'auto'`，手动平滑贴底请传 `stick('smooth')`）；新增 `onStuckChange?: (stuck: boolean) => void` 在跟随布尔值翻转时回调，供响应式按钮显隐；`isNearBottom` / `threshold` / `deps` 约定不变。不为已归档消费方保留旧默认行为 shim
+- 新增 `Message`：`from: 'user' | 'assistant' | 'system'`（用 from 不用 role），user 靠右限宽气泡、assistant 通栏不限窄宽、system 居中弱提示，`header` / `actions` 插槽，纯 div 不加多余 role
+- 新增 `MessageList`：滚动容器 `role="log"` + `aria-label`（默认「消息列表」），`deps` / `threshold` / `empty` / `labels`；未贴底时右下角悬浮 `Button`（默认「回到底部」），点击 `stick('smooth')` 恢复跟随
+- 零新增运行时依赖；同步导出、`llms.txt`、README 与文档站 `Message` / `MessageList` 示例
+
 新增 `Reasoning` 思考过程折叠块（AI Agent 组件迭代 Step 4，纯新增，不影响任何既有组件）：
 
 - 基于 `Disclosure` + `IconBrain`，正文由调用方组合（`children`），`variant` 默认 `plain`，`labels` 默认 `streaming: '正在思考…'` / `idle: '思考过程'`，`formatDuration` 默认 `已思考 ${s} 秒`

@@ -5,6 +5,8 @@ applies-to:
   - 'src/components/ui/Sources*'
   - 'src/components/ui/ToolCall*'
   - 'src/components/ui/Reasoning*'
+  - 'src/components/ui/Message*'
+  - 'src/components/ui/MessageList*'
   - 'src/chat/**'
   - 'src/utils/url*'
   - 'src/hooks/useStickToBottom*'
@@ -67,6 +69,11 @@ applies-to:
   - `done` 事件**不携带全量 `content` 覆盖字段**；`error` 事件把文案写入 `ChatStreamState.errorText`。终态生命周期：`done`/`error` 在 `reduce` 内从活跃 map 删桶；`finalize` 返回含终态 `parts` 的快照，并把仍处于非终态（`input-streaming` / `running` / `approval-requested`）的工具统一标为 `error` 且写 `errorText: '已中断'`。
 - **不可变性**：无变化的 `reduce` / `flushDue` / `finalize` 返回原 map 或 state 引用；只改动的桶/part 建新引用，未改动 part 保持原对象引用不变；相同事件序列重放两次深比较完全相等。
 - **纯分组函数 `groupChatParts`**：把 `readonly ChatPart[]` 按**相邻连续**同类分组成 `part`（text 单条）、`group-reasoning`（连续 reasoning 数组）、`group-tool`（连续 tool 数组，附 `active`（组内有任一 `input-streaming`/`running`/`approval-requested` 即为 true）与 `hasError`（组内有 `error`）汇总）。被 text 或其他 part 隔开的同类项不得合并。连续 `group-reasoning` 在 UI 上渲染成单个 `Reasoning` 时，`isStreaming` 的判定口径在组件示例/契约里写清楚。
+
+### 跟随滚动与消息列表（S5 起现行契约）
+
+- `src/hooks/useStickToBottom.ts`：`threshold` 默认 24（严格小于才算贴底），自动跟随（挂载与 `deps` 变化）默认 `behavior: 'auto'`，避免 50ms 流式追加连续 smooth 追赶滞后；`stick(behavior?: ScrollBehavior)` 缺省同 `options.behavior ?? 'auto'`，手动平滑贴底传 `stick('smooth')`；`onStuckChange(stuck)` 仅在跟随布尔值翻转时触发，另保留 `isStuck()` 同步读 ref。`deps` 数组长度须在渲染间恒定。
+- `MessageList` 滚动容器带 `role="log"` 与 `aria-label`（默认「消息列表」），内部 `stuck` 状态由 `onStuckChange` 驱动，未贴底时右下角悬浮「回到底部」按钮并调 `stick('smooth')`；`empty` 空态插槽。`Message` 用 `from` 不用 `role`，user 靠右限宽气泡、assistant 通栏不限窄宽、system 居中弱提示，不加多余 role。
 
 ## 五件套同步与验收清单
 

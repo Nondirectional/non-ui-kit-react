@@ -137,6 +137,12 @@ export type { ToolCallProps, ToolCallLabels } from './components/ui/ToolCall'
 export { Reasoning } from './components/ui/Reasoning'
 export type { ReasoningProps, ReasoningLabels } from './components/ui/Reasoning'
 
+// AI Agent 消息壳与滚动列表壳
+export { Message } from './components/ui/Message'
+export type { MessageProps } from './components/ui/Message'
+export { MessageList } from './components/ui/MessageList'
+export type { MessageListProps, MessageListLabels } from './components/ui/MessageList'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'
