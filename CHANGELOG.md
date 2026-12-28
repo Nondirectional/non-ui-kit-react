@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+新增 `ToolCall` 工具调用卡（AI Agent 组件迭代 Step 3，纯新增，不影响任何既有组件）：
+
+- `status` 直接共用 Step 2 的 `ToolCallStatus` 6 态（`input-streaming` / `running` / `approval-requested` / `denied` / `done` / `error`），不定义第二套枚举、不写适配函数；`Badge` dot + 中文状态文案（accent / warning / success / neutral / danger 映射），`labels.statusLabels` 逐键浅合并
+- 基于 `Disclosure variant="card"`，受控 `open` / 非受控 `defaultOpen`（默认 false）、`onOpenChange`、`summary` 折叠行摘要 chip；`input-streaming` 原样渲染 `inputText` 原始片段（不二次 `JSON.stringify`，空时显示「参数生成中…」），`input` / `done.output` 走 `JsonView`，`errorText` 走 `role=alert` 错误块，`children` 可替换默认 body
+- 零新增运行时依赖；同步导出、`llms.txt`、README 与文档站 `ToolCall` 示例
+
 **破坏性变更：聊天流式状态机改为有序 `parts` 模型（AI Agent 组件迭代 Step 2）**
 
 原地重写 `src/chat/streamReducer.ts`，不保留旧 API shim 或双轨实现；升级时需按新事件契约接入：

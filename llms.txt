@@ -69,6 +69,7 @@
 [groupChatParts](src/chat/groupChatParts.ts): 有序 ChatPart 连续相邻分组纯函数（零 React）：text 单条成组 `part`，连续 reasoning 合并 `group-reasoning`，连续 tool 合并 `group-tool` 并汇总 `active`（input-streaming / running / approval-requested）与 `hasError`（error）；被 text 或其他类型隔开的同类项不合并
 [markdown.css](src/markdown.css): 可选子路径 `@non/ui/markdown.css`（@import 须在 tokens.css 之后）：`.markdown-body` 排版 + `.streaming-cursor` 闪烁光标；颜色只引用语义令牌，代码块固定暗底 `--code-bg` / `--code-fg`（定义在 tokens.css 的 :root 与 .dark，两段同值）；highlight.js 主题 CSS 由消费方自引
 [Sources](src/components/ui/Sources.tsx): 引用来源列表（基于 Disclosure 的可折叠清单，受控 `open` / 非受控 `defaultOpen` 默认 false，`labels.trigger` 默认 `参考来源（n）`，空数组返回 null）：`SourceItem` 支持 title / url / domain / snippet / author / publishedAt，未传 domain 时从合法 http(s) url 提取并去 `www.`；所有 URL 经 `safeHref` 白名单过滤，非法链接降级纯文本不渲染 `<a>`，外链固定 `target="_blank" rel="noopener noreferrer"`
+[ToolCall](src/components/ui/ToolCall.tsx): 工具调用卡（基于 Disclosure card 变体，受控 `open` / 非受控 `defaultOpen` 默认 false）：`status` 直接共用 `ToolCallStatus` 6 态（无适配函数），`Badge` dot + 中文状态文案（accent/warning/success/neutral/danger 映射，不只靠颜色表达），`labels.statusLabels` 逐键浅合并；`input-streaming` 原样渲染 `inputText` 片段（不二次 JSON.stringify，空时显示「参数生成中…」），`input` / `done.output` 走 JsonView，`errorText` 走 role=alert 错误块，传 `children` 替换默认 body；`summary` 折叠行摘要 chip
 
 ### 精度敏感输入（货币/计量，Decimal 归一化，受控）
 

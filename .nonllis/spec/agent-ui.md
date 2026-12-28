@@ -3,6 +3,7 @@ applies-to:
   - 'src/components/ui/Markdown*'
   - 'src/components/ui/ChatComposer*'
   - 'src/components/ui/Sources*'
+  - 'src/components/ui/ToolCall*'
   - 'src/chat/**'
   - 'src/utils/url*'
   - 'src/hooks/useStickToBottom*'

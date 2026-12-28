@@ -129,6 +129,10 @@ export { Sources } from './components/ui/Sources'
 export type { SourceItem, SourcesLabels, SourcesProps } from './components/ui/Sources'
 export { safeHref } from './utils/url'
 
+// AI Agent 工具调用卡（status 直接共用 src/chat/streamReducer 的 ToolCallStatus）
+export { ToolCall } from './components/ui/ToolCall'
+export type { ToolCallProps, ToolCallLabels } from './components/ui/ToolCall'
+
 // 精度敏感输入（货币/计量）：Decimal 归一化，受控
 export { MoneyInput } from './components/ui/MoneyInput'
 export { QuantityInput } from './components/ui/QuantityInput'
