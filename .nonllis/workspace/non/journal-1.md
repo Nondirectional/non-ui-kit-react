@@ -653,3 +653,23 @@
 - 记录　本任务只记 CHANGELOG Unreleased，不改 package.json 版本号（仍为 0.11.0）、不打 tag、不 push；DataTable 与 InlineCitation 的 Safari/Firefox 跨浏览器复测保留为已知未验证项（本机无 Safari）
 - 待办　按用户已批准的顺序推进第 3 项：评估并把文档站现成的主题配色选择器（docs/src/ThemePaletteSelect.tsx）与自定义配色编辑器（docs/src/CustomPaletteDialog.tsx）下沉进包（先立项写 PRD，等用户批准后再实施）
 - 待办　后续发版（如 v0.11.1 / v0.12.0）需另获用户授权，并先在 CHANGELOG 汇总 Unreleased 中的 Toast、文档补登、InlineCitation 与 Markdown citations 变更
+
+
+## Session 31: 下沉主题配色选择器与自定义配色弹层进包
+<!-- nonllis:session 31 -->
+
+- **Date**: 2026-12-29 · **Task**: 12-29-theme-palette-controls · **Branch**: `master`
+- 摘要　将 ThemePaletteSelect（Q2A 一体式）与 CustomPaletteDialog 下沉为 @non/ui 公开组件，去掉 docs 存储键与外部 CSS 耦合、内建会话重开草稿重置与打开者焦点归还，文档站页头改用包内组件并清理旧实现，经独立复审（修复首轮页头提示条与订阅挂载问题后全新上下文复审）通过并本地提交。
+- 提交　`a924e2d9bdb38cf67dca76f1ac65d5b7cd27b583` feat(theme): 下沉 ThemePaletteSelect 与 CustomPaletteDialog 配色控件进包
+- 验证　pnpm typecheck passed (exit 0)
+- 验证　pnpm test passed (exit 0, 67 files / 775 cases including CustomPaletteDialog, ThemePaletteSelect, tokens.css swatch lock and llms lock)
+- 验证　pnpm -C docs build passed (exit 0, tsc --noEmit && vite build)
+- 验证　Browser verification passed on Chromium production preview: header preset switch/persistence/mode memory, 8 preset-mode combos contrast > 4.5, preview root isolation, two-group drafts keep-open/save close, no-key session reset, focus return, header and example multi-instance sync, 8-combo inheritance, 320px header no overlap and bottom sheet fit, storage-failure absolute notices leave header geometry unchanged and all notices inside viewport
+- 复核　independent review (acp_delegate reviewer 复审子代理 runId=del_894tcf_myj1（全新独立线程，结果报告 /tmp/acp-delegate/del_894tcf_myj1.out）；此前首轮子代理 runId=del_88t5fj_1qa0 提出的两项改进点已由本复审确认修复): 全新独立只读复审结论为通过。核对范围覆盖两个新组件与其单测、色点与令牌文件主色同步锁测试及测试配置、根入口导出、文档站页头迁移与冗余样式清理、两个示例页、文档五件套与主题配色规范，全部符合已定稿方案与规范约定。页头提示卡片锚定浮出且不占布局高度，桌面与窄屏实测页头矩形在提示出现前后完全一致、提示均在视口内可点击；弹层配色订阅常驻外层，每次重开草稿均干净初始化。复审者本人复跑类型检查、全量测试（67 个测试文件共 775 个用例）与文档站类型检查，全部以退出码 0 通过，候选改动路径清单与版本约束核对无误。
+- 记录　采用 Q1A + Q2A：ThemePaletteSelect 与 CustomPaletteDialog 一起下沉，前者为内置编辑按钮与弹层的一体式组件；存储键可配且默认包内 theme/theme-palettes，文档站传 non-ui-docs-* 并删除两份旧实现与冗余样式
+- 记录　CustomPaletteDialog 外层常驻调用 useThemePalette、每次 open 为真才挂载会话子组件，实现无需外部 key 的草稿与有效预览自动重置，并在关闭后归还焦点给打开前捕获的元素
+- 记录　提示卡片用 absolute 锚定在 relative 容器下方浮出（非 fixed、不占文档流高度，宽度上限随容器约束），页头固定高度保持不变；预设色点常量放在 theme/palettes.ts 内部模块不进根导出，配测试配置仅放行 tokens.css 原文读取的漂移锁单测
+- 记录　配色控件归属 theme-palettes.md 规范并同步 index.md 索引；根入口额外导出纯类型 ThemeActivePalette，零新增依赖、零新增 CSS 子路径、版本号仍为 0.11.0
+- 待办　最初建议的三步推进顺序已全部完成：P0 文档补登与 Toast 收口、InlineCitation 与 Markdown citations、主题配色控件下沉均已入库归档。后续是否发版（如 0.11.1 或 0.12.0）需用户另行授权，发版前汇总 Unreleased 全部条目并按主题配色规范复核首屏预加载键配置
+- 待办　跨浏览器欠账：DataTable 虚拟滚动/树形与本次配色控件、InlineCitation 的 Safari 与 Firefox 实测仍未覆盖（本机 Linux 无 Safari），需在具备对应浏览器环境时补测
+- 待办　既有未跟踪文件 .nonllis/.gitignore、.openidea/、AGENTS.md 保持原样未提交，由用户决定是否纳管

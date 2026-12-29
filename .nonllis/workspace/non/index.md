@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 30
+- **Total Sessions**: 31
 - **Last Active**: 2026-12-29
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~655 | Active |
+| `journal-1.md` | ~675 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 31 | 2026-12-29 | 下沉主题配色选择器与自定义配色弹层进包 | `a924e2d9bdb38cf67dca76f1ac65d5b7cd27b583` | `master` |
 | 30 | 2026-12-29 | 新增 InlineCitation 行内引用气泡组件 | `9bcaddb61f8943ac591d7c9bbe9735f747aee13f` | `master` |
 | 29 | 2026-12-29 | P0 文档清单补登与 Toast 堆叠交互收口 | `a899fab69924b83fb85a7e738a52b73a20dab482` | `master` |
 | 28 | 2026-12-28 | AI Agent 组件迭代 Step 8：全链路示例、v0.11.0 发版与 Releases 补充 | `6957228c0163637d7f892765d3ce3c94c0c008e9` | `master` |
