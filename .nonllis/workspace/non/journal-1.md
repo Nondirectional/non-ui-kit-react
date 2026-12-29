@@ -613,3 +613,25 @@
 - 记录　示例用真实 createChatStreamReducer + groupChatParts 驱动，审批暂停时步骤 3 显示进行中，允许后完成、拒绝后取消
 - 待办　（条件触发）Step 9：Markdown 流式性能/半截语法优化，需先达到性能或消费方反馈触发线
 - 待办　（远期储备）Step 10：Generative UI Catalog 契约与渲染器，需 ≥2 个真实消费方需求
+
+
+## Session 29: P0 文档清单补登与 Toast 堆叠交互收口
+<!-- nonllis:session 29 -->
+
+- **Date**: 2026-12-29 · **Task**: 12-29-p0-docs-and-toast-cleanup · **Branch**: `master`
+- 摘要　收口 ToastProvider 堆叠动效并将展开按钮固定在堆叠外侧（补 7 个回归用例），补全 README 漏登的 12 个组件行及 llms.txt/注释 37 图标清单，写入 CHANGELOG Unreleased。
+- 提交　`a899fab69924b83fb85a7e738a52b73a20dab482` feat(toast): 收口堆叠动效与展开按钮外侧固定并补全清单文档
+- 验证　pnpm typecheck 通过（exit 0）
+- 验证　pnpm test 通过（63 个测试文件 / 729 个用例全绿，含新增 7 个 Toast 堆叠结构用例与 llms.test.ts）
+- 验证　pnpm -C docs build 通过（tsc --noEmit && vite build，exit 0）
+- 验证　Orca 浏览器实测（生产构建 preview）#/components/toast-provider 通过：直达加载、顶部/底部堆叠按钮均在外侧固定端且展开前后坐标零位移、后两层各露 8px 边缘、键盘 focus+Enter 切换 aria-expanded、明暗主题可读、320px 视口无横向溢出（scrollWidth=305）
+- 复核　independent review (acp_delegate reviewer del_86nhky_9z45 (/tmp/acp-delegate/del_86nhky_9z45.out)): 独立只读复审通过（DONE PASS）：MoneyInput 与 QuantityInput 默认值描述同源码一致，README 补登的 12 个组件描述准确，llms.txt 名单与 src/icons.tsx 的 37 个图标集合相等，src/index.ts 公开导出签名与 package.json 版本均未变化，Toast 按钮 DOM 顺序、折叠露边与计时暂停逻辑及新增回归测试有效，样式全用语义 token 与 motion-safe 且无新增依赖。工作提交在受审的 7 个 Planned Paths 之外仅包含本任务目录的 prd.md、task.json、research/verification.md 三个管理文件，产品代码与文档补丁与受审版本一致。评审来源 acp_delegate reviewer del_86nhky_9z45。
+- 记录　采用 Q1A：保留并收口 ToastProvider 既有未提交改动，不回退
+- 记录　修复原未提交改动中顶部堆叠 toggle 位于 list 之后导致的位置内侧/跳动问题：统一在 list 前渲染 toggle（flex-col 贴顶、flex-col-reverse 贴底），保持公开 props 与类型签名不变
+- 记录　只记入 CHANGELOG 的 ## Unreleased，不改版本号、不打 tag、不 push、不发 GitHub Release
+- 记录　不新增 .nonllis/spec/ 条目：Toast 展开交互契约已写入 README 与 llms.txt 并由单测锁定
+- 记录　DataTable Safari/Firefox 跨浏览器验证因本机 Linux 无 Safari 不在本任务验收范围，保留为未验证欠账
+- 待办　下一步（按既定顺序）：为 InlineCitation 行内引用气泡单独立项并撰写 PRD（先定义正文引用锚点与 SourceItem 的映射契约、复用 safeHref），获批后再实施
+- 待办　后续第三步：评估将 docs/src/ThemePaletteSelect.tsx 与 docs/src/CustomPaletteDialog.tsx 下沉为包内公开组件（需先决策是否进根入口与 labels 契约）
+- 待办　Step 9 Markdown 流式性能/半截语法优化与 Step 10 Generative UI Catalog 仍按原触发门槛储备，不提前实施
+- 待办　遗留环境欠账：DataTable 虚拟滚动/树形等在 Safari 与 Firefox 的浏览器验证（需在具备对应浏览器的环境补测）

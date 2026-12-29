@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 28
-- **Last Active**: 2026-12-28
+- **Total Sessions**: 29
+- **Last Active**: 2026-12-29
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~615 | Active |
+| `journal-1.md` | ~637 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 29 | 2026-12-29 | P0 文档清单补登与 Toast 堆叠交互收口 | `a899fab69924b83fb85a7e738a52b73a20dab482` | `master` |
 | 28 | 2026-12-28 | AI Agent 组件迭代 Step 8：全链路示例、v0.11.0 发版与 Releases 补充 | `6957228c0163637d7f892765d3ce3c94c0c008e9` | `master` |
 | 27 | 2026-12-28 | AI Agent 组件迭代 Step 7：AgentSteps 计划/步骤列表 | `5d13c19f87128138408713d897b19943fed323f3` | `master` |
 | 26 | 2026-12-28 | AI Agent 组件迭代 Step 6：ApprovalCard 审批回执组件 | `a6bc84eb4478170851be435b805af165f5c5b4b6` | `master` |
