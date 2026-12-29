@@ -673,3 +673,19 @@
 - 待办　最初建议的三步推进顺序已全部完成：P0 文档补登与 Toast 收口、InlineCitation 与 Markdown citations、主题配色控件下沉均已入库归档。后续是否发版（如 0.11.1 或 0.12.0）需用户另行授权，发版前汇总 Unreleased 全部条目并按主题配色规范复核首屏预加载键配置
 - 待办　跨浏览器欠账：DataTable 虚拟滚动/树形与本次配色控件、InlineCitation 的 Safari 与 Firefox 实测仍未覆盖（本机 Linux 无 Safari），需在具备对应浏览器环境时补测
 - 待办　既有未跟踪文件 .nonllis/.gitignore、.openidea/、AGENTS.md 保持原样未提交，由用户决定是否纳管
+
+
+## Session 32: ChatComposer 支持空输入纯附件发送
+<!-- nonllis:session 32 -->
+
+- **Date**: 2026-12-29 · **Task**: 12-29-chat-composer-attachment-only · **Branch**: `master`
+- 摘要　ChatComposer 新增 hasAttachments 支持无正文时点击或按 Enter 发送附件，同步回归测试、示例和说明。
+- 提交　`74afddc677f61918ee8d37b37c7b1bdb7622fbf5` feat(chat-composer): 支持无正文时发送附件
+- 验证　pnpm typecheck 通过
+- 验证　pnpm exec vitest run src/components/ui/ChatComposer.test.tsx src/test/llms.test.ts 43 项通过
+- 验证　pnpm test 782 项通过
+- 验证　pnpm -C docs build 通过
+- 验证　Chromium 1100px 浅色及 320px 明暗主题附件增删、点击与 Enter、停止、回执、复制及宽度检查通过
+- 复核　independent review (/root/review_attachment_only (ec65452620302fbdb8ecff1000441564470397e9e9d3be8d47706e1d60aef954)): 独立评审通过，核对纯附件提交逻辑、交互边界、测试、示例、说明及任务范围。
+- 记录　由调用方提供可发送附件状态，避免从展示插槽误判。组件契约已在 JSDoc、测试和文档明确，无需新增通用规范。
+- 记录　改前 4 项回归测试失败，改后全部通过。实现及独立评审各派发一次，评审通过，无返工。
