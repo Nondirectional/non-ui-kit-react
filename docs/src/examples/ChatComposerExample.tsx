@@ -85,13 +85,14 @@ export default function ChatComposerExample() {
         value={draft}
         onValueChange={setDraft}
         onSubmit={handleSubmit}
+        hasAttachments={attachments.length > 0}
         busy={busy}
         onStop={handleStop}
         minRows={2}
         maxRows={4}
         placeholder="描述你希望整理的内容"
         textareaProps={{ 'aria-label': '给库存助手的消息' }}
-        hint="Enter 发送，Shift + Enter 换行；生成中会忽略发送。"
+        hint="有附件时可留空正文。Enter 发送，Shift + Enter 换行。生成中会忽略发送。"
         accessory={
           <span
             role="meter"
@@ -146,7 +147,7 @@ export default function ChatComposerExample() {
         <p className="text-xs text-fg-muted">{status}</p>
         {lastSubmission && (
           <p className="mt-1 wrap-anywhere text-xs text-fg">
-            最近提交：{lastSubmission.text}
+            最近提交：{lastSubmission.text || '仅附件'}
             {lastSubmission.attachmentNames.length > 0 && (
               <span className="text-fg-muted">
                 {' '}

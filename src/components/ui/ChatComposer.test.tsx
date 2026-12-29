@@ -52,6 +52,57 @@ describe('ChatComposer 聊天输入件', () => {
     expect(screen.getByRole('button', { name: '发送' })).toBeDisabled()
   })
 
+  it.each(['', ' \n\t ', '  hello  '])('有附件时点击与 Enter 各提交一次 trim 后的正文 %j', (value) => {
+    const { onSubmit } = renderComposer({ value, hasAttachments: true })
+    const send = screen.getByRole('button', { name: '发送' })
+    expect(send).toBeEnabled()
+    fireEvent.click(send)
+    expect(onSubmit.mock.calls).toEqual([[value.trim()]])
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+    expect(onSubmit.mock.calls).toEqual([[value.trim()], [value.trim()]])
+  })
+
+  it('仅提供附件插槽或移除最后一个附件后，空正文不能提交', () => {
+    const props = { value: '', attachments: <span>添加附件</span>, onSubmit: vi.fn(), onValueChange: vi.fn() }
+    const { rerender } = render(<ChatComposer {...props} />)
+    const send = screen.getByRole('button', { name: '发送' })
+    expect(send).toBeDisabled()
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+    rerender(<ChatComposer {...props} hasAttachments />)
+    expect(send).toBeEnabled()
+    rerender(<ChatComposer {...props} hasAttachments={false} />)
+    expect(send).toBeDisabled()
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+    expect(props.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('纯附件时 Shift+Enter 和输入法确认保留默认行为', () => {
+    const { onSubmit } = renderComposer({ value: '', hasAttachments: true })
+    const textarea = screen.getByRole('textbox')
+    expect(fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true })).toBe(true)
+    expect(fireEvent.keyDown(textarea, { key: 'Enter', isComposing: true })).toBe(true)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('disabled 时纯附件不能通过按钮或 Enter 提交', () => {
+    const { onSubmit } = renderComposer({ value: '', hasAttachments: true, disabled: true })
+    const send = screen.getByRole('button', { name: '发送' })
+    expect(send).toBeDisabled()
+    fireEvent.click(send)
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('busy 时点击停止只调用 onStop，Enter 仍可提交纯附件', () => {
+    const onStop = vi.fn()
+    const { onSubmit } = renderComposer({ value: '', hasAttachments: true, busy: true, onStop })
+    fireEvent.click(screen.getByRole('button', { name: '停止' }))
+    expect(onStop).toHaveBeenCalledTimes(1)
+    expect(onSubmit).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+    expect(onSubmit.mock.calls).toEqual([['']])
+  })
+
   it('busy 时 Enter 仍触发提交（排队 / 命令语义由消费方决定），按钮为「停止」', () => {
     const { onSubmit } = renderComposer({ busy: true, value: '/remember x' })
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })

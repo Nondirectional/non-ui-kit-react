@@ -313,7 +313,7 @@ export default defineConfig({
 | `JsonView` | 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级 |
 | `DiffView` | 行级 diff 渲染（红删/绿增），默认最多 300 行；算法见 `diffLines` |
 | `Markdown` | Markdown 渲染（GFM + 代码高亮 + `streaming` 光标；可选 `citations` 自动把正文 `[n]` 替换为 `InlineCitation`，跳过代码与链接）；样式需 `@import '@non/ui/markdown.css'` |
-| `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮；0.9.0 起框内 accessory 插槽；0.10.0 起 attachments 附件区、onPaste/onDrop 透传、accessoryWidth） |
+| `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮；0.9.0 起框内 accessory 插槽；0.10.0 起 attachments 附件区、onPaste/onDrop 透传、accessoryWidth）。有可发送附件时传 `hasAttachments={true}`，空白正文也可提交，触发 `onSubmit('')` |
 | `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，自动跟随默认 `behavior='auto'`，`stick(behavior?)` 强制贴底，`onStuckChange` 提供响应式跟随态） |
 | `Message` | 消息壳（`from` user/assistant/system；user 靠右限宽气泡、assistant 通栏、system 弱提示；`header`/`actions` 插槽） |
 | `MessageList` | 消息列表滚动壳（`role="log"`、`empty` 空态、未贴底时悬浮「回到底部」按钮并 `stick('smooth')`） |

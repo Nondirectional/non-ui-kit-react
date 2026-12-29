@@ -21,7 +21,7 @@ export interface ChatComposerProps {
   /** 受控文本 */
   value: string
   onValueChange: (value: string) => void
-  /** Enter 提交；收到 trim 后文本，空串不触发 */
+  /** 点击发送或按 Enter 时收到 trim 后的正文，仅在 hasAttachments 为 true 时可收到空串 */
   onSubmit: (text: string) => void
   /** true 时显示「停止」替代「发送」；不拦截 Enter（流式中提交的语义由消费方在 onSubmit 决定） */
   busy?: boolean
@@ -44,6 +44,8 @@ export interface ChatComposerProps {
    * 传 falsy 时不渲染容器，DOM 结构与 0.9.0 一致。
    */
   attachments?: ReactNode
+  /** 是否有可发送的附件，默认 false。由调用方管理和清空附件，不从 attachments 插槽推断。 */
+  hasAttachments?: boolean
   /**
    * 0.10.0 起。textarea 的 paste 回调：直接透传给原生 textarea（Textarea 的 `...rest`）。
    * 消费方在回调里 `preventDefault()` 即可阻止原生粘贴（随后自行处理剪贴板里的图片/文件）。
@@ -228,6 +230,7 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
   hint,
   textareaProps,
   attachments,
+  hasAttachments = false,
   onPaste,
   onDrop,
   accessory,
@@ -235,16 +238,16 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
   labels,
 }) {
   const l = { ...DEFAULT_LABELS, ...labels }
+  const text = value.trim()
+  const canSubmit = !disabled && (text.length > 0 || hasAttachments)
 
   const submit = () => {
-    const text = value.trim()
-    if (text) onSubmit(text)
+    if (canSubmit) onSubmit(text)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
     event.preventDefault()
-    if (disabled) return
     submit()
   }
 
@@ -299,7 +302,7 @@ export const ChatComposer: FC<ChatComposerProps> = function ChatComposer({
           busy={busy}
           sendLabel={l.send}
           stopLabel={l.stop}
-          disabled={disabled || value.trim() === ''}
+          disabled={!canSubmit}
           onSubmit={submit}
           onStop={onStop}
         />
