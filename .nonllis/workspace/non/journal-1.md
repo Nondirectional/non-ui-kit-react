@@ -635,3 +635,21 @@
 - 待办　后续第三步：评估将 docs/src/ThemePaletteSelect.tsx 与 docs/src/CustomPaletteDialog.tsx 下沉为包内公开组件（需先决策是否进根入口与 labels 契约）
 - 待办　Step 9 Markdown 流式性能/半截语法优化与 Step 10 Generative UI Catalog 仍按原触发门槛储备，不提前实施
 - 待办　遗留环境欠账：DataTable 虚拟滚动/树形等在 Safari 与 Firefox 的浏览器验证（需在具备对应浏览器的环境补测）
+
+
+## Session 30: 新增 InlineCitation 行内引用气泡组件
+<!-- nonllis:session 30 -->
+
+- **Date**: 2026-12-29 · **Task**: 12-29-inline-citation · **Branch**: `master`
+- 摘要　新增 InlineCitation 行内引用气泡（复用 SourceItem/safeHref/Radix Popover）并为 Markdown 增加可选 citations 自动接管正文 [n] 锚点，同步五件套与 agent-ui 规范，独立评审通过后完成本地提交。
+- 提交　`9bcaddb61f8943ac591d7c9bbe9735f747aee13f` feat(inline-citation): 新增 InlineCitation 与 Markdown citations 引用锚点
+- 验证　pnpm typecheck passed (exit 0)
+- 验证　pnpm test passed (exit 0, 65 files / 751 cases including InlineCitation, markdownCitations, Markdown citations and llms lock)
+- 验证　pnpm -C docs build passed (exit 0, tsc --noEmit && vite build)
+- 验证　Browser verification passed on Chromium production preview #/components/inline-citation: click/Tab/Enter/Space/Esc focus restore, outside click close, streaming partial [1 completion, controlled open, javascript:/data: degraded without anchor, light/dark contrast, 320px no page overflow and popover right=305
+- 复核　independent review (acp_delegate reviewer runId=del_87bb32_ci1z，报告文件 /tmp/acp-delegate/del_87bb32_ci1z.out（首行 DONE PASS）): 全新独立只读 reviewer 评审通过：InlineCitation 与 Markdown citations 实现符合已定稿 PRD（Q1A+Q2B）与 agent-ui/component-docs 规范，五件套与 applies-to 同步准确，未发现阻断或需修改的问题；评审者本人复跑 tsc、全量 pnpm test（751 用例）与 pnpm -C docs build 均退出码 0，核对补丁范围精确且未做任何写操作。
+- 记录　采用 Q1A 单组件 InlineCitation（props 传 sources/index/label，复用 SourceItem 与已装 @radix-ui/react-popover，零新增运行时依赖），不拆 AI Elements 式复合组件族
+- 记录　采用 Q2B：Markdown 新增非破坏可选 citations，正文 1 基 [n] 映射 citations[n-1]，仅匹配无前导零且在范围内的安全整数，跳过 code/pre/a 子树，通过 <sup data-citation-index> 桥接渲染并剥离 node；内部工具 markdownCitations.ts 与 sourceMeta.ts 不进根入口 barrel
+- 记录　本任务只记 CHANGELOG Unreleased，不改 package.json 版本号（仍为 0.11.0）、不打 tag、不 push；DataTable 与 InlineCitation 的 Safari/Firefox 跨浏览器复测保留为已知未验证项（本机无 Safari）
+- 待办　按用户已批准的顺序推进第 3 项：评估并把文档站现成的主题配色选择器（docs/src/ThemePaletteSelect.tsx）与自定义配色编辑器（docs/src/CustomPaletteDialog.tsx）下沉进包（先立项写 PRD，等用户批准后再实施）
+- 待办　后续发版（如 v0.11.1 / v0.12.0）需另获用户授权，并先在 CHANGELOG 汇总 Unreleased 中的 Toast、文档补登、InlineCitation 与 Markdown citations 变更

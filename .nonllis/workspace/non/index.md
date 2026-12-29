@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 29
+- **Total Sessions**: 30
 - **Last Active**: 2026-12-29
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~637 | Active |
+| `journal-1.md` | ~655 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 30 | 2026-12-29 | 新增 InlineCitation 行内引用气泡组件 | `9bcaddb61f8943ac591d7c9bbe9735f747aee13f` | `master` |
 | 29 | 2026-12-29 | P0 文档清单补登与 Toast 堆叠交互收口 | `a899fab69924b83fb85a7e738a52b73a20dab482` | `master` |
 | 28 | 2026-12-28 | AI Agent 组件迭代 Step 8：全链路示例、v0.11.0 发版与 Releases 补充 | `6957228c0163637d7f892765d3ce3c94c0c008e9` | `master` |
 | 27 | 2026-12-28 | AI Agent 组件迭代 Step 7：AgentSteps 计划/步骤列表 | `5d13c19f87128138408713d897b19943fed323f3` | `master` |
