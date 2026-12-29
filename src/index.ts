@@ -186,7 +186,17 @@ export {
 } from './theme/useTheme'
 export { applyStoredTheme } from './theme/applyStoredTheme'
 export { THEME_PALETTES } from './theme/palettes'
-export type { ThemePalette } from './theme/palettes'
+export type { ThemeActivePalette, ThemePalette } from './theme/palettes'
+export { CustomPaletteDialog } from './components/ui/CustomPaletteDialog'
+export type {
+  CustomPaletteDialogLabels,
+  CustomPaletteDialogProps,
+} from './components/ui/CustomPaletteDialog'
+export { ThemePaletteSelect } from './components/ui/ThemePaletteSelect'
+export type {
+  ThemePaletteSelectLabels,
+  ThemePaletteSelectProps,
+} from './components/ui/ThemePaletteSelect'
 export {
   DEFAULT_CUSTOM_PALETTES,
   resolveCustomPalette,

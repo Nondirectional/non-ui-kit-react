@@ -8,5 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // 仅放行 tokens.css 走真实 Vite 处理，使 ThemePaletteSelect 色点测试能用 ?raw 读取令牌原文；
+    // 其余 CSS 仍按 Vitest 默认空桩处理（包源码本身不 import 任何 .css）。
+    css: { include: [/tokens\.css/] },
   },
 })

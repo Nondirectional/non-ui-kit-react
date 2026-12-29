@@ -95,8 +95,32 @@ Vite 消费方另需把 `react-markdown` / `remark-gfm` / `rehype-highlight` 加
 固定配色可直接设置在 `<html>`，例如 `<html data-palette-light="ocean" data-palette-dark="pine">`。
 `.dark` 决定当前使用深色配色。把属性放在 `<html>` 上，挂到 `body` 的组件弹层也会继承。
 
-交互式设置可以用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 为浅色和深色分别选择
-内置预设或保存自定义配色。
+交互式设置可以直接用内置控件 `ThemePaletteSelect`（预设下拉 + 自定义编辑入口一体）或
+`CustomPaletteDialog`（独立受控弹层），也可以只用 `useTheme` / `useThemePalette` 自由组合。
+
+使用内置控件：
+
+```tsx
+import { ThemePaletteSelect, ThemeToggle } from '@non/ui'
+
+const modeKey = 'my-app-mode'
+const paletteKey = 'my-app-palettes'
+
+export function AppearanceBar() {
+  return (
+    <>
+      <ThemeToggle storageKey={modeKey} />
+      <ThemePaletteSelect themeStorageKey={modeKey} paletteStorageKey={paletteKey} />
+    </>
+  )
+}
+```
+
+- 默认存储键分别为 `'theme'` 和 `'theme-palettes'`，可省略两个 key prop 直接使用默认键。
+- 单独放「自定义配色」弹层时，用受控 `<CustomPaletteDialog open={open} onOpenChange={setOpen} initialMode={resolvedTheme} storageKey={paletteKey} />`：每次打开都会恢复各组最后已保存的颜色（丢弃上次未保存草稿，无需传 `key`），关闭后焦点还给打开者；`labels` 可覆盖默认简体中文文案。
+- **同一页面多处挂载时务必传相同的存储键**：`<html>.dark` 与 `<html>` 上的 `data-palette-*` 是全局单载体；同 key 的多个实例会通过内部 store 实时同步，不同 key 挂载时则会互相覆盖根属性。刷新首屏恢复使用的键须与这里传入的键一致（见下方首屏恢复说明）。
+
+需要完全自定义布局（如原生 select 或设置列表行）时，用 `useTheme` 读取当前生效的明暗，再用 `useThemePalette` 为浅色和深色分别选择内置预设或保存自定义配色：
 
 ```tsx
 import {
@@ -170,7 +194,7 @@ export function AppearanceSettings() {
 为 `false` 时表示浏览器存储不可写，仅当前页面生效。`activateCustomPalette(mode)` 可重新启用已经
 保存的自定义配色；选择内置预设会停用该组自定义，但保留已保存色值。
 
-明暗和配色的默认存储键分别为 `theme` 和 `theme-palettes`。上面的示例使用独立键
+上文内置控件默认使用 `theme` 和 `theme-palettes`，下面手写 hook 示例使用独立键
 `my-app-mode` 和 `my-app-palettes`；若改用默认键，可省略 `useTheme` / `useThemePalette` 的参数，
 并把 Vite 配置中 `preloadDriver` 的两个键改为 `theme` 和 `theme-palettes`。`theme-palettes`
 保留 `light` / `dark` 两个预设 ID，并可选保存每组自定义颜色和启用状态，旧版只含预设 ID 的数据直接兼容。
@@ -282,6 +306,8 @@ export default defineConfig({
 | `NavItem` | 导航行：active 态 `bg-accent-soft text-accent` + `aria-current="page"`、图标槽 |
 | `Disclosure` | 原生 details/summary 折叠面板：`summary` + `actions` 槽、plain/card 变体、受控/非受控 |
 | `ThemeToggle` | 主题三态切换按钮（浅色→深色→跟随系统循环），`labels` 可覆盖 |
+| `ThemePaletteSelect` | 主题配色一体选择器（内置预设下拉 + 编辑自定义入口 + 存储提示 + 内置 `CustomPaletteDialog`；`themeStorageKey`/`paletteStorageKey` 可配，`labels` 可覆盖） |
+| `CustomPaletteDialog` | 受控自定义配色编辑弹层（`open`/`onOpenChange`；浅色/深色独立草稿与对比度校验、局部预览、每次重开自动丢弃未保存草稿并归还焦点） |
 | `SegmentedControl` / `SegmentedControlItem` | 分段单选器（Radix RadioGroup 薄封装，受控 `value`/`onValueChange`，←/→ 漫游即选）：容器 sidebar 内凹底 + 选中 surface 凸起描边药丸；段支持图标+文案 / 纯文案 / 纯图标（纯图标须 `aria-label`）。**切内容用 `Tabs`，选一个取值用本件** |
 | `SplitPane` | 可拖拽左右分栏：pointer capture + 键盘调整、ratio 钳制、`role="separator"` |
 | `JsonView` | 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级 |

@@ -1,8 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Button, ThemeToggle } from '@non/ui'
+import { Button, ThemePaletteSelect, ThemeToggle } from '@non/ui'
 import { componentHref, componentPages, groups } from './components'
 import { GettingStarted } from './GettingStarted'
-import { ThemePaletteSelect } from './ThemePaletteSelect'
 
 const gettingStartedHref = '#/'
 
@@ -66,7 +65,10 @@ export default function App() {
             <a className="docs-text-link hidden text-sm sm:inline" href="https://github.com/Nondirectional/non-ui-kit-react">
               GitHub
             </a>
-            <ThemePaletteSelect />
+            <ThemePaletteSelect
+              themeStorageKey="non-ui-docs-theme"
+              paletteStorageKey="non-ui-docs-palettes"
+            />
             <ThemeToggle storageKey="non-ui-docs-theme" />
           </div>
         </div>

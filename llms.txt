@@ -104,7 +104,9 @@ IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、Ico
 
 [useTheme](src/theme/useTheme.ts): useTheme(key?) / setTheme 三态（light/dark/system）读写 localStorage[key]（默认 'theme'，多应用同域传独立 key）并切换 html 的 .dark 类
 [useThemePalette](src/theme/useThemePalette.ts): 分别记忆浅色与深色的配色。`palettes` 和 `setPalette` 处理内置预设，`activePalettes` 标识当前实际选用的配色。用 `customPalettes`、`saveCustomPalette` 和 `activateCustomPalette` 读取、保存或重新启用每组自定义颜色。`lastWrite` 报告最近一次选择是否持久化。
-[THEME_PALETTES / ThemePalette](src/theme/palettes.ts): 默认紫、海蓝、松绿、暖橙四个预设 ID。默认存储键是 `theme-palettes`，根元素的 `data-palette-light` 与 `data-palette-dark` 对应两种明暗。
+[THEME_PALETTES / ThemePalette](src/theme/palettes.ts): 默认紫、海蓝、松绿、暖橙四个预设 ID（`ThemePalette`）与含 `'custom'` 的 `ThemeActivePalette` 类型（均已从根入口导出类型）。默认存储键是 `theme-palettes`，根元素的 `data-palette-light` 与 `data-palette-dark` 对应两种明暗。
+[ThemePaletteSelect](src/components/ui/ThemePaletteSelect.tsx): 预设配色与自定义编辑一体选择器（导出类型 `ThemePaletteSelectProps` / `ThemePaletteSelectLabels`）：内置预设下拉（`width="auto"`、含色点与模式徽标）+「编辑自定义配色」`IconButton` + 锚定下方浮出存储/不可用提示条（absolute 非 fixed、不占文档流高度不撑破固定页头）+ 内置编排受控 `CustomPaletteDialog`。props：`themeStorageKey`（默认 `'theme'`）、`paletteStorageKey`（默认 `'theme-palettes'`）、`labels`（`paletteNames` 逐键合并）、`className`。下拉操作当前实际明暗组；`custom` 项仅在当前组已保存自定义颜色时出现；弹层关闭后焦点回到编辑按钮；`<640px` 隐藏触发器/选项模式徽标保窄屏紧凑。同页多实例须传相同存储键（内部 store 同 key 自动同步，`<html>` 根属性单载体）
+[CustomPaletteDialog](src/components/ui/CustomPaletteDialog.tsx): 受控自定义配色编辑弹层（导出类型 `CustomPaletteDialogProps` / `CustomPaletteDialogLabels`）：基于 `AppDialog`（窄屏 bottom sheet），`open` / `onOpenChange` 必传，`initialMode` 默认 `'light'`，`storageKey` 默认 `'theme-palettes'`，`labels` 扁平浅合并、`className` 追加正文容器。浅/深两组独立草稿改主色/页面背景/卡片背景（取色器 + hex 输入），局部预览只改预览容器内 CSS 变量不改根；保存仅提交当前组，另一组有未保存草稿时保留弹层并提示，`persisted=false` 时内存生效并告警。每次 `open` 假→真重新挂载会话、丢弃未保存草稿恢复已保存值（无需外部 `key`），关闭后焦点归还打开者；链接/色值经 `resolveCustomPalette` 对比度校验，非法草稿禁用保存
 [resolveCustomPalette](src/theme/customPalette.ts): 从主色、页面背景和卡片背景生成通过对比度校验的语义变量。`DEFAULT_CUSTOM_PALETTES` 提供各模式的初始颜色。
 [applyStoredTheme / applyStoredPalettes](src/theme/applyStoredTheme.ts): 从 `@non/ui/theme/preload` 导入，在应用挂载前从存储恢复 `.dark`、两边的配色选择和自定义颜色。该入口无需加载 React。
 

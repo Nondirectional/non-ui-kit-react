@@ -11,6 +11,21 @@ export const THEME_PALETTES = ['default', 'ocean', 'pine', 'amber'] as const
 export type ThemePalette = (typeof THEME_PALETTES)[number]
 export type ThemeActivePalette = ThemePalette | 'custom'
 
+/**
+ * 预设色点展示用的主色数据值：与 src/tokens.css 中对应明暗预设的 --accent 完全一致
+ * （default 取基础 :root / .dark 的 --accent）。供配色选择器以内联 backgroundColor 绘制色点，
+ * 不作为 Tailwind 颜色类；与 tokens.css 的一致性由 ThemePaletteSelect.test.tsx 原文解析测试锁定。
+ * 内部模块常量，不从根入口 barrel 导出。
+ */
+export const THEME_PALETTE_SWATCH_ACCENTS: Readonly<
+  Record<ThemePalette, Readonly<Record<'light' | 'dark', string>>>
+> = {
+  default: { light: '#863bff', dark: '#a06fff' },
+  ocean: { light: '#0f5cad', dark: '#5cb8ff' },
+  pine: { light: '#0e6b52', dark: '#5fd7a3' },
+  amber: { light: '#ad4408', dark: '#ffb55c' },
+}
+
 export const DEFAULT_PALETTE_STORAGE_KEY = 'theme-palettes'
 
 export interface ThemePaletteSelection {
