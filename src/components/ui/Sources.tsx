@@ -2,6 +2,7 @@ import { Disclosure } from './Disclosure'
 import { IconBook } from '../../icons'
 import { cn } from '../../cn'
 import { safeHref } from '../../utils/url'
+import { domainFromHref, isExternalHttp } from './sourceMeta'
 
 export interface SourceItem {
   /** 来源标题 */
@@ -40,23 +41,6 @@ export interface SourcesProps {
 
 const DEFAULT_LABELS: SourcesLabels = {
   trigger: (count) => `参考来源（${count}）`,
-}
-
-/** 仅从合法 http(s) 链接提取域名，去掉 www. 前缀 */
-function domainFromHref(href: string | undefined): string | undefined {
-  if (!href) return undefined
-  try {
-    const parsed = new URL(href)
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return undefined
-    return parsed.hostname.replace(/^www\./, '') || undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** 外链（http/https 与 //host）才在新窗口打开，站内相对路径与 mailto 保持当前导航 */
-function isExternalHttp(href: string): boolean {
-  return /^(?:https?:)?\/\//i.test(href)
 }
 
 /**

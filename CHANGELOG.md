@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- 新增 `InlineCitation` 行内引用气泡（纯新增非破坏）：复用 `SourceItem`、`safeHref` 与包内已安装的 Radix Popover（零新增依赖），触发器小胶囊支持 `label` > `index` 序号（0 基，显示 `[index + 1]`）> 首来源域名/标题的文案优先级与多来源 `+N` 后缀；浮层展示标题/域名/两行摘要/作者与日期，`labels` 逐键浅合并，受控 `open` / 非受控 `defaultOpen` 均支持，非法 URL（`javascript:`、`data:` 等）降级纯文本不渲染 `<a>`；同步导出 `InlineCitationProps`、`InlineCitationLabels` 与文档站示例页。
+- `Markdown` 新增可选 `citations?: readonly SourceItem[]`（非破坏新增）：传入非空数组时正文 `[n]`（1 基映射 `citations[n - 1]`，仅无前导零且在范围内的安全整数）自动渲染为 `InlineCitation`，跳过 `code` / `pre` / `a` 子树，`[0]`、`[01]`、越界与半截 `[1` 保持原文；不传或空数组时渲染行为不变。
 - 优化 `ToastProvider` 消息堆叠动效与折叠层次（非破坏性，公开 API 不变）：新增堆叠入场位移/透明度过渡与阴影渐入；折叠态改为轨道高度过渡并露出后两层边缘，移除旧的额外 `h-2` 占位条；「展开/收起 N 条消息」按钮固定在堆叠外侧（顶部位置在堆叠上方、底部位置在下方），展开时位置固定不跳动、箭头指向展开方向；非首层卡片折叠时禁用指针交互且不渲染操作按钮。文档站「连续发送 5 条」示例改为按 420ms 间隔逐条弹出并清理定时器，便于观察堆叠动效。
 - 文档补全：`README.md` 组件清单补登此前漏登的 12 个导出组件（`DataTable`、`Pagination`、`EmptyState`、`Checkbox`、`RadioGroup`/`RadioGroupItem`、`Banner`、`StatusDot`、`FormField`、`PageHeader`、`FilterBar`、`MoneyInput`、`QuantityInput`）并完善 `ToastProvider` 展开说明；`llms.txt` 与 `src/index.ts` 注释的图标数量修正为 37，名单补入 `IconArrowUp`、`IconStop`。
 

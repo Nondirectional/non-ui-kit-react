@@ -90,6 +90,7 @@ export const groups = [
       page('markdown', 'Markdown', '渲染 Markdown、表格和高亮代码。运行 pnpm add highlight.js 安装示例使用的高亮主题。'),
       page('chat-composer', 'ChatComposer', '输入并发送消息，演示停止生成和编辑附件列表。'),
       page('sources', 'Sources', '展示 RAG / 搜索回答的参考来源，可对模型生成的链接做 URL 白名单过滤。'),
+      page('inline-citation', 'InlineCitation', '行内引用气泡：支持正文 [n] 锚点自动替换、多来源合并展示与 URL 白名单降级。'),
       page('tool-call', 'ToolCall', '展示 AI Agent 的工具调用状态、流式参数片段、入参出参与自定义结果区。'),
       page('reasoning', 'Reasoning', '展示 AI Agent 的思考过程折叠块，支持流式自动展开、延迟收起与耗时展示。'),
       page('message', 'Message', '消息壳：user 靠右气泡、assistant 通栏、system 弱提示，带 header 与 actions 插槽。'),

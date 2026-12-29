@@ -129,6 +129,10 @@ export { Sources } from './components/ui/Sources'
 export type { SourceItem, SourcesLabels, SourcesProps } from './components/ui/Sources'
 export { safeHref } from './utils/url'
 
+// AI Agent 行内引用气泡（复用 SourceItem + Radix Popover）
+export { InlineCitation } from './components/ui/InlineCitation'
+export type { InlineCitationLabels, InlineCitationProps } from './components/ui/InlineCitation'
+
 // AI Agent 工具调用卡（status 直接共用 src/chat/streamReducer 的 ToolCallStatus）
 export { ToolCall } from './components/ui/ToolCall'
 export type { ToolCallProps, ToolCallLabels } from './components/ui/ToolCall'

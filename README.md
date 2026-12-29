@@ -286,7 +286,7 @@ export default defineConfig({
 | `SplitPane` | 可拖拽左右分栏：pointer capture + 键盘调整、ratio 钳制、`role="separator"` |
 | `JsonView` | 只读 JSON 查看块：label/tag + 等宽 pre 可滚动、序列化失败降级 |
 | `DiffView` | 行级 diff 渲染（红删/绿增），默认最多 300 行；算法见 `diffLines` |
-| `Markdown` | Markdown 渲染（GFM + 代码高亮 + `streaming` 光标）；样式需 `@import '@non/ui/markdown.css'` |
+| `Markdown` | Markdown 渲染（GFM + 代码高亮 + `streaming` 光标；可选 `citations` 自动把正文 `[n]` 替换为 `InlineCitation`，跳过代码与链接）；样式需 `@import '@non/ui/markdown.css'` |
 | `ChatComposer` | 聊天输入件（受控 textarea + 框内右下角圆形发送/停止按钮，Enter 提交 / Shift+Enter 换行 / IME 不提交；0.8.0 起 2–5 行自适应、框内图标按钮；0.9.0 起框内 accessory 插槽；0.10.0 起 attachments 附件区、onPaste/onDrop 透传、accessoryWidth） |
 | `useStickToBottom` / `isNearBottom` | 消息列表跟随滚动 hook（距底 < threshold 跟随，自动跟随默认 `behavior='auto'`，`stick(behavior?)` 强制贴底，`onStuckChange` 提供响应式跟随态） |
 | `Message` | 消息壳（`from` user/assistant/system；user 靠右限宽气泡、assistant 通栏、system 弱提示；`header`/`actions` 插槽） |
@@ -296,6 +296,7 @@ export default defineConfig({
 | `createChatStreamReducer` | 聊天流式状态机纯 reducer（有序 `parts` + 6 态 `ToolCallStatus`，delta 进 pending、50ms flush 调度由消费方持有，tool/done/error 前先冲刷 pending） |
 | `groupChatParts` | `ChatPart` 连续相邻分组纯函数（reasoning / tool 分组并汇总 `active` / `hasError`） |
 | `Sources` | 引用来源折叠列表（`SourceItem` + `safeHref` URL 白名单；受控 `open`/非受控 `defaultOpen`，非法链接降级纯文本不渲染 `<a>`） |
+| `InlineCitation` | 行内引用气泡（复用 `SourceItem` + Radix Popover；文案 `label` > `index` 序号 > 域名/标题，多来源 `+N`；URL 白名单降级，受控 `open`/非受控 `defaultOpen`） |
 | `ToolCall` | 工具调用卡（复用 `ToolCallStatus` 6 态徽标与中文文案；流式 `inputText` 原样展示，`input`/`output` 走 `JsonView`，支持 `children` 自定义结果区） |
 | `Reasoning` | 思考过程折叠块（流式自动展开/延迟收起、用户操作优先；受控 `open` 只发 `onOpenChange` 请求，支持耗时展示与 `labels` 覆盖） |
 | `safeHref` | URL 白名单纯函数：仅放行 `http:`/`https:`/`mailto:` 与站内相对路径，拦截 `javascript:`/`data:` 等协议 |
@@ -379,8 +380,11 @@ const result = await toast.promise(publishMenu(), {
 「思考 → 工具 → 人工审批 → Markdown → 引用」链路：
 
 - **UI 组件**：`MessageList` / `Message` 负责消息布局与跟随滚动，`Reasoning`、`ToolCall`、
-  `ApprovalCard`、`Markdown`、`Sources`、`AgentSteps` 消费纯 props 渲染，`ChatComposer`
+  `ApprovalCard`、`Markdown`、`Sources`、`InlineCitation`、`AgentSteps` 消费纯 props 渲染，`ChatComposer`
   负责输入与停止；`groupChatParts` 将有序 `parts` 折叠为连续思考/工具组。
+  正文中的 `[1]`、`[2]` 可直接用 `<Markdown content={text} citations={sources} />` 自动渲染为
+  `InlineCitation` 气泡（`n` 映射 `citations[n - 1]`，代码块/行内代码/链接文本内不替换），也可在 JSX 中显式穿插
+  `<InlineCitation>`。
 - **消费方持有的状态**：`createChatStreamReducer` 维护有序 `parts` 与 `pending`，50ms
   `flushDue` 调度、SSE/WebSocket 传输、定时器、审批回调与消息历史持久化全部在应用层；
   本包不绑死任何流式协议、store 或后端。
