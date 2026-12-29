@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.12.0（2026-12-29）
+
 - `ChatComposer` 新增可选属性 `hasAttachments`（默认 `false`）。有可发送附件时传入 `true`，正文为空或只有空白时也能点击发送或按 Enter 提交。此时组件调用 `onSubmit('')`，附件由调用方读取和清理。
 - 新增 `ThemePaletteSelect` 主题配色选择器与 `CustomPaletteDialog` 自定义配色编辑弹层（纯新增非破坏，零新增依赖与 CSS 文件）：`ThemePaletteSelect` 提供内置预设下拉（色点与预设 `tokens.css` `--accent` 同步锁）、编辑入口按钮、非 fixed 内联存储提示与内置编排弹层，`themeStorageKey`（默认 `'theme'`）与 `paletteStorageKey`（默认 `'theme-palettes'`）可配；`CustomPaletteDialog` 基于 `AppDialog` 支持浅色/深色独立草稿、对比度校验、局部 CSS 变量预览与 `labels` 覆盖，每次 `open` 假→真自动恢复已保存草稿（无需外部 `key`），并在关闭后把焦点还给打开者。同步导出 `ThemePaletteSelectProps`、`ThemePaletteSelectLabels`、`CustomPaletteDialogProps`、`CustomPaletteDialogLabels` 与类型 `ThemeActivePalette`；文档站页头改为直接使用包内 `ThemePaletteSelect` 并移除原 docs 重复实现。
 - 新增 `InlineCitation` 行内引用气泡（纯新增非破坏）：复用 `SourceItem`、`safeHref` 与包内已安装的 Radix Popover（零新增依赖），触发器小胶囊支持 `label` > `index` 序号（0 基，显示 `[index + 1]`）> 首来源域名/标题的文案优先级与多来源 `+N` 后缀；浮层展示标题/域名/两行摘要/作者与日期，`labels` 逐键浅合并，受控 `open` / 非受控 `defaultOpen` 均支持，非法 URL（`javascript:`、`data:` 等）降级纯文本不渲染 `<a>`；同步导出 `InlineCitationProps`、`InlineCitationLabels` 与文档站示例页。
