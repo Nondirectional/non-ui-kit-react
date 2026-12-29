@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Switch, ToastProvider, useToast, type ToastPosition } from '@non/ui'
 
 const positions = [
@@ -54,10 +54,22 @@ function ToastDemo() {
     })
   }
 
+  const pending = useRef<number[]>([])
+  useEffect(() => {
+    const timers = pending.current
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [])
+
   function previewStack() {
-    for (const name of ['静安', '徐汇', '浦东', '虹口', '长宁']) {
-      toast.success(name + '店已同步', { duration: 8000 })
-    }
+    const timers = pending.current
+    timers.forEach((timer) => window.clearTimeout(timer))
+    timers.length = 0
+    const stores = ['静安', '徐汇', '浦东', '虹口', '长宁']
+    stores.forEach((name, index) => {
+      const send = () => toast.success(name + '店已同步', { duration: 8000 })
+      if (index === 0) send()
+      else timers.push(window.setTimeout(send, index * 420))
+    })
   }
 
   return (

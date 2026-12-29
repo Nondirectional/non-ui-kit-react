@@ -415,3 +415,107 @@ describe('Toast 位置与滑动', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 })
+
+describe('Toast 堆叠结构', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  function stackParts() {
+    const stack = screen.getByRole('region', { name: '消息通知' })
+    const list = Array.from(stack.children).find((el) => el.tagName === 'DIV')!
+    return { stack, list }
+  }
+
+  it.each([
+    'top-left',
+    'top-center',
+    'top-right',
+    'bottom-left',
+    'bottom-center',
+    'bottom-right',
+  ] as const)('%s：展开按钮在列表前方 DOM 位置（屏幕外侧固定端）并切换 aria-expanded', (position) => {
+    let api!: ReturnType<typeof useToast>
+    function Capture() {
+      api = useToast()
+      return null
+    }
+    render(
+      <ToastProvider position={position}>
+        <Capture />
+      </ToastProvider>,
+    )
+    act(() => {
+      api.info('第一条')
+      api.info('第二条')
+      api.info('第三条')
+    })
+
+    const { stack, list } = stackParts()
+    expect(stack).toHaveAttribute('data-position', position)
+    const bottom = position.startsWith('bottom')
+    // 外层与列表同为 flex-col（顶部）或 flex-col-reverse（底部），DOM 首子 toggle 即落在贴屏幕外侧的一端
+    expect(stack).toHaveClass(bottom ? 'flex-col-reverse' : 'flex-col')
+    expect(list).toHaveClass(bottom ? 'flex-col-reverse' : 'flex-col')
+
+    const toggle = screen.getByRole('button', { name: '展开 3 条消息' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(stack.firstElementChild).toBe(toggle)
+    expect(toggle.nextElementSibling).toBe(list)
+
+    fireEvent.click(toggle)
+    const collapse = screen.getByRole('button', { name: '收起 3 条消息' })
+    expect(collapse).toHaveAttribute('aria-expanded', 'true')
+    expect(stack.firstElementChild).toBe(collapse)
+
+    fireEvent.click(collapse)
+    expect(screen.getByRole('button', { name: '展开 3 条消息' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('折叠态后层卡片禁用指针交互且不渲染操作按钮，展开后恢复并暂停计时', () => {
+    let api!: ReturnType<typeof useToast>
+    function Capture() {
+      api = useToast()
+      return null
+    }
+    render(
+      <ToastProvider>
+        <Capture />
+      </ToastProvider>,
+    )
+    const onUndo = vi.fn()
+    act(() => {
+      for (const label of ['一', '二', '三']) {
+        api.info(`消息${label}`, { duration: 1000, action: { label: '撤销', onClick: onUndo } })
+      }
+    })
+
+    const { list } = stackParts()
+    const collapsedCards = Array.from(list.children)
+    expect(collapsedCards).toHaveLength(3)
+    expect(collapsedCards[0]).not.toHaveClass('pointer-events-none')
+    expect(collapsedCards[1]).toHaveClass('pointer-events-none')
+    expect(collapsedCards[2]).toHaveClass('pointer-events-none')
+    expect(screen.getAllByLabelText('关闭消息')).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: '撤销' })).toHaveLength(1)
+
+    advance(400)
+    fireEvent.click(screen.getByText('展开 3 条消息'))
+    const expandedCards = Array.from(list.children)
+    for (const card of expandedCards) expect(card).not.toHaveClass('pointer-events-none')
+    expect(screen.getAllByLabelText('关闭消息')).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: '撤销' })).toHaveLength(3)
+
+    advance(4000)
+    expect(screen.getAllByRole('status')).toHaveLength(3)
+
+    fireEvent.click(screen.getByText('收起 3 条消息'))
+    advance(599)
+    expect(screen.getAllByRole('status')).toHaveLength(3)
+    advance(1)
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+})

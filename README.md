@@ -300,10 +300,14 @@ export default defineConfig({
 | `Reasoning` | 思考过程折叠块（流式自动展开/延迟收起、用户操作优先；受控 `open` 只发 `onOpenChange` 请求，支持耗时展示与 `labels` 覆盖） |
 | `safeHref` | URL 白名单纯函数：仅放行 `http:`/`https:`/`mailto:` 与站内相对路径，拦截 `javascript:`/`data:` 等协议 |
 | `Input` / `Textarea` | 原生 input / textarea 薄封装（forwardRef，className 只追加布局类） |
+| `Checkbox` | Radix Checkbox 薄封装（受控 `checked`/`onCheckedChange`，含 `indeterminate`） |
+| `RadioGroup` / `RadioGroupItem` | Radix RadioGroup 封装（受控 `value`/`onValueChange`，点击已选项不触发），默认纵向堆叠 |
+| `MoneyInput` / `QuantityInput` | 精度敏感输入（Decimal 失焦/回车归一化小数位、非法字符过滤）：`MoneyInput` 默认 2 位小数、默认不允许负数（可传 `allowNegative` 开启），`QuantityInput` 默认 4 位小数不允许负数 |
 | `FileUpload` | 文件选择/拖拽 UI 组件（参考 react-dropzone，零上传传输与零新依赖）：点击/键盘/拖拽、`accept` / `maxSize` / `maxFiles` / `validator`、拒绝原因与自定义提示、已选列表与移除、受控 `value` + 非受控 `defaultValue`、`onDrop(accepted, rejections)` |
 | `InlineCode` | 行内代码 chip（soft 底 + 等宽字体 + 紧凑圆角），用于提示文案中的命令/键名 |
 | `Select` / `SelectItem` | Radix Select 封装（受控 value、`''`=未选、`width` full/auto、`searchable` 可过滤弹层） |
 | `MultiSelect` | Radix DropdownMenu 多选封装（`options` + `value: string[]`、预览截断、`searchable`） |
+| `FormField` | 表单字段包裹件（`label[htmlFor]` + 可选必填星号 + 控件 + 错误/提示；`error` 存在时取代提示并以 `role=alert` 展示） |
 | `AppDialog` | 统一对话框壳（overlay + 面板 + 标题行 + 关闭钮 + footer 槽位）；`width` 档 `sm`/`md`/`lg`（封顶 384/448/512px）、`xl`（0.7.0 起，≈80vw、上限 1440px，适合宽表 / 多列明细） |
 | `DatePicker` / `CalendarPanel` | 自建周一起始月历（Radix Popover 弹层），`mode` single / range / multiple，`value` `'yyyy-MM-dd'`（range `{from,to}`、multiple `string[]`），`clearable` / `min` / `max` / `disabledDates` / `hiddenDates` / `modifiers` / `renderDay` / `footer` / `captionLayout`；标准 grid ARIA + 方向键/PageUp/PageDown/Home/End 键盘导航 |
 | `DateTimePicker` | 月历 + 时/分输入行，value `'yyyy-MM-ddTHH:mm'`，缺省时刻 09:00 |
@@ -314,7 +318,14 @@ export default defineConfig({
 | `Card` / `CardHeader` … | 面板容器套件：KPI 卡与面板统一皮肤，`variant="highlight"` accent 左边框强调 |
 | `Tabs` / `TabsList` … | Radix Tabs 薄封装（受控 `value`，分段控件形态，图表粒度切换） |
 | `Table` / `TableHead` … | 语义表格封装 + 受控表头排序（`sort` + `onSortChange`：同列翻转、新列默认降序） |
+| `DataTable` | 泛型数据表格（TanStack Table v9）：默认受控 + `mode="client"` 本地模式，支持筛选排序分页、跨页选择、固定表头/列与密度、列显隐/调宽/排序记忆、多列排序、多级表头、树形与分组汇总、虚拟滚动及单元格编辑（完整参数见 `llms.txt`） |
+| `Pagination` | 分页条（受控 `page`/`pageSize`/`total` + `onChange`）：窗口页码、切每页条数回第 1 页、首尾页禁用、`labels` 可覆盖 |
+| `EmptyState` | 空态占位（默认 `IconInbox` 可注入 `icon`，`title` + 可选 `description` + 可选 `action` 动作槽居中纵排） |
+| `PageHeader` | 页面头版式（左 `title` + `description` / 右 `actions` 动作槽两端对齐、窄屏换行） |
+| `FilterBar` | 查询条件条（`<form>` 容器 + 重置/查询按钮）：回车或点查询触发 `onSearch`，重置不提交，文案可经 `labels` 覆盖 |
 | `Badge` | 语义色胶囊徽章（5 变体 soft 底查表，`dot` 前置状态点） |
+| `StatusDot` | 三态状态圆点（`state` 取 `on`/`off`/`unknown`，连通性/健康度指示），语义由 sr-only 文案承载 |
+| `Banner` | 区块级常驻提示条（`tone` 取 `info`/`warning`/`danger`），warning/danger 带 `role="alert"`；与瞬时 toast 互补 |
 | `Switch` | Radix Switch 薄封装（受控 `checked` + `onCheckedChange`，设置项开关） |
 | `useTheme(key?)` / `setTheme` | 主题三态（light/dark/system）读写 `localStorage[key]` + 切 `<html>.dark`；key 默认 `'theme'`，多应用同域时传独立 key |
 | `applyStoredTheme(key?)` | 零依赖首屏防白闪函数；从 `@non/ui/theme/preload` 子路径引入，供 index.html 早期脚本调用（不拉 React） |
@@ -359,7 +370,7 @@ const result = await toast.promise(publishMenu(), {
 `promise` 返回原 Promise，调用方仍需处理拒绝。等待期间消息常驻，完成后原位更新并开始计时。
 提前关闭不会取消请求，完成后也不会重新弹出。手写的 `ToastApi` 测试替身需补充 `promise` 方法。
 
-最新消息在前，折叠时最多显示三层。悬停、聚焦卡片或使用数量按钮可展开全部。
+最新消息在前，折叠时首条完整显示、后两层各露出边缘（第 3 层之后收起）。悬停、聚焦卡片或点击堆叠外侧的「展开 N 条消息」按钮可展开全部；展开按钮在顶部位置位于堆叠上方、底部位置位于堆叠下方，展开与收起过程中位置固定不跳动。
 展开、控件聚焦或页面隐藏时暂停计时，恢复后按各条剩余时长继续。
 
 ### Agent 聊天组合示例

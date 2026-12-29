@@ -142,12 +142,36 @@ function ToastStack({
     }
   }, [items, multiple])
 
+  const toggle = multiple && (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      onFocus={() => setToggleFocused(true)}
+      onBlur={() => setToggleFocused(false)}
+      onClick={(event) => {
+        setPinned(!expanded)
+        if (event.detail) event.currentTarget.blur()
+      }}
+      className={cn(
+        focusStyle,
+        'starting:motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-300',
+        'pointer-events-auto flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-md hover:bg-surface-hover',
+      )}
+    >
+      {expanded ? '收起' : '展开'} {items.length} 条消息
+      <IconChevronDown size={14} className={expanded !== bottom ? 'rotate-180' : ''} />
+    </button>
+  )
+
   return (
     <section
       aria-label="消息通知"
       data-position={position}
       className={cn(
         'pointer-events-none fixed z-[60] flex max-w-sm items-center gap-2',
+        // 首次出现时移动整个堆叠，避免卡片被滚动容器的边缘裁切。
+        'motion-safe:transition-[translate] motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(.22,.65,.25,1)]',
+        bottom ? 'starting:motion-safe:translate-y-7' : 'starting:motion-safe:-translate-y-7',
         'left-[calc(1rem+env(safe-area-inset-left))] right-[calc(1rem+env(safe-area-inset-right))]',
         'max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]',
         bottom
@@ -157,25 +181,8 @@ function ToastStack({
         !position.endsWith('right') && 'mr-auto',
       )}
     >
-      {multiple && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onFocus={() => setToggleFocused(true)}
-          onBlur={() => setToggleFocused(false)}
-          onClick={(event) => {
-            setPinned(!expanded)
-            if (event.detail) event.currentTarget.blur()
-          }}
-          className={cn(
-            focusStyle,
-            'pointer-events-auto flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-md hover:bg-surface-hover',
-          )}
-        >
-          {expanded ? '收起' : '展开'} {items.length} 条消息
-          <IconChevronDown size={14} className={expanded !== bottom ? 'rotate-180' : ''} />
-        </button>
-      )}
+      {/* toggle 在 list 前：flex-col（顶部）贴屏幕顶边，flex-col-reverse（底部）贴屏幕底边，展开时均固定不跳动 */}
+      {toggle}
       <div
         ref={list}
         onPointerEnter={(e) => {
@@ -188,6 +195,7 @@ function ToastStack({
         }}
         className={cn(
           'pointer-events-auto flex w-full overflow-y-auto overscroll-contain rounded-xl shadow-lg',
+          'starting:motion-safe:shadow-none motion-safe:transition-shadow motion-safe:duration-[380ms]',
           bottom ? 'flex-col-reverse' : 'flex-col',
         )}
       >
@@ -199,6 +207,7 @@ function ToastStack({
             swipeToDismiss={swipeToDismiss}
             dismiss={dismiss}
             paused={expanded || hidden || toggleFocused}
+            expanded={expanded}
             depth={expanded ? 0 : index}
           />
         ))}
@@ -212,9 +221,11 @@ function ToastCard({
   dismiss,
   paused,
   depth,
+  expanded,
   bottom,
   swipeToDismiss,
 }: {
+  expanded: boolean
   bottom: boolean
   swipeToDismiss: boolean
   item: ToastItem
@@ -246,10 +257,14 @@ function ToastCard({
               { opacity: 1 },
               {
                 opacity: 0,
-                transform: bottom ? 'translateY(6px) scale(.98)' : 'translateY(-6px) scale(.98)',
+                transform: bottom ? 'translateY(14px) scale(.98)' : 'translateY(-14px) scale(.98)',
               },
             ],
-        { duration: 140, fill: 'forwards' },
+        {
+          duration: offset ? 160 : 220,
+          easing: offset ? 'ease-out' : 'cubic-bezier(.4,0,.6,1)',
+          fill: 'forwards',
+        },
       )
       animation.onfinish = animation.oncancel = () => dismiss(id)
     },
@@ -278,15 +293,30 @@ function ToastCard({
     <div
       inert={!!closing}
       className={cn(
-        'relative grid shrink-0 motion-safe:transition-[grid-template-rows,scale,opacity] motion-safe:duration-200',
-        depth === 0 && 'grid-rows-[1fr] starting:motion-safe:opacity-0 starting:motion-safe:scale-95',
+        'relative grid shrink-0 starting:motion-safe:opacity-0 motion-safe:transition-[grid-template-rows,scale,opacity,translate] motion-safe:ease-[cubic-bezier(.32,.15,.25,1)]',
+        // 折叠时仅让每层露出的边缘占位，避免新旧卡片同时撑高列表。
+        expanded ? 'motion-safe:duration-300' : 'motion-safe:duration-[380ms]',
+        depth === 0 && 'z-30 grid-rows-[1fr] starting:motion-safe:scale-[.98]',
+        depth === 0 &&
+          (bottom
+            ? 'starting:motion-safe:not-only:translate-y-4'
+            : 'starting:motion-safe:not-only:-translate-y-4'),
         depth === 0 && (bottom ? 'not-first:mb-2' : 'not-first:mt-2'),
-        depth === 1 && 'grid-rows-[0fr] scale-x-95',
-        depth === 2 && 'grid-rows-[0fr] scale-x-90',
-        depth > 2 && 'grid-rows-[0fr] opacity-0',
+        // 0fr/1fr 轨道过渡高度；内层 min-h-2 让折叠时保留 8px 露出边缘。
+        depth > 0 && 'pointer-events-none grid-rows-[0fr] overflow-hidden',
+        (depth === 1 || depth === 2) && 'min-h-2',
+        depth === 1 && 'z-20 scale-x-95 motion-safe:delay-75',
+        depth === 2 && 'z-10 scale-x-90 motion-safe:delay-150',
+        depth > 2 && 'opacity-0',
       )}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div
+        className={cn(
+          depth === 1 || depth === 2 ? 'min-h-2 overflow-hidden' : 'min-h-0 overflow-hidden',
+          // 顶部堆叠露出后层卡片的下边缘，与底部堆叠的上边缘对称。
+          !bottom && (depth === 1 || depth === 2) && 'flex flex-col justify-end [&>*]:shrink-0',
+        )}
+      >
         <div
           role={closing ? undefined : meta.role}
           ref={depth ? null : card}
@@ -299,7 +329,8 @@ function ToastCard({
             'flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-3 text-sm text-fg shadow-sm',
             swipeToDismiss && 'select-none',
             !dragging && !closing && 'motion-safe:transition-transform motion-safe:duration-200',
-            meta.border,
+            depth ? 'border-border' : meta.border,
+            depth > 0 && 'h-[3.375rem] overflow-hidden [&>*]:opacity-0 motion-safe:[&>*]:transition-opacity',
           )}
         >
           {kind === 'loading' ? (
@@ -344,14 +375,6 @@ function ToastCard({
           )}
         </div>
       </div>
-      {depth > 0 && depth <= 2 && (
-        <div
-          className={cn(
-            'h-2 border-x border-border bg-surface shadow-sm',
-            bottom ? 'rounded-t-xl border-t' : 'rounded-b-xl border-b',
-          )}
-        />
-      )}
     </div>
   )
 }

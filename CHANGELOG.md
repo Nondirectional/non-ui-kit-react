@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- 优化 `ToastProvider` 消息堆叠动效与折叠层次（非破坏性，公开 API 不变）：新增堆叠入场位移/透明度过渡与阴影渐入；折叠态改为轨道高度过渡并露出后两层边缘，移除旧的额外 `h-2` 占位条；「展开/收起 N 条消息」按钮固定在堆叠外侧（顶部位置在堆叠上方、底部位置在下方），展开时位置固定不跳动、箭头指向展开方向；非首层卡片折叠时禁用指针交互且不渲染操作按钮。文档站「连续发送 5 条」示例改为按 420ms 间隔逐条弹出并清理定时器，便于观察堆叠动效。
+- 文档补全：`README.md` 组件清单补登此前漏登的 12 个导出组件（`DataTable`、`Pagination`、`EmptyState`、`Checkbox`、`RadioGroup`/`RadioGroupItem`、`Banner`、`StatusDot`、`FormField`、`PageHeader`、`FilterBar`、`MoneyInput`、`QuantityInput`）并完善 `ToastProvider` 展开说明；`llms.txt` 与 `src/index.ts` 注释的图标数量修正为 37，名单补入 `IconArrowUp`、`IconStop`。
+
 ## 0.11.0（2026-12-28）
 
 **破坏性变更与升级说明（AI Agent 组件迭代）**

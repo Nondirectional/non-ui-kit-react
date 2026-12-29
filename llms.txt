@@ -92,12 +92,12 @@
 ### 全局 Provider（挂应用根部）
 
 [ConfirmProvider](src/components/ui/ConfirmProvider.tsx): 全局确认弹窗；useConfirm() 返回 await confirm({ title, danger? }) → boolean
-[ToastProvider](src/components/ui/ToastProvider.tsx): position 支持六种位置（默认 top-center），swipeToDismiss 默认开启左右滑动关闭。useToast() 提供 error/success/info/warning 和 promise 原位更新。ToastOptions 支持 description、action 和 duration，默认 3.5 秒，展开或页面隐藏时暂停。
+[ToastProvider](src/components/ui/ToastProvider.tsx): position 支持六种位置（默认 top-center），swipeToDismiss 默认开启左右滑动关闭。useToast() 提供 error/success/info/warning 和 promise 原位更新。ToastOptions 支持 description、action 和 duration，默认 3.5 秒，展开或页面隐藏时暂停。多条堆叠时折叠露出后两层边缘，「展开/收起 N 条消息」按钮固定在堆叠外侧（顶部位置在上、底部位置在下）。
 
 ## 图标
 
-[icons](src/icons.tsx): 35 个线性描边图标（stroke 1.4 / currentColor / 默认 16px，size prop 可调，均 aria-hidden；默认 inline-block + align-[-0.125em]，可直接与文案混排，Tailwind preflight 下不会被挤换行）：
-IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、IconDeploy、IconPipeline、IconChat、IconPlus、IconX、IconSliders、IconDept、IconUser、IconSun、IconMoon、IconCheck、IconChevronLeft、IconChevronDown、IconCalendar、IconChevronRight、IconKey、IconLogout、IconMore、IconBell、IconDownload、IconSparkle、IconBook、IconClock、IconShield、IconInfo、IconAlertTriangle、IconMonitor、IconBrain、IconFileText
+[icons](src/icons.tsx): 37 个线性描边图标（stroke 1.4 / currentColor / 默认 16px，size prop 可调，均 aria-hidden；默认 inline-block + align-[-0.125em]，可直接与文案混排，Tailwind preflight 下不会被挤换行）：
+IconBoard、IconUsers、IconInbox、IconFeedback、IconMessage、IconChart、IconDeploy、IconPipeline、IconChat、IconPlus、IconX、IconSliders、IconDept、IconUser、IconSun、IconMoon、IconCheck、IconChevronLeft、IconChevronDown、IconCalendar、IconChevronRight、IconKey、IconLogout、IconMore、IconBell、IconDownload、IconSparkle、IconBook、IconClock、IconShield、IconInfo、IconAlertTriangle、IconMonitor、IconBrain、IconArrowUp、IconStop、IconFileText
 
 ## 主题
 
