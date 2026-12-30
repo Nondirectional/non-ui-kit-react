@@ -28,6 +28,13 @@ describe('AppDialog 开关渲染', () => {
     expect(screen.queryByText('表单内容')).not.toBeInTheDocument()
   })
 
+  it('面板使用 shadow-float 浮层投影并保留移动端 sheet 类', () => {
+    renderDialog()
+    const panel = screen.getByRole('dialog')
+    expect(panel).toHaveClass('shadow-float', 'max-md:rounded-t-xl')
+    expect(panel).not.toHaveClass('shadow-xl')
+  })
+
   it('footer 缺省时不渲染底部按钮区', () => {
     renderDialog()
     expect(screen.queryByRole('button', { name: '确定' })).not.toBeInTheDocument()

@@ -48,7 +48,7 @@ interface MultiSelectProps {
 /** 触发器视觉：与 Select 同形（Input 外观 + 右端 chevron，flex 两端布局保证文本与图标同行）；
  * 0 选中时 data-placeholder 切 placeholder 视觉（fg-subtle） */
 const TRIGGER_CLASS =
-  'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-left text-sm text-fg transition-colors focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-fg-subtle'
+  'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-left text-sm text-fg shadow-inset transition-[border-color,box-shadow] focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-fg-subtle'
 
 /** 勾选/取消后的新 value 数组：取消从原位移除、追加保持 options 内的选中顺序（两个弹层分支共用） */
 function toggleValue(value: string[], v: string, checked: boolean): string[] {

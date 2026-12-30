@@ -54,6 +54,8 @@ describe('MessageList', () => {
     const button = screen.getByRole('button', { name: '回到底部' })
     expect(button).toBeInTheDocument()
     expect(button.parentElement).toHaveClass('justify-end', 'pr-3')
+    expect(button).toHaveClass('shadow-card')
+    expect(button).not.toHaveClass('shadow-sm')
 
     fireEvent.click(button)
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 800, behavior: 'smooth' })

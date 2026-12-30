@@ -855,7 +855,7 @@ export function DatePicker(props: DatePickerProps) {
                 }
               : undefined
           }
-          className="z-50 rounded-md border border-border bg-surface p-3 shadow-lg outline-none data-[state=open]:animate-[select-in_120ms_ease-out]"
+          className="z-50 rounded-md border border-border bg-surface p-3 shadow-float outline-none data-[state=open]:animate-[select-in_120ms_ease-out]"
         >
           {renderPanel()}
         </Popover.Content>

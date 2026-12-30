@@ -45,7 +45,7 @@ const WIDTH_CLASS = {
 /** 触发器视觉：沿用原原生 select 的类串（同 Input），cursor-pointer + 焦点 accent 边；
  * flex 两端布局保证文本与 chevron 永远同行（inline 布局会把图标挤到第二行） */
 const TRIGGER_CLASS =
-  'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-left text-sm text-fg transition-colors focus:border-accent focus:outline-none disabled:opacity-50 data-[placeholder]:text-fg-subtle'
+  'flex cursor-pointer items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-left text-sm text-fg shadow-inset transition-[border-color,box-shadow] focus:border-accent focus:outline-none disabled:opacity-50 data-[placeholder]:text-fg-subtle'
 
 /**
  * 全站唯一下拉基础组件（Radix Select 封装，08-19-replace-native-ui 批次 B）：

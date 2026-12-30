@@ -1006,3 +1006,35 @@ describe('虚拟窗口和单元格编辑', () => {
     expect(input()).toHaveValue('222')
   })
 })
+
+describe('DataTable 表面层次', () => {
+  const base = { columns, data: [{ id: 1, name: '苹果', amount: 1 }], rowKey: (row: Row) => row.id }
+
+  it('工具条与表格左缘对齐且不加投影，表格容器以 shadow-card 承托，数据行不加投影', () => {
+    const { container } = render(<DataTable {...base} mode="client" searchable></DataTable>)
+    const toolbar = container.querySelector('.space-y-3 > div:first-child')!
+    expect(toolbar.className).toBe('flex flex-wrap items-center gap-2')
+    expect(screen.getByRole('table').parentElement).toHaveClass('bg-surface', 'shadow-card')
+    for (const row of screen.getAllByRole('row')) {
+      expect(row.className).not.toMatch(/shadow-/)
+    }
+  })
+
+  it('列设置浮起面板用 shadow-raised', () => {
+    render(<DataTable {...base} columnSettings></DataTable>)
+    fireEvent.click(screen.getByRole('button', { name: '列设置' }))
+    const panel = screen.getByRole('slider', { name: '名称列宽' }).closest('div.basis-full')!
+    expect(panel).toHaveClass('bg-surface', 'shadow-raised')
+  })
+
+  it('展开详情槽用 shadow-inset 呈现内凹', () => {
+    render(
+      <DataTable
+        {...base}
+        renderExpandedRow={(row: Row) => row.name + '详情'}
+      ></DataTable>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '行 1 的详情' }))
+    expect(screen.getByText('苹果详情').closest('div.sticky')).toHaveClass('sticky', 'bg-surface-hover', 'shadow-inset')
+  })
+})

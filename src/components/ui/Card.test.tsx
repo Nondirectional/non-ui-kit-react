@@ -18,14 +18,14 @@ describe('Card 容器', () => {
       'border',
       'border-border',
       'bg-surface',
-      'shadow-sm',
+      'shadow-card',
     )
     expect(container.firstChild).not.toHaveClass('border-l-accent')
   })
 
   it('highlight 变体：accent 左边框强调（焦点/汇总卡）', () => {
     const { container } = render(<Card variant="highlight" />)
-    expect(container.firstChild).toHaveClass('border-l-2', 'border-l-accent', 'bg-surface')
+    expect(container.firstChild).toHaveClass('border-l-2', 'border-l-accent', 'bg-surface', 'shadow-raised')
   })
 
   it('KPI 用法：className="p-4" 追加内距，基类零冲突保留', () => {

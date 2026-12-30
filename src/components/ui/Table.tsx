@@ -39,7 +39,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(pro
 export const TableFrame = forwardRef<HTMLTableElement, TableProps & { viewportStyle?: CSSProperties }>(
   function TableFrame({ sort, onSortChange, className, viewportStyle, ...rest }, ref) {
     return (
-      <div className="w-full overflow-x-auto" style={viewportStyle}>
+      <div className="w-full overflow-x-auto bg-surface shadow-card" style={viewportStyle}>
         <TableContext.Provider value={{ sort, onSortChange }}>
           <table ref={ref} className={cn('w-full border-collapse text-sm', className)} {...rest} />
         </TableContext.Provider>

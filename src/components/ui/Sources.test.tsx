@@ -108,7 +108,7 @@ describe('Sources 链接安全与字段展示', () => {
         sources={[{ title: 'A'.repeat(120), url: 'https://example.com/' + 'b'.repeat(120) }]}
       />,
     )
-    expect(container.querySelector('li')).toHaveClass('min-w-0')
+    expect(container.querySelector('li')).toHaveClass('min-w-0', 'shadow-card')
     expect(container.querySelector('a')).toHaveClass('min-w-0')
     expect(container.querySelector('.truncate')).toBeInTheDocument()
   })

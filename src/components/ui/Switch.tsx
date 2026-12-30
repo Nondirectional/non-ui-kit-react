@@ -15,12 +15,12 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchPrimitive.SwitchProps>
       <SwitchPrimitive.Root
         ref={ref}
         className={cn(
-          'inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-hover p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent',
+          'inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-hover p-0.5 shadow-inset transition-[background-color,border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent',
           className,
         )}
         {...rest}
       >
-        <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-fg shadow transition-transform duration-200 data-[state=checked]:translate-x-4" />
+        <SwitchPrimitive.Thumb className="pointer-events-none block size-4 rounded-full bg-fg shadow-card transition-transform duration-200 data-[state=checked]:translate-x-4" />
       </SwitchPrimitive.Root>
     )
   },

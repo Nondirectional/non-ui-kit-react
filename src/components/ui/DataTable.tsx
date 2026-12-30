@@ -494,7 +494,7 @@ function TableView<T>(props: ResolvedProps<T> & {
           <TableRow id={detailId}>
             <TableCell colSpan={span} style={{ padding: 0 }}>
               <div
-                className="sticky left-0 bg-surface-hover px-3 py-3"
+                className="sticky left-0 bg-surface-hover px-3 py-3 shadow-inset"
                 style={{ width: layout.width || undefined }}
               >
                 {props.renderExpandedRow(row.original.item)}

@@ -100,7 +100,7 @@ export function ToolCall({
     <div className="space-y-2">
       {status === 'input-streaming' &&
         (inputText ? (
-          <pre className="overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-fg-muted">
+          <pre className="overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-fg-muted shadow-inset">
             {inputText}
           </pre>
         ) : (
@@ -115,7 +115,7 @@ export function ToolCall({
       {status === 'error' && errorText && (
         <div
           role="alert"
-          className="rounded-md border border-border bg-surface-hover px-2.5 py-2 text-xs leading-relaxed text-danger"
+          className="rounded-md border border-border bg-surface-hover px-2.5 py-2 text-xs leading-relaxed text-danger shadow-inset"
         >
           {errorText}
         </div>

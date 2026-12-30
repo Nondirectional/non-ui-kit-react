@@ -7,7 +7,7 @@ describe('JsonView 只读 JSON 块', () => {
     render(<JsonView value={{ a: 1, nested: { b: 'x' } }} />)
     const pre = screen.getByText(/"a": 1/).closest('pre')!
     expect(pre.textContent).toContain('"nested": {')
-    expect(pre).toHaveClass('font-mono', 'text-xs', 'overflow-auto')
+    expect(pre).toHaveClass('font-mono', 'text-xs', 'overflow-auto', 'shadow-inset')
   })
 
   it('字符串/数字/null 均可序列化', () => {

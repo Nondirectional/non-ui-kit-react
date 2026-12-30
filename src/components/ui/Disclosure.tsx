@@ -63,7 +63,11 @@ export function Disclosure({
         if (!controlled) setInnerOpen(next)
         onOpenChange?.(next)
       }}
-      className={cn('group', variant === 'card' && 'rounded-md border border-border bg-surface', className)}
+      className={cn(
+        'group',
+        variant === 'card' && 'rounded-md border border-border bg-surface shadow-card',
+        className,
+      )}
     >
       <summary className={SUMMARY_CLASSES[variant]}>
         <span className="min-w-0 flex-1">{summary}</span>

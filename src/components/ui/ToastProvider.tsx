@@ -155,7 +155,7 @@ function ToastStack({
       className={cn(
         focusStyle,
         'starting:motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-300',
-        'pointer-events-auto flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-md hover:bg-surface-hover',
+        'pointer-events-auto flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-card hover:bg-surface-hover',
       )}
     >
       {expanded ? '收起' : '展开'} {items.length} 条消息
@@ -194,7 +194,7 @@ function ToastStack({
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
         }}
         className={cn(
-          'pointer-events-auto flex w-full overflow-y-auto overscroll-contain rounded-xl shadow-lg',
+          'pointer-events-auto flex w-full overflow-y-auto overscroll-contain rounded-xl shadow-raised',
           'starting:motion-safe:shadow-none motion-safe:transition-shadow motion-safe:duration-[380ms]',
           bottom ? 'flex-col-reverse' : 'flex-col',
         )}
@@ -326,7 +326,7 @@ function ToastCard({
             transform: offset ? 'translateX(' + offset + 'px)' : undefined,
           }}
           className={cn(
-            'flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-3 text-sm text-fg shadow-sm',
+            'flex cursor-pointer items-start gap-3 rounded-xl border bg-surface p-3 text-sm text-fg shadow-card',
             swipeToDismiss && 'select-none',
             !dragging && !closing && 'motion-safe:transition-transform motion-safe:duration-200',
             depth ? 'border-border' : meta.border,

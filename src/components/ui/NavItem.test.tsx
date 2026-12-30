@@ -14,7 +14,7 @@ describe('NavItem 导航行', () => {
   it('active：accent soft 底 + accent 字色 + aria-current=page', () => {
     render(<NavItem active>设置</NavItem>)
     const item = screen.getByRole('button', { name: '设置' })
-    expect(item).toHaveClass('bg-accent-soft', 'text-accent')
+    expect(item).toHaveClass('bg-accent-soft', 'text-accent', 'shadow-card')
     expect(item).toHaveAttribute('aria-current', 'page')
   })
 

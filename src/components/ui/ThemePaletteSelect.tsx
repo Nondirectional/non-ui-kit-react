@@ -201,7 +201,7 @@ export function ThemePaletteSelect({
         <div
           role="status"
           aria-live="polite"
-          className="absolute right-0 top-full z-50 mt-2 flex w-56 max-w-full items-start gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-xs leading-5 text-fg shadow-md"
+          className="absolute right-0 top-full z-50 mt-2 flex w-56 max-w-full items-start gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-xs leading-5 text-fg shadow-card"
         >
           <span className="min-w-0 flex-1">{notice}</span>
           <IconButton

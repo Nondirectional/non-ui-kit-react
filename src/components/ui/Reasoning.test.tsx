@@ -257,6 +257,6 @@ describe('Reasoning 耗时、文案与样式', () => {
 
   it('variant 与 className 透传不丢基础类', () => {
     const { container } = renderReasoning({ variant: 'card', className: 'mt-2' })
-    expect(container.querySelector('details')).toHaveClass('mt-2', 'group', 'rounded-md', 'border-border')
+    expect(container.querySelector('details')).toHaveClass('mt-2', 'group', 'rounded-md', 'border-border', 'shadow-card')
   })
 })

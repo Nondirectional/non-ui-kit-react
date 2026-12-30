@@ -48,6 +48,17 @@
   --warning-soft: rgba(225, 113, 0, 0.1);
   /* 对话框遮罩（明暗主题都用黑色半透明，暗色略深以保证面板对比） */
   --overlay: rgba(0, 0, 0, 0.3);
+  /* 新增表面层次令牌：以原 --fg (#101828) 为投影光源色，配顶边高光 */
+  --elevation-inset: inset 0 1px 2px rgba(16, 24, 40, 0.08);
+  --elevation-card: 0 1px 2px rgba(16, 24, 40, 0.08),
+    0 10px 24px -6px rgba(16, 24, 40, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --elevation-raised: 0 3px 6px rgba(16, 24, 40, 0.09),
+    0 20px 40px -10px rgba(16, 24, 40, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --elevation-float: 0 10px 24px rgba(16, 24, 40, 0.12),
+    0 30px 64px -16px rgba(16, 24, 40, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark {
@@ -73,6 +84,17 @@
   --warning: #e0a83e;
   --warning-soft: rgba(224, 168, 62, 0.14);
   --overlay: rgba(0, 0, 0, 0.6);
+  /* 暗色底盘：层次靠黑色环境影与微弱顶边反光区分，四套配色共用 */
+  --elevation-inset: inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  --elevation-card: 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 10px 24px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elevation-raised: 0 3px 6px rgba(0, 0, 0, 0.45),
+    0 20px 40px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elevation-float: 0 10px 24px rgba(0, 0, 0, 0.5),
+    0 30px 64px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 :root:not(.dark)[data-palette-light='ocean'] {
@@ -231,6 +253,12 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-overlay: var(--overlay);
+
+  --shadow-inset: var(--elevation-inset);
+  --shadow-card: var(--elevation-card);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-float: var(--elevation-float);
+
 
   --font-sans: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

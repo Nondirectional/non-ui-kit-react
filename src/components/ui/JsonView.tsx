@@ -40,7 +40,7 @@ export function JsonView({ value, label, tag, maxHeight = '12rem', className }: 
       )}
       <pre
         style={{ maxHeight }}
-        className="overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-fg-muted"
+        className="overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-fg-muted shadow-inset"
       >
         {text}
       </pre>

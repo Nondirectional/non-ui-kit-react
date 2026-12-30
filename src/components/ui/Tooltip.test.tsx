@@ -44,6 +44,8 @@ describe('Tooltip 封装', () => {
     const trigger = screen.getByRole('button', { name: '上移' })
     const bubble = openTooltip(trigger)
     expect(bubble).toHaveTextContent('上移')
+    expect(bubble).toHaveClass('shadow-float')
+    expect(bubble).not.toHaveClass('shadow-lg')
   })
 
   it('气泡经 aria-describedby 与触发器关联（radix 无障碍语义）', () => {

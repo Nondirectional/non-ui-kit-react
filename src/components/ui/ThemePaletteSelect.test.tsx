@@ -151,7 +151,8 @@ describe('ThemePaletteSelect 下拉与文案契约', () => {
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('配色已应用，但浏览器存储不可用，本次更改仅在当前页面生效。')
     expect(status.className).not.toContain('fixed')
-    expect(status).toHaveClass('absolute', 'max-w-full')
+    expect(status).toHaveClass('absolute', 'max-w-full', 'shadow-card')
+    expect(status).not.toHaveClass('shadow-md')
     expect(status.parentElement).toHaveClass('relative')
     expect(document.documentElement.getAttribute('data-palette-light')).toBe('pine')
 

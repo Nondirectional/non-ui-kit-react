@@ -146,7 +146,8 @@ describe('InlineCitation 浮层内容与 URL 安全', () => {
     expect(snippet).not.toBeNull()
     expect(snippet).toHaveClass('line-clamp-2', 'min-w-0')
     expect(snippet?.textContent).toContain('https://very-long.example.org/')
-    expect(dialog).toHaveClass('w-72', 'max-w-[calc(100vw-2rem)]', 'bg-surface', 'border-border')
+    expect(dialog).toHaveClass('w-72', 'max-w-[calc(100vw-2rem)]', 'bg-surface', 'border-border', 'shadow-float')
+    expect(dialog).not.toHaveClass('shadow-lg')
   })
 })
 

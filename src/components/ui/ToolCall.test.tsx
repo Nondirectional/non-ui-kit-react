@@ -44,7 +44,7 @@ describe('ToolCall 6 态徽标与文案', () => {
   it.each(STATUSES)('status=%s 显示对应中文文案与语义变体（含圆点）', (status) => {
     const { container } = renderToolCall({ status, defaultOpen: true })
     expect(screen.getByText(LABELS[status])).toBeInTheDocument()
-    expect(container.querySelector('details')).toHaveClass('bg-surface', 'border-border')
+    expect(container.querySelector('details')).toHaveClass('bg-surface', 'border-border', 'shadow-card')
     const badge = screen.getByText(LABELS[status])
     expect(badge).toHaveClass(VARIANT_CLASSES[status])
     expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument()
@@ -94,6 +94,7 @@ describe('ToolCall 展开与 body 内容', () => {
       defaultOpen: true,
     })
     expect(container.querySelector('pre')).toHaveTextContent('{"q":"tok')
+    expect(container.querySelector('pre')).toHaveClass('shadow-inset')
     expect(container.querySelector('pre')?.textContent).not.toContain('\\"')
   })
 
@@ -118,7 +119,7 @@ describe('ToolCall 展开与 body 内容', () => {
     renderToolCall({ status: 'error', errorText: '工具超时', defaultOpen: true })
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('工具超时')
-    expect(alert).toHaveClass('text-danger')
+    expect(alert).toHaveClass('text-danger', 'shadow-inset')
   })
 
   it('children 存在时替换默认 body，折叠行仍显示工具名与状态', () => {

@@ -20,6 +20,14 @@ describe('DatePicker 封装', () => {
     expect(screen.getByRole('button', { name: '选择日期' })).toHaveTextContent('选择日期')
   })
 
+  it('弹层使用 shadow-float 并保留 data-mobile-sheet 与原有边框', () => {
+    render(<DatePicker value="" onChange={() => {}} />)
+    const panel = openPanel('选择日期')
+    expect(panel).toHaveClass('shadow-float', 'border', 'border-border')
+    expect(panel).toHaveAttribute('data-mobile-sheet')
+    expect(panel).not.toHaveClass('shadow-lg')
+  })
+
   it('打开弹层点选日期，回调 yyyy-MM-dd 并收起', () => {
     const onChange = vi.fn()
     render(<DatePicker value="2026-08-19" onChange={onChange} />)

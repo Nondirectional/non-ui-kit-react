@@ -31,7 +31,7 @@ const WIDTH_CLASSES: Record<NonNullable<AppDialogProps['width']>, string> = {
 
 /**
  * 全站统一对话框壳（Radix Dialog 封装，吸收 6 处样板）：
- * overlay=bg-overlay、panel=rounded-lg bg-surface p-6 shadow-xl、标题行带右上关闭钮。
+ * overlay=bg-overlay、panel=rounded-lg bg-surface p-6 shadow-float、标题行带右上关闭钮。
  * 不接管表单语义——children 里的 form / footer 里的按钮行为均由调用方决定。
  */
 export function AppDialog({
@@ -48,7 +48,7 @@ export function AppDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 max-h-[calc(100vh-4rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-surface p-6 shadow-xl',
+            'fixed left-1/2 top-1/2 z-50 max-h-[calc(100vh-4rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-surface p-6 shadow-float',
             // 小屏 bottom sheet（AC5）：贴底全宽、顶圆角、预留手势条安全区
             'max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:left-auto max-md:h-auto max-md:max-h-[85dvh] max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:rounded-t-xl max-md:pb-[calc(env(safe-area-inset-bottom)+1rem)]',
             WIDTH_CLASSES[width],

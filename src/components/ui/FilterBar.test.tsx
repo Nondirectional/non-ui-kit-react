@@ -58,4 +58,15 @@ describe('FilterBar 查询条', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
+
+  it('查询条以 shadow-card 承托，聚焦时抬升为 shadow-raised', () => {
+    const { container } = render(
+      <FilterBar onSearch={() => {}}>
+        <Input aria-label="关键词" />
+      </FilterBar>,
+    )
+    const form = container.querySelector('form')!
+    expect(form).toHaveClass('shadow-card', 'transition-shadow', 'focus-within:shadow-raised')
+    expect(form.className).not.toMatch(/shadow-sm/)
+  })
 })

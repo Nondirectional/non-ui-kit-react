@@ -57,6 +57,8 @@ describe('ApprovalCard 审批请求与回执', () => {
     expect(screen.queryByRole('button', { name: '拒绝' })).not.toBeInTheDocument()
     expect(screen.getByText('rm -rf /tmp/old-cache.log')).toBeInTheDocument() // 审计信息保留
     expect(container.querySelector('[tabindex="-1"]')).toBeInTheDocument()
+    expect(container.firstElementChild).toHaveClass('shadow-card')
+    expect(container.querySelector('[tabindex="-1"]')).toHaveClass('focus-visible:ring-focus')
     expect(screen.getAllByText(receipt)[0]).toHaveClass(variant)
   })
 
@@ -71,8 +73,8 @@ describe('ApprovalCard 审批请求与回执', () => {
 
   it('className 追加不丢基础类，长命令使用等宽换行布局', () => {
     const { container } = renderCard({ command: 'x'.repeat(120), className: 'mt-2' })
-    expect(container.firstElementChild).toHaveClass('mt-2', 'min-w-0', 'bg-surface')
-    expect(container.querySelector('pre')).toHaveClass('break-all', 'overflow-auto')
+    expect(container.firstElementChild).toHaveClass('mt-2', 'min-w-0', 'bg-surface', 'shadow-raised')
+    expect(container.querySelector('pre')).toHaveClass('break-all', 'overflow-auto', 'shadow-inset')
   })
 })
 

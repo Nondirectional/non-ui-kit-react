@@ -34,6 +34,14 @@ describe('DateTimePicker 封装', () => {
     expect(screen.getByRole('button', { name: '选择日期时间' })).toHaveTextContent('选择日期时间')
   })
 
+  it('弹层使用 shadow-float 并保留 data-mobile-sheet 与原有边框', () => {
+    render(<DateTimePicker value="" onChange={() => {}} />)
+    const panel = openPanel('选择日期时间')
+    expect(panel).toHaveClass('shadow-float', 'border', 'border-border')
+    expect(panel).toHaveAttribute('data-mobile-sheet')
+    expect(panel).not.toHaveClass('shadow-lg')
+  })
+
   it('组合值往返：点日期保留已有时段，且弹层不自动收起', () => {
     render(<Harness initial="2026-08-19T14:30" />)
     openPanel(/2026-08-19 14:30/)

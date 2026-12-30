@@ -29,6 +29,6 @@ describe('DiffView 渲染', () => {
 
   it('className 追加不丢基础类', () => {
     const { container } = render(<DiffView rows={[]} className="mt-2" />)
-    expect(container.firstElementChild).toHaveClass('mt-2', 'overflow-auto', 'rounded-md', 'border')
+    expect(container.firstElementChild).toHaveClass('mt-2', 'overflow-auto', 'rounded-md', 'border', 'shadow-card')
   })
 })

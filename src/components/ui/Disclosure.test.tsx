@@ -65,13 +65,13 @@ describe('Disclosure 结构与样式', () => {
         内容
       </Disclosure>,
     )
-    expect(card.querySelector('details')).toHaveClass('rounded-md', 'border', 'border-border', 'bg-surface')
+    expect(card.querySelector('details')).toHaveClass('rounded-md', 'border', 'border-border', 'bg-surface', 'shadow-card')
     const { container: plain } = render(
       <Disclosure summary="裸面板">
         内容
       </Disclosure>,
     )
-    expect(plain.querySelector('details')).not.toHaveClass('border-border')
+    expect(plain.querySelector('details')).not.toHaveClass('border-border', 'shadow-card')
   })
 
   it('className / contentClassName 追加不丢基础类', () => {

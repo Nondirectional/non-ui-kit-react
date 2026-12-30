@@ -20,6 +20,7 @@ describe('AgentSteps 进度与状态', () => {
     expect(bar).toHaveAttribute('aria-valuemax', '4')
     expect(bar).toHaveAttribute('aria-valuenow', '1')
     expect(bar).toHaveAttribute('aria-valuetext', '1 / 4')
+    expect(bar).toHaveClass('shadow-inset')
     expect(bar.firstElementChild).toHaveStyle({ width: '25%' })
   })
 
@@ -87,6 +88,7 @@ describe('AgentSteps 进度与状态', () => {
   it('className 追加不丢基础类', () => {
     const { container } = render(<AgentSteps items={ITEMS} className="mt-2" />)
     expect(container.firstElementChild).toHaveClass('mt-2', 'min-w-0')
+    expect(container.firstElementChild).not.toHaveClass('shadow-card', 'border-border', 'bg-surface', 'p-3')
   })
 })
 

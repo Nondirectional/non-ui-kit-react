@@ -101,6 +101,7 @@ export function ApprovalCard({
     <div
       className={cn(
         'min-w-0 rounded-md border border-border bg-surface p-3 text-xs text-fg',
+        isRequest ? 'shadow-raised' : 'shadow-card',
         className,
       )}
     >
@@ -120,7 +121,7 @@ export function ApprovalCard({
         <div className="mt-2 min-w-0 leading-relaxed text-fg-muted">{description}</div>
       )}
       {command !== undefined && (
-        <pre className="mt-2 overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all text-fg-muted">
+        <pre className="mt-2 overflow-auto rounded-md border border-border bg-surface-hover p-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all text-fg-muted shadow-inset">
           {command}
         </pre>
       )}

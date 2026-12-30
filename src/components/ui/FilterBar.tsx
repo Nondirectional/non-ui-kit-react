@@ -49,7 +49,7 @@ export function FilterBar({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        'flex flex-wrap items-end gap-3 rounded-md border border-border bg-surface p-3 shadow-sm',
+        'flex flex-wrap items-end gap-3 rounded-md border border-border bg-surface p-3 shadow-card transition-shadow focus-within:shadow-raised',
         className,
       )}
     >

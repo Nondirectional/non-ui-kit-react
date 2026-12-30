@@ -26,7 +26,7 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavI
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50',
         active
-          ? 'bg-accent-soft text-accent'
+          ? 'bg-accent-soft text-accent shadow-card'
           : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
         className,
       )}

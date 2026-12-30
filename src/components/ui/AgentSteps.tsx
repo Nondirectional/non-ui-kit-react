@@ -138,7 +138,7 @@ export function AgentSteps({ items, title, maxVisible, labels, className }: Agen
           aria-valuemax={total}
           aria-valuenow={done}
           aria-valuetext={`${done} / ${total}`}
-          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover"
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover shadow-inset"
         >
           <div
             className="h-full rounded-full bg-accent transition-[width]"

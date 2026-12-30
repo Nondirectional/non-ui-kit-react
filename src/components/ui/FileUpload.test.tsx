@@ -331,6 +331,7 @@ describe('FileUpload 拖拽、禁用与明暗', () => {
     const dataTransfer = makeDataTransfer([file])
 
     expect(zone).toHaveAttribute('data-drag-state', 'idle')
+    expect(zone).toHaveClass('shadow-inset')
     fireEvent.dragEnter(zone, { dataTransfer })
     expect(zone).toHaveAttribute('data-drag-state', 'active')
     expect(screen.getByRole('button', { name: '松开即可添加文件' })).toBeInTheDocument()
@@ -553,6 +554,8 @@ describe('FileUpload 拖拽、禁用与明暗', () => {
     setInputFiles(getFileInput(), [bad])
     const alert = screen.getByRole('alert')
     expect(alert.querySelector('li')).toHaveClass('wrap-anywhere')
+    expect(alert).toHaveClass('shadow-card')
+    expect(screen.getByTitle(longName).closest('li')).toHaveClass('shadow-card')
     expect(alert).toHaveTextContent('文件类型须为 image/*')
   })
 

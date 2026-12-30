@@ -33,7 +33,7 @@ export function Tooltip({ label, children, side = 'top' }: TooltipProps) {
           side={side}
           sideOffset={6}
           collisionPadding={8}
-          className="z-[70] max-w-64 select-none rounded-md bg-fg px-2 py-1 text-left text-xs text-bg shadow-lg animate-[tooltip-in_100ms_ease-out]"
+          className="z-[70] max-w-64 select-none rounded-md bg-fg px-2 py-1 text-left text-xs text-bg shadow-float animate-[tooltip-in_100ms_ease-out]"
         >
           {label}
         </TooltipPrimitive.Content>

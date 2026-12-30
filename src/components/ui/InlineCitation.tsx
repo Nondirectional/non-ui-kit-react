@@ -89,7 +89,7 @@ export function InlineCitation({
           align="start"
           sideOffset={6}
           aria-label={titleText}
-          className="z-50 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-surface p-3 text-fg shadow-lg outline-none data-[state=open]:animate-[select-in_120ms_ease-out]"
+          className="z-50 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-border bg-surface p-3 text-fg shadow-float outline-none data-[state=open]:animate-[select-in_120ms_ease-out]"
         >
           <div className="mb-2 min-w-0 truncate text-xs font-medium text-fg-muted">{titleText}</div>
           <ul className="m-0 list-none space-y-1.5 p-0">

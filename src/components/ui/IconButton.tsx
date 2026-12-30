@@ -24,9 +24,9 @@ const SIZE_CLASSES: Record<IconButtonSize, string> = {
 
 /** 变体完整类串查表（互斥，一次只取一条） */
 const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
-  ghost: 'text-fg-muted hover:bg-surface-hover hover:text-fg',
-  active: 'bg-accent-soft text-accent hover:brightness-105',
-  danger: 'text-fg-muted hover:bg-danger-soft hover:text-danger',
+  ghost: 'text-fg-muted hover:bg-surface-hover hover:text-fg hover:shadow-card',
+  active: 'bg-accent-soft text-accent shadow-inset hover:brightness-105',
+  danger: 'text-fg-muted hover:bg-danger-soft hover:text-danger hover:shadow-card',
 }
 
 /**
@@ -44,7 +44,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex shrink-0 items-center justify-center rounded-md transition-[background-color,color,box-shadow,filter] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50',
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
         className,

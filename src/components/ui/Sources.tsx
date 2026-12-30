@@ -101,7 +101,7 @@ export function Sources({
             'flex min-w-0 flex-col gap-0.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus hover:underline'
 
           return (
-            <li key={index} className="min-w-0 rounded-md border border-border bg-surface px-2.5 py-2">
+            <li key={index} className="min-w-0 rounded-md border border-border bg-surface px-2.5 py-2 shadow-card">
               {href ? (
                 <a
                   href={href}

@@ -364,7 +364,7 @@ export function FileUpload({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'flex w-full min-w-0 flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors',
+          'flex w-full min-w-0 flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors shadow-inset',
           DROPZONE_STATE_CLASSES[dragState],
           disabled && 'opacity-50',
         )}
@@ -397,7 +397,7 @@ export function FileUpload({
       </div>
 
       {rejections.length > 0 && (
-        <div role="alert" className="rounded-md border border-danger bg-danger-soft p-3">
+        <div role="alert" className="rounded-md border border-danger bg-danger-soft p-3 shadow-card">
           <p className="text-xs font-medium text-danger">{L.rejectTitle}</p>
           <ul className="mt-1.5 space-y-1">
             {rejections.map((rejection, index) => (
@@ -423,7 +423,7 @@ export function FileUpload({
           {currentFiles.map((file, index) => (
             <li
               key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2"
+              className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 shadow-card"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-xs font-medium text-fg" title={file.name}>

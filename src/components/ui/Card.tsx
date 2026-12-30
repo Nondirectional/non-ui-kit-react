@@ -12,8 +12,8 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * 官方支持的「单侧加强」组合（longhand 类在样式表中排序晚于 shorthand）。
  */
 const VARIANT_CLASSES = {
-  default: 'rounded-md border border-border bg-surface shadow-sm',
-  highlight: 'rounded-md border border-border border-l-2 border-l-accent bg-surface shadow-sm',
+  default: 'rounded-md border border-border bg-surface shadow-card',
+  highlight: 'rounded-md border border-border border-l-2 border-l-accent bg-surface shadow-raised',
 } as const
 
 /**

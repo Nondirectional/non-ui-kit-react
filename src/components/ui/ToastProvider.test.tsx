@@ -41,6 +41,21 @@ describe('ToastProvider', () => {
     expect(toast).toHaveClass('border-danger')
   })
 
+  it('Toast 堆叠与卡片分别用 shadow-raised / shadow-card，并保留入场阴影动效', () => {
+    renderProbe()
+    fireEvent.click(screen.getByRole('button', { name: 'fire-error' }))
+    const toast = screen.getByRole('alert')
+    expect(toast).toHaveClass('shadow-card', 'border-danger')
+    expect(toast).not.toHaveClass('shadow-sm')
+    const list = toast.closest('.overflow-y-auto')
+    expect(list).toHaveClass(
+      'shadow-raised',
+      'starting:motion-safe:shadow-none',
+      'motion-safe:transition-shadow',
+    )
+    expect(list).not.toHaveClass('shadow-lg')
+  })
+
   it('success：渲染文案且 role=status（success 语义边框）', () => {
     renderProbe()
     fireEvent.click(screen.getByRole('button', { name: 'fire-success' }))

@@ -93,7 +93,7 @@ export function ColumnSettings<T>({ columns, settings, sizes }: {
     <>
       <Button type="button" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>列设置</Button>
       {open && (
-        <div className="basis-full min-w-0 rounded-md border border-border p-3 text-sm">
+        <div className="basis-full min-w-0 rounded-md border border-border bg-surface p-3 text-sm shadow-raised">
           {columns.map((column, index) => {
             const { key, title, fixed } = column
             const min = minimum(column)

@@ -18,7 +18,7 @@ import { cn } from '../../cn'
  * 单一来源，改弹层视觉只改这里（防两套漂移）。
  */
 export const POPOVER_SURFACE_CLASS =
-  'z-50 rounded-md border border-border bg-surface shadow-lg data-[state=open]:animate-[select-in_120ms_ease-out]'
+  'z-50 rounded-md border border-border bg-surface shadow-float data-[state=open]:animate-[select-in_120ms_ease-out]'
 
 /** searchable 弹层容器：表面片段 + Popover 触发器最小宽（对齐 Radix Select 的
  * trigger-width 契约）+ overflow-hidden 裁切内层滚动区的圆角 */
@@ -132,7 +132,7 @@ export function SearchRow({ query, onQueryChange, onKeyDown, listboxId, activeOp
         aria-activedescendant={activeOptionId}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-sm border border-border-strong bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+        className="w-full rounded-sm border border-border-strong bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-fg-subtle shadow-inset transition-[border-color,box-shadow] focus:border-accent focus:outline-none"
       />
     </div>
   )

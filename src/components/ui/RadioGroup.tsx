@@ -31,7 +31,7 @@ export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupPrimitive.
       <RadioGroupPrimitive.Item
         ref={ref}
         className={cn(
-          'flex size-4 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent',
+          'flex size-4 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=unchecked]:shadow-inset data-[state=checked]:border-accent data-[state=checked]:shadow-card',
           className,
         )}
         {...rest}

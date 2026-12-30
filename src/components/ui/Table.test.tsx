@@ -56,6 +56,16 @@ describe('Table 结构', () => {
     expect(rows[1]).toHaveClass('border-b', 'hover:bg-surface-hover', 'last:border-b-0')
     expect(rows[1]).toHaveClass('border-border')
   })
+
+  it('滚动容器以 shadow-card 承托整表，数据行不额外叠加投影', () => {
+    renderTable()
+    const viewport = screen.getByRole('table').parentElement!
+    expect(viewport).toHaveClass('overflow-x-auto', 'bg-surface', 'shadow-card')
+    expect(viewport.className).not.toMatch(/shadow-sm/)
+    for (const row of screen.getAllByRole('row')) {
+      expect(row.className).not.toMatch(/shadow-/)
+    }
+  })
 })
 
 describe('TableHead 对齐基类（显式覆盖 th 浏览器默认 center）', () => {

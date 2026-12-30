@@ -73,7 +73,7 @@ export function MessageList({
             variant="secondary"
             size="sm"
             onClick={() => stick('smooth')}
-            className="pointer-events-auto shadow-sm"
+            className="pointer-events-auto shadow-card"
           >
             {resolvedLabels.scrollToBottom}
           </Button>

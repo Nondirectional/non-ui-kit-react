@@ -34,7 +34,7 @@ export function DiffView({ rows, maxLines = MAX_RENDER_LINES, className }: DiffV
   const hidden = rows.length - shown.length
 
   return (
-    <div className={cn('overflow-auto rounded-md border border-border bg-surface font-mono text-xs', className)}>
+    <div className={cn('overflow-auto rounded-md border border-border bg-surface font-mono text-xs shadow-card', className)}>
       {shown.map((row, index) => (
         <div key={index} className={cn('flex gap-2 px-2 py-0.5', ROW_CLASSES[row.type])}>
           <span aria-hidden className="w-3 shrink-0 select-none text-center opacity-60">
