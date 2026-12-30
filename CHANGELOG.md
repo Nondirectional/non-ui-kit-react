@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## 0.13.0（2026-12-30）
+
+- 语义令牌新增四档表面投影（非破坏性，既有令牌取值与 6 / 8 / 12px 圆角档位一字不改）：`:root` 与 `.dark` 各自新增 `--elevation-inset` / `--elevation-card` / `--elevation-raised` / `--elevation-float`，经 `@theme inline` 映射为 `shadow-inset` / `shadow-card` / `shadow-raised` / `shadow-float`，随明暗与四套内置配色自动适配；新增 `src/theme/elevation.test.ts` 锁定原令牌取值与投影映射。
+- 全量组件表面层次升级（公开 API、ARIA、键盘行为与既有类名契约不变）：卡片与工具条 `shadow-sm → shadow-card`，强调卡 / Toast / 列设置面板使用 `shadow-raised`，对话框与各类弹层 `shadow-lg|xl → shadow-float`，内凹轨道 / 聚焦输入 / 详情井使用 `shadow-inset`，实心与悬停按钮增加柔和接触影；同步更新组件测试断言与 `.nonllis/spec/theme-palettes.md`。
+
 ## 0.12.0（2026-12-29）
 
 - `ChatComposer` 新增可选属性 `hasAttachments`（默认 `false`）。有可发送附件时传入 `true`，正文为空或只有空白时也能点击发送或按 Enter 提交。此时组件调用 `onSubmit('')`，附件由调用方读取和清理。
